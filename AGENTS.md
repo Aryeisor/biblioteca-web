@@ -26,11 +26,11 @@ Frontend de `biblioteca-API` (Express 5, PostgreSQL, Redis, JWT). Next.js 16 + R
 
 ## Comandos
 
-Existen hoy: `npm run dev`, `build`, `start`, `lint`. Se añaden en F1 (ver `docs/arquitectura-frontend.md`): `typecheck`, `format`, `format:check`, `api:tipos`. El servidor de desarrollo usa el puerto **3001** y se abre siempre como `http://localhost:3001` (nunca `127.0.0.1`: las cookies y CORS dependen del nombre).
+`npm run dev` (puerto 3001), `build`, `start`, `lint`, `typecheck`, `format`, `format:check`. `api:tipos` llega en F1.2. Antes de abrir un PR deben pasar `lint`, `format:check`, `typecheck` y `build`. El servidor de desarrollo usa el puerto **3001** y se abre siempre como `http://localhost:3001` (nunca `127.0.0.1`: las cookies y CORS dependen del nombre).
 
 ## Estructura y dependencias
 
-`src/app` (rutas delgadas) → `src/features/<dominio>` → `src/shared` (`api`, `auth`, `ui`, `forms`, `lib`); `src/config/env.ts`. La dependencia va solo en esa dirección: `shared` no importa de `features`, y una feature no importa de otra. Sin archivos barril (`index.ts` que reexportan). Mientras no se complete F1, el código vive todavía en `app/`.
+`src/app` (rutas delgadas) → `src/features/<dominio>` → `src/shared` (`api`, `auth`, `ui`, `forms`, `lib`); `src/config/env.ts`. La dependencia va solo en esa dirección: `shared` no importa de `features`, y una feature no importa de otra. Sin archivos barril (`index.ts` que reexportan).
 
 ## Reglas que no se rompen
 
