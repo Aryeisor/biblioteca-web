@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+#user
+.md
+
+# salidas del script de la paleta
+docs/diseno/scripts/*.json
+__pycache__/
