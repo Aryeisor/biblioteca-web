@@ -1,0 +1,169 @@
+# Arquitectura del frontend: biblioteca-web
+
+Decisiones de arquitectura del frontend de `biblioteca-API`. Se escribió antes del código (2026-12-02) y se actualiza en el mismo PR que cambie una decisión.
+
+**Fuentes de verdad, en orden:** el código de la API → `biblioteca-API/docs/openapi.yaml` → `api-guia-frontend.md` → este documento. Para Next.js, la documentación instalada en `node_modules/next/dist/docs/` (ver `AGENTS.md`).
+
+## 1. Versiones verificadas
+
+| Paquete     | Versión | Nota                                                                       |
+| ----------- | ------- | -------------------------------------------------------------------------- |
+| next        | 16.4.6  | App Router; `middleware.ts` ahora se llama `proxy.ts`                      |
+| react       | 19.3.0  |                                                                            |
+| tailwindcss | 4.3.3   | Configuración en CSS (`@theme`), sin `tailwind.config.js`                  |
+| Node.js     | 22      | Igual que el backend                                                       |
+
+`next.config.ts` tiene activados `cacheComponents` y `partialPrefetching`: los datos **no se cachean salvo que se pida** (`'use cache'` + `cacheLife`), y todo lo que lee la petición (`searchParams`, `cookies()`, `params`) va dentro de un `<Suspense>`.
+
+## 2. Decisiones
+
+| #   | Decisión                                                                                              | Alternativa descartada                    | Por qué                                                                                                                                                   |
+| --- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | **Sesión en el cliente:** el navegador llama a la API; access token en memoria y refresh en la cookie de la API | BFF (Next guarda la sesión y hace de proxy) | Es el contrato que la API ya implementa y prueba (rotación, `REFRESH_EN_CURSO`, reuso). Un BFF obligaría a reimplementar la rotación en el servidor de Next |
+| D2  | **Catálogo público renderizado en el servidor** (Server Components)                                   | Todo en el cliente                        | No necesita token; carga más rápido, es indexable y funciona sin JavaScript                                                                               |
+| D3  | **Código en `src/`** organizado **por funcionalidad** (`features/`)                                   | `app/` en la raíz y carpetas por tipo     | Separa el código de la configuración. Cada dominio tiene todo lo suyo en un solo lugar                                                                  |
+| D4  | **Tipos generados desde `openapi.yaml`** con `openapi-typescript`                                     | Copiarlos a mano de la guía               | Una sola fuente: si cambia el contrato, se regenera y TypeScript señala lo que se rompió                                                                  |
+| D5  | **TanStack Query** para los datos de las páginas con sesión                                           | `useEffect` + `useState` a mano           | Caché, deduplicación, reintentos, "cargar más" con cursor e invalidación tras prestar o devolver, sin reescribirlos en cada pantalla                     |
+| D6  | **Sin store global** (Redux, Zustand)                                                                 |                                           | YAGNI: el estado del servidor vive en TanStack Query, los filtros en la URL y la sesión en un contexto                                                   |
+| D7  | **Sin Server Actions contra la API**                                                                  |                                           | Se ejecutan en el servidor de Next, que no tiene el token (D1)                                                                                           |
+| D8  | **Sin proxy `/api` ni `rewrites`**                                                                    |                                           | La cookie tiene `Path=/auth`: con un prefijo el navegador no la envía                                                                                    |
+| D9  | Frontend en el **puerto 3001**; siempre `localhost`, nunca `127.0.0.1`                                |                                           | La API usa el 3000; `127.0.0.1` es otro sitio y la cookie no viaja                                                                                      |
+
+## 3. Estructura de carpetas
+
+```
+biblioteca-web/
+├── AGENTS.md · CLAUDE.md          reglas para agentes de código
+├── docs/                          este documento, seguridad y docs/diseno/
+├── public/
+└── src/
+    ├── app/                       SOLO rutas: page, layout, loading, error, not-found
+    │   ├── layout.tsx             raíz: <html lang="es">, fuentes, proveedores
+    │   ├── (publico)/             /, /libros/[id], /autores
+    │   ├── (auth)/                /login, /registro
+    │   ├── (cuenta)/              /mis-prestamos, /perfil              (con sesión)
+    │   ├── (personal)/            /mostrador, /gestion/libros, /gestion/autores   (bibliotecario, admin)
+    │   └── (admin)/               /admin/usuarios, /admin/auditoria    (admin)
+    ├── features/                  un módulo por dominio de la API
+    │   ├── libros/
+    │   │   ├── api.ts             llamadas tipadas a la API (navegador)
+    │   │   ├── api.servidor.ts    lecturas públicas desde Server Components ('server-only')
+    │   │   ├── queries.ts         hooks de TanStack Query + fábrica de query keys
+    │   │   ├── schemas.ts         Zod de los formularios
+    │   │   └── components/
+    │   ├── autores/  prestamos/  usuarios/  auth/  auditoria/  configuracion/
+    ├── shared/
+    │   ├── api/                   núcleo HTTP, cliente del navegador, errores, query(), tipos generados
+    │   ├── auth/                  SesionProvider, useSesion, permisos
+    │   ├── ui/                    componentes base (shadcn/ui), sin lógica de negocio
+    │   ├── forms/                 integración RHF + errores de la API por campo
+    │   └── lib/                   utilidades puras (fechas, formato)
+    └── config/
+        └── env.ts                 variables validadas con Zod al arrancar (fail fast)
+```
+
+**Reglas de dependencia (en una sola dirección):** `app` → `features` → `shared`.
+
+- `shared/` nunca importa de `features/` ni de `app/`.
+- Una feature no importa los archivos internos de otra; si dos la necesitan, el código sube a `shared/`.
+- Los archivos de `app/` son delgados: leen params, componen componentes de `features/` y definen metadatos. Sin lógica de negocio.
+- Sin archivos barril (`index.ts` que reexportan todo): rompen el tree-shaking y crean ciclos. Se importa del archivo concreto.
+
+## 4. Server vs Client Components
+
+| Pantalla                         | Tipo                                         | Datos                                                                 |
+| -------------------------------- | -------------------------------------------- | --------------------------------------------------------------------- |
+| Catálogo (`/`), autores           | Server; filtros dentro de `<Suspense>`        | `api.servidor.ts` con `'use cache'` + `cacheLife`                      |
+| Detalle de libro                 | Server + "isla" cliente para "Pedir prestado" | Libro en el servidor; el botón usa la sesión del cliente               |
+| Login, registro                  | Client (formularios)                          | Cliente del navegador                                                  |
+| Mis préstamos, perfil            | Client                                        | TanStack Query                                                         |
+| Mostrador, gestión, admin        | Client                                        | TanStack Query                                                         |
+
+- `'use client'` va en las hojas (el formulario, el botón), no en el layout ni en la página entera.
+- Caché del catálogo: `autores` con `cacheLife('hours')`; `libros` con `cacheLife('seconds')`, porque muestra `stock`. Aun así la interfaz maneja el `409` sin stock. Se mide y se ajusta en F4.
+- `GET /config` solo cambia al reiniciar la API: `cacheLife('hours')`.
+
+## 5. Capa de acceso a la API (`shared/api/`)
+
+| Archivo               | Responsabilidad                                                                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `esquema.ts`          | **Generado** por `npm run api:tipos` desde `../biblioteca-API/docs/openapi.yaml`. No se edita a mano. Se commitea   |
+| `tipos.ts`            | Alias legibles: `type Libro = components['schemas']['Libro']`, etc.                                                |
+| `errores.ts`          | `class ErrorApi extends Error` con `status`, `code?`, `errores?`, `requestId?`, `reintentarEn?`. Nunca objetos planos (es la lección del `AppError` del backend) |
+| `nucleo.ts`           | URL base, `query()` (omite vacíos), parseo de respuestas, `204` sin cuerpo y conversión a `ErrorApi`              |
+| `cliente.ts`          | Navegador: token en memoria, `credentials: 'include'`, un solo refresh a la vez, reintento único ante `TOKEN_EXPIRADO`, `409 REFRESH_EN_CURSO` |
+| `servidor.ts`         | Servidor: solo rutas públicas, sin token. Lleva `import 'server-only'`                                             |
+
+- Ningún componente llama a `fetch` directamente: siempre `features/*/api.ts`, que usa `cliente.ts` o `servidor.ts`.
+- **Cambio de contrato:** un PR del backend que modifique `openapi.yaml` implica, en el frontend, `npm run api:tipos` y que `typecheck` quede en verde.
+- Los tipos generados son una promesa en compilación. Validar las respuestas con Zod en ejecución se decide en F5.
+
+## 6. Sesión (`shared/auth/`)
+
+`SesionProvider` (Client Component en el layout raíz) expone un estado con tres valores posibles:
+
+```ts
+type EstadoSesion =
+    | { estado: 'cargando' }
+    | { estado: 'anonimo' }
+    | { estado: 'autenticado'; usuario: Usuario };
+```
+
+1. **Al arrancar:** `POST /auth/refresh` → si da 200, `GET /auth/me` → `autenticado`; si da 401, `anonimo`.
+2. **Login:** guardar el token → `GET /auth/me`.
+3. **Logout, `SESION_INVALIDA` o `404` en `/auth/me`:** borrar el token, limpiar la caché de TanStack Query → `anonimo`.
+4. **Cambio de rol detectado** en `/auth/me`: llamar a `/auth/refresh` para que el token lleve el rol nuevo.
+5. **Rutas protegidas:** el layout de `(cuenta)`, `(personal)` y `(admin)` muestra un esqueleto mientras `cargando`, manda a `/login?volverA=<ruta>` si `anonimo` y muestra "No tienes permiso" si el rol no alcanza. **Es UX: la seguridad real es el `401`/`403` de la API.**
+
+## 7. Permisos (`shared/auth/permisos.ts`)
+
+Un solo módulo refleja la matriz RBAC (`rbac-matriz-permisos.md`):
+
+```ts
+puede(rol, 'libros:borrar'); // true solo para admin
+```
+
+- Prohibido escribir `rol === 'admin'` suelto en los componentes.
+- Las reglas de propiedad ("solo los suyos") no se replican: las aplica la API, y la interfaz pide los datos ya filtrados (`usuarioId` = el propio).
+
+## 8. Dónde vive cada tipo de estado
+
+| Estado                                   | Dónde                                          |
+| ---------------------------------------- | ---------------------------------------------- |
+| Datos de la API                          | TanStack Query (cliente) o Server Components   |
+| Filtros, búsqueda, orden, página         | **URL** (`searchParams`): se comparten y sobreviven a la recarga |
+| Sesión                                   | `SesionProvider`                               |
+| UI local (modal abierto, input)          | `useState` en el componente                    |
+
+Query keys con una fábrica por feature (`prestamosKeys.lista(filtros)`), para invalidar sin strings repetidos.
+
+## 9. Formularios
+
+React Hook Form + Zod (F5). Los esquemas de `features/*/schemas.ts` reproducen las reglas del contrato (longitudes, contraseña de 72 **bytes**). Un helper de `shared/forms/` traslada el `errores[]` de un `400` a `setError` de cada campo; los campos sin input (`body`, `id`) se muestran como error general. La validación del cliente es UX: la API valida siempre.
+
+## 10. Errores y estados de la interfaz
+
+- Se decide por `code` y, si no existe, por el status (tabla de la guía, sección 10). Un solo traductor en `shared/api/errores.ts`.
+- Cada lista tiene cuatro estados: cargando (esqueleto), vacío, error (con reintentar) y datos.
+- `error.tsx` y `not-found.tsx` por grupo de rutas. Un `500` muestra el `requestId` para reportarlo.
+
+## 11. Convenciones
+
+- Dominio en español, igual que la API (`prestamos`, `usuarioId`); términos del framework en inglés (`page.tsx`, `useQuery`).
+- Archivos en `kebab-case`; componentes en `PascalCase`; un componente por archivo.
+- Exportaciones con nombre, salvo los archivos especiales de Next (`page`, `layout`...), que exigen `default`.
+- Imports con `@/` (apunta a `src/`).
+- Respuestas en `snake_case` y bodies en `camelCase`: es el contrato; no se renombran.
+
+## 12. Calidad (se configura en F1)
+
+- `tsconfig`: añadir `noUncheckedIndexedAccess` y `verbatimModuleSyntax`, quitar `allowJs`, `target` `ES2022`, alias `@/*` → `./src/*`.
+- Prettier igual que el backend (`singleQuote`, `semi`, `tabWidth: 4` y 2 en Markdown/JSON/YAML, `printWidth: 100`, `trailingComma: all`, `endOfLine: auto`).
+- Scripts: `dev` (`-p 3001`), `build`, `lint`, `typecheck`, `format`, `format:check`, `api:tipos`.
+- CI en GitHub Actions: lint, formato, tipos y build (las pruebas se suman en F6).
+
+## 13. Pendiente
+
+- Comprobar en F1 las versiones de `openapi-typescript`, TanStack Query, Zod y React Hook Form al instalarlas.
+- Validar las respuestas en ejecución con Zod: F5.
+- Varias pestañas: hoy basta el manejo de `REFRESH_EN_CURSO`; sincronizar el logout entre pestañas (`BroadcastChannel`) se evalúa en F3.

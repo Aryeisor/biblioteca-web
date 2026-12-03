@@ -1,0 +1,66 @@
+# Seguridad del frontend: biblioteca-web
+
+Complementa `arquitectura-frontend.md`. Regla base: **la autorización vive en la API**; el frontend reduce la superficie de ataque y no filtra datos, pero nunca es la última barrera.
+
+## 1. Amenazas y defensas
+
+| Amenaza                                       | Riesgo en este proyecto                                                                   | Defensa                                                                                                                                          |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **XSS** (script inyectado)                    | El más grave: con XSS el atacante actúa como el usuario aunque no pueda leer la cookie     | React escapa el texto por defecto; prohibido `dangerouslySetInnerHTML`; CSP (sección 3); dependencias revisadas                                  |
+| Robo del access token                         | Medio                                                                                     | Solo en memoria (variable de módulo); nunca en `localStorage`, `sessionStorage`, la URL ni los logs. Dura 15 minutos                              |
+| Robo del refresh token                        | Bajo                                                                                      | Cookie `HttpOnly` (JavaScript no la lee), `SameSite=Strict`, `Path=/auth`; la API detecta el reuso                                                |
+| **CSRF**                                      | Bajo                                                                                      | `SameSite=Strict`, CORS con lista cerrada y token `Bearer` obligatorio en las mutaciones                                                         |
+| Clickjacking                                  | Bajo                                                                                      | CSP `frame-ancestors 'none'`                                                                                                                      |
+| **Redirección abierta** (`/login?volverA=`)   | Medio: un enlace de phishing podría llevar a otro dominio después del login                | Aceptar solo rutas internas: empieza por `/` y no por `//` ni `/\`. Cualquier otra cosa va a `/`                                                 |
+| Datos sensibles en la URL                     | Medio                                                                                     | En la URL solo filtros (`q`, `pagina`...). Nunca tokens, contraseñas ni emails de otros                                                          |
+| Exposición de secretos                        | Bajo                                                                                      | El frontend no tiene secretos. Todo `NEXT_PUBLIC_*` es público (va dentro del JavaScript); solo `NEXT_PUBLIC_API_URL`                             |
+| Cadena de suministro (npm)                    | Medio                                                                                     | `npm ci` con lockfile, `npm audit` en CI y una justificación en el PR para cada dependencia nueva                                                |
+| Fuga de información en errores               | Bajo                                                                                      | Mostrar `message` y `requestId`; nunca stacks ni la respuesta cruda                                                                              |
+
+## 2. Reglas para el código
+
+1. El token solo lo toca `shared/api/cliente.ts`. Ningún componente lo lee ni lo pasa por props.
+2. Al cerrar sesión (logout, `SESION_INVALIDA` o `404` en `/auth/me`) se borra el token **y** la caché de TanStack Query, para que el siguiente usuario del navegador no vea datos del anterior.
+3. Los Server Components solo llaman a rutas públicas (`shared/api/servidor.ts`, con `import 'server-only'`).
+4. Ocultar un botón por rol es estética. Cada pantalla protegida maneja igualmente el `401` y el `403` de la API.
+5. Los enlaces externos llevan `rel="noopener noreferrer"`.
+6. Los datos de la API se muestran como texto. Si algún día se interpreta HTML o Markdown, se sanitiza con una librería revisada.
+7. La validación del cliente (Zod) es UX. Nunca se omite un campo "porque el cliente ya lo validó".
+8. Rate limiting: ante un `429` se lee `Retry-After`, se muestra "Reintenta en N s" y el botón queda deshabilitado. Sin reintentos automáticos.
+9. Los formularios de contraseña usan `autocomplete` correcto (`current-password`, `new-password`) para que funcionen los gestores de contraseñas.
+10. Sin `console.log` de respuestas ni de errores con datos personales en el código que llega a producción.
+
+## 3. Cabeceras y Content Security Policy
+
+**Hallazgo en la documentación de Next 16.4** (`node_modules/next/dist/docs/01-app/02-guides/content-security-policy.md`): un CSP con **nonce** obliga a renderizar todas las páginas de forma dinámica y **es incompatible con el prerenderizado parcial (PPR)** que activa `cacheComponents`. Por eso:
+
+- **Decisión:** CSP sin nonce, definido en `headers()` de `next.config.ts`, con `connect-src` limitado al origen de la API.
+- `script-src` empieza con `'self' 'unsafe-inline'` (Next inserta scripts en línea). Para quitar `'unsafe-inline'` sin perder el prerenderizado, en F6 se evalúa **SRI** (`experimental.sri`, hashes en build). Es experimental: se adopta solo si el build y las pruebas E2E pasan.
+- En desarrollo se añade `'unsafe-eval'` (lo necesita el modo dev).
+
+Política base:
+
+```
+default-src 'self';
+script-src 'self' 'unsafe-inline';
+style-src 'self' 'unsafe-inline';
+img-src 'self' blob: data:;
+font-src 'self';
+connect-src 'self' <NEXT_PUBLIC_API_URL>;
+object-src 'none';
+base-uri 'self';
+form-action 'self';
+frame-ancestors 'none';
+upgrade-insecure-requests;
+```
+
+Otras cabeceras: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`. `Strict-Transport-Security` va en el proxy HTTPS del despliegue.
+
+## 4. Checklist de seguridad por PR
+
+- [ ] ¿Algún dato nuevo sale en la URL, un log o el `localStorage`?
+- [ ] ¿Se usa `dangerouslySetInnerHTML` o se construye HTML a mano?
+- [ ] ¿La pantalla maneja `401`, `403` y `429`?
+- [ ] ¿Una dependencia nueva está justificada y `npm audit` queda limpio?
+- [ ] ¿Alguna redirección usa un valor que viene de la URL? → validarlo como ruta interna.
+- [ ] ¿Una variable nueva `NEXT_PUBLIC_*` es realmente pública?
