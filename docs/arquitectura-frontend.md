@@ -6,28 +6,28 @@ Decisiones de arquitectura del frontend de `biblioteca-API`. Se escribió antes 
 
 ## 1. Versiones verificadas
 
-| Paquete     | Versión | Nota                                                                       |
-| ----------- | ------- | -------------------------------------------------------------------------- |
-| next        | 16.4.6  | App Router; `middleware.ts` ahora se llama `proxy.ts`                      |
-| react       | 19.3.0  |                                                                            |
-| tailwindcss | 4.3.3   | Configuración en CSS (`@theme`), sin `tailwind.config.js`                  |
-| Node.js     | 22      | Igual que el backend                                                       |
+| Paquete     | Versión | Nota                                                      |
+| ----------- | ------- | --------------------------------------------------------- |
+| next        | 16.4.6  | App Router; `middleware.ts` ahora se llama `proxy.ts`     |
+| react       | 19.3.0  |                                                           |
+| tailwindcss | 4.3.3   | Configuración en CSS (`@theme`), sin `tailwind.config.js` |
+| Node.js     | 22      | Igual que el backend                                      |
 
 `next.config.ts` tiene activados `cacheComponents` y `partialPrefetching`: los datos **no se cachean salvo que se pida** (`'use cache'` + `cacheLife`), y todo lo que lee la petición (`searchParams`, `cookies()`, `params`) va dentro de un `<Suspense>`.
 
 ## 2. Decisiones
 
-| #   | Decisión                                                                                              | Alternativa descartada                    | Por qué                                                                                                                                                   |
-| --- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| #   | Decisión                                                                                                        | Alternativa descartada                      | Por qué                                                                                                                                                     |
+| --- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | D1  | **Sesión en el cliente:** el navegador llama a la API; access token en memoria y refresh en la cookie de la API | BFF (Next guarda la sesión y hace de proxy) | Es el contrato que la API ya implementa y prueba (rotación, `REFRESH_EN_CURSO`, reuso). Un BFF obligaría a reimplementar la rotación en el servidor de Next |
-| D2  | **Catálogo público renderizado en el servidor** (Server Components)                                   | Todo en el cliente                        | No necesita token; carga más rápido, es indexable y funciona sin JavaScript                                                                               |
-| D3  | **Código en `src/`** organizado **por funcionalidad** (`features/`)                                   | `app/` en la raíz y carpetas por tipo     | Separa el código de la configuración. Cada dominio tiene todo lo suyo en un solo lugar                                                                  |
-| D4  | **Tipos generados desde `openapi.yaml`** con `openapi-typescript`                                     | Copiarlos a mano de la guía               | Una sola fuente: si cambia el contrato, se regenera y TypeScript señala lo que se rompió                                                                  |
-| D5  | **TanStack Query** para los datos de las páginas con sesión                                           | `useEffect` + `useState` a mano           | Caché, deduplicación, reintentos, "cargar más" con cursor e invalidación tras prestar o devolver, sin reescribirlos en cada pantalla                     |
-| D6  | **Sin store global** (Redux, Zustand)                                                                 |                                           | YAGNI: el estado del servidor vive en TanStack Query, los filtros en la URL y la sesión en un contexto                                                   |
-| D7  | **Sin Server Actions contra la API**                                                                  |                                           | Se ejecutan en el servidor de Next, que no tiene el token (D1)                                                                                           |
-| D8  | **Sin proxy `/api` ni `rewrites`**                                                                    |                                           | La cookie tiene `Path=/auth`: con un prefijo el navegador no la envía                                                                                    |
-| D9  | Frontend en el **puerto 3001**; siempre `localhost`, nunca `127.0.0.1`                                |                                           | La API usa el 3000; `127.0.0.1` es otro sitio y la cookie no viaja                                                                                      |
+| D2  | **Catálogo público renderizado en el servidor** (Server Components)                                             | Todo en el cliente                          | No necesita token; carga más rápido, es indexable y funciona sin JavaScript                                                                                 |
+| D3  | **Código en `src/`** organizado **por funcionalidad** (`features/`)                                             | `app/` en la raíz y carpetas por tipo       | Separa el código de la configuración. Cada dominio tiene todo lo suyo en un solo lugar                                                                      |
+| D4  | **Tipos generados desde `openapi.yaml`** con `openapi-typescript`                                               | Copiarlos a mano de la guía                 | Una sola fuente: si cambia el contrato, se regenera y TypeScript señala lo que se rompió                                                                    |
+| D5  | **TanStack Query** para los datos de las páginas con sesión                                                     | `useEffect` + `useState` a mano             | Caché, deduplicación, reintentos, "cargar más" con cursor e invalidación tras prestar o devolver, sin reescribirlos en cada pantalla                        |
+| D6  | **Sin store global** (Redux, Zustand)                                                                           |                                             | YAGNI: el estado del servidor vive en TanStack Query, los filtros en la URL y la sesión en un contexto                                                      |
+| D7  | **Sin Server Actions contra la API**                                                                            |                                             | Se ejecutan en el servidor de Next, que no tiene el token (D1)                                                                                              |
+| D8  | **Sin proxy `/api` ni `rewrites`**                                                                              |                                             | La cookie tiene `Path=/auth`: con un prefijo el navegador no la envía                                                                                       |
+| D9  | Frontend en el **puerto 3001**; siempre `localhost`, nunca `127.0.0.1`                                          |                                             | La API usa el 3000; `127.0.0.1` es otro sitio y la cookie no viaja                                                                                          |
 
 ## 3. Estructura de carpetas
 
@@ -71,13 +71,13 @@ biblioteca-web/
 
 ## 4. Server vs Client Components
 
-| Pantalla                         | Tipo                                         | Datos                                                                 |
-| -------------------------------- | -------------------------------------------- | --------------------------------------------------------------------- |
-| Catálogo (`/`), autores           | Server; filtros dentro de `<Suspense>`        | `api.servidor.ts` con `'use cache'` + `cacheLife`                      |
-| Detalle de libro                 | Server + "isla" cliente para "Pedir prestado" | Libro en el servidor; el botón usa la sesión del cliente               |
-| Login, registro                  | Client (formularios)                          | Cliente del navegador                                                  |
-| Mis préstamos, perfil            | Client                                        | TanStack Query                                                         |
-| Mostrador, gestión, admin        | Client                                        | TanStack Query                                                         |
+| Pantalla                  | Tipo                                          | Datos                                                    |
+| ------------------------- | --------------------------------------------- | -------------------------------------------------------- |
+| Catálogo (`/`), autores   | Server; filtros dentro de `<Suspense>`        | `api.servidor.ts` con `'use cache'` + `cacheLife`        |
+| Detalle de libro          | Server + "isla" cliente para "Pedir prestado" | Libro en el servidor; el botón usa la sesión del cliente |
+| Login, registro           | Client (formularios)                          | Cliente del navegador                                    |
+| Mis préstamos, perfil     | Client                                        | TanStack Query                                           |
+| Mostrador, gestión, admin | Client                                        | TanStack Query                                           |
 
 - `'use client'` va en las hojas (el formulario, el botón), no en el layout ni en la página entera.
 - Caché del catálogo: `autores` con `cacheLife('hours')`; `libros` con `cacheLife('seconds')`, porque muestra `stock`. Aun así la interfaz maneja el `409` sin stock. Se mide y se ajusta en F4.
@@ -85,14 +85,14 @@ biblioteca-web/
 
 ## 5. Capa de acceso a la API (`shared/api/`)
 
-| Archivo               | Responsabilidad                                                                                                    |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `esquema.ts`          | **Generado** por `npm run api:tipos` desde `../biblioteca-API/docs/openapi.yaml`. No se edita a mano. Se commitea   |
-| `tipos.ts`            | Alias legibles: `type Libro = components['schemas']['Libro']`, etc.                                                |
-| `errores.ts`          | `class ErrorApi extends Error` con `status`, `code?`, `errores?`, `requestId?`, `reintentarEn?`. Nunca objetos planos (es la lección del `AppError` del backend) |
-| `nucleo.ts`           | URL base, `query()` (omite vacíos), parseo de respuestas, `204` sin cuerpo y conversión a `ErrorApi`              |
-| `cliente.ts`          | Navegador: token en memoria, `credentials: 'include'`, un solo refresh a la vez, reintento único ante `TOKEN_EXPIRADO`, `409 REFRESH_EN_CURSO` |
-| `servidor.ts`         | Servidor: solo rutas públicas, sin token. Lleva `import 'server-only'`                                             |
+| Archivo       | Responsabilidad                                                                                                                                                  |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `esquema.ts`  | **Generado** por `npm run api:tipos` desde `../biblioteca-API/docs/openapi.yaml`. No se edita a mano. Se commitea                                                |
+| `tipos.ts`    | Alias legibles: `type Libro = components['schemas']['Libro']`, etc.                                                                                              |
+| `errores.ts`  | `class ErrorApi extends Error` con `status`, `code?`, `errores?`, `requestId?`, `reintentarEn?`. Nunca objetos planos (es la lección del `AppError` del backend) |
+| `nucleo.ts`   | URL base, `query()` (omite vacíos), parseo de respuestas, `204` sin cuerpo y conversión a `ErrorApi`                                                             |
+| `cliente.ts`  | Navegador: token en memoria, `credentials: 'include'`, un solo refresh a la vez, reintento único ante `TOKEN_EXPIRADO`, `409 REFRESH_EN_CURSO`                   |
+| `servidor.ts` | Servidor: solo rutas públicas, sin token. Lleva `import 'server-only'`                                                                                           |
 
 - Ningún componente llama a `fetch` directamente: siempre `features/*/api.ts`, que usa `cliente.ts` o `servidor.ts`.
 - **Cambio de contrato:** un PR del backend que modifique `openapi.yaml` implica, en el frontend, `npm run api:tipos` y que `typecheck` quede en verde.
@@ -104,9 +104,7 @@ biblioteca-web/
 
 ```ts
 type EstadoSesion =
-    | { estado: 'cargando' }
-    | { estado: 'anonimo' }
-    | { estado: 'autenticado'; usuario: Usuario };
+  { estado: 'cargando' } | { estado: 'anonimo' } | { estado: 'autenticado'; usuario: Usuario };
 ```
 
 1. **Al arrancar:** `POST /auth/refresh` → si da 200, `GET /auth/me` → `autenticado`; si da 401, `anonimo`.
@@ -128,12 +126,12 @@ puede(rol, 'libros:borrar'); // true solo para admin
 
 ## 8. Dónde vive cada tipo de estado
 
-| Estado                                   | Dónde                                          |
-| ---------------------------------------- | ---------------------------------------------- |
-| Datos de la API                          | TanStack Query (cliente) o Server Components   |
-| Filtros, búsqueda, orden, página         | **URL** (`searchParams`): se comparten y sobreviven a la recarga |
-| Sesión                                   | `SesionProvider`                               |
-| UI local (modal abierto, input)          | `useState` en el componente                    |
+| Estado                           | Dónde                                                            |
+| -------------------------------- | ---------------------------------------------------------------- |
+| Datos de la API                  | TanStack Query (cliente) o Server Components                     |
+| Filtros, búsqueda, orden, página | **URL** (`searchParams`): se comparten y sobreviven a la recarga |
+| Sesión                           | `SesionProvider`                                                 |
+| UI local (modal abierto, input)  | `useState` en el componente                                      |
 
 Query keys con una fábrica por feature (`prestamosKeys.lista(filtros)`), para invalidar sin strings repetidos.
 

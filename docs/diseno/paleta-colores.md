@@ -6,11 +6,11 @@ Identidad visual de `biblioteca-web`. Los valores se generaron con un script (OK
 
 ## 1. Concepto: tres sensaciones en una
 
-| Sensación         | De dónde sale                                                                                                      |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Clásica y cálida  | Fondo color **papel** (crema), neutros tintados de cálido, **verde bosque** como primario, títulos con **serifa**    |
-| Moderna y sobria  | Texto de lectura sin serifa (Geist), mucho aire, tarjetas blancas planas, un solo acento                           |
-| Cercana y juvenil | Acento **terracota** vivo, esquinas redondeadas (`0.75rem`, píldoras completas), serifa con carácter (Fraunces)    |
+| Sensación         | De dónde sale                                                                                                     |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Clásica y cálida  | Fondo color **papel** (crema), neutros tintados de cálido, **verde bosque** como primario, títulos con **serifa** |
+| Moderna y sobria  | Texto de lectura sin serifa (Geist), mucho aire, tarjetas blancas planas, un solo acento                          |
+| Cercana y juvenil | Acento **terracota** vivo, esquinas redondeadas (`0.75rem`, píldoras completas), serifa con carácter (Fraunces)   |
 
 Regla 60-30-10: ~60 % neutros papel, ~30 % superficies y texto, ~10 % color (bosque y terracota). El color se reserva para acciones y estados.
 
@@ -18,15 +18,15 @@ Regla 60-30-10: ~60 % neutros papel, ~30 % superficies y texto, ~10 % color (bos
 
 Cada tono tiene 11 pasos. Valores en hex como referencia; en CSS se usan en OKLCH.
 
-| Escala | 50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 950 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `papel` | `#fbf6ef` | `#f5ece1` | `#e5ddd1` | `#cec6bb` | `#b2a99f` | `#948c82` | `#797268` | `#615a50` | `#4b443b` | `#362f26` | `#1f1b16` |
-| `bosque` | `#e5feee` | `#d2f9e1` | `#b3eecb` | `#8bdcae` | `#5ec28d` | `#35a56f` | `#078955` | `#006d42` | `#025332` | `#013b22` | `#002312` |
+| Escala      | 50        | 100       | 200       | 300       | 400       | 500       | 600       | 700       | 800       | 900       | 950       |
+| ----------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- |
+| `papel`     | `#fbf6ef` | `#f5ece1` | `#e5ddd1` | `#cec6bb` | `#b2a99f` | `#948c82` | `#797268` | `#615a50` | `#4b443b` | `#362f26` | `#1f1b16` |
+| `bosque`    | `#e5feee` | `#d2f9e1` | `#b3eecb` | `#8bdcae` | `#5ec28d` | `#35a56f` | `#078955` | `#006d42` | `#025332` | `#013b22` | `#002312` |
 | `terracota` | `#fef4f1` | `#fee9e1` | `#ffd3c3` | `#feb295` | `#f98759` | `#db6634` | `#bc4a10` | `#983701` | `#752902` | `#551b00` | `#340d00` |
-| `verde` | `#e7ffe7` | `#d4fad4` | `#b6efb7` | `#91dd93` | `#66c36c` | `#41a64a` | `#1e8a2e` | `#026f1b` | `#015512` | `#013c0b` | `#002404` |
-| `ambar` | `#fff5e8` | `#ffebcf` | `#fed7a1` | `#f8bb61` | `#e29b15` | `#bd7f00` | `#9a6704` | `#7b5100` | `#5e3d00` | `#432b01` | `#291800` |
-| `rojo` | `#fef4f3` | `#fee8e6` | `#fed2cd` | `#ffb0a9` | `#fe7f78` | `#eb514f` | `#ca3134` | `#a71922` | `#840915` | `#60020a` | `#3c0004` |
-| `azul` | `#f1f8fe` | `#e2f0fe` | `#c6e1ff` | `#9cccff` | `#65b0fb` | `#4192df` | `#2176c1` | `#085d9f` | `#01477d` | `#01315a` | `#001c38` |
+| `verde`     | `#e7ffe7` | `#d4fad4` | `#b6efb7` | `#91dd93` | `#66c36c` | `#41a64a` | `#1e8a2e` | `#026f1b` | `#015512` | `#013c0b` | `#002404` |
+| `ambar`     | `#fff5e8` | `#ffebcf` | `#fed7a1` | `#f8bb61` | `#e29b15` | `#bd7f00` | `#9a6704` | `#7b5100` | `#5e3d00` | `#432b01` | `#291800` |
+| `rojo`      | `#fef4f3` | `#fee8e6` | `#fed2cd` | `#ffb0a9` | `#fe7f78` | `#eb514f` | `#ca3134` | `#a71922` | `#840915` | `#60020a` | `#3c0004` |
+| `azul`      | `#f1f8fe` | `#e2f0fe` | `#c6e1ff` | `#9cccff` | `#65b0fb` | `#4192df` | `#2176c1` | `#085d9f` | `#01477d` | `#01315a` | `#001c38` |
 
 - `papel`: neutros cálidos (fondos, bordes, texto).
 - `bosque`: primario (botones principales, enlaces).
@@ -52,110 +52,110 @@ Bloque listo para `src/app/globals.css` (F2):
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-    --radius: 0.75rem;
-    --background: oklch(0.975 0.011 75); /* papel-50 #fbf6ef */
-    --foreground: oklch(0.225 0.011 75); /* papel-950 #1f1b16 */
-    --card: oklch(1.000 0 0); /* blanco #ffffff */
-    --card-foreground: oklch(0.225 0.011 75); /* papel-950 #1f1b16 */
-    --muted: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
-    --muted-foreground: oklch(0.470 0.018 75); /* papel-700 #615a50 */
-    --border: oklch(0.900 0.018 75); /* papel-200 #e5ddd1 */
-    --border-strong: oklch(0.830 0.018 75); /* papel-300 #cec6bb */
-    --input: oklch(0.645 0.018 75); /* papel-500 #948c82 */
-    --primary: oklch(0.470 0.110 158); /* bosque-700 #006d42 */
-    --primary-foreground: oklch(0.975 0.011 75); /* papel-50 #fbf6ef */
-    --secondary: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
-    --secondary-foreground: oklch(0.225 0.011 75); /* papel-950 #1f1b16 */
-    --accent: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
-    --accent-foreground: oklch(0.225 0.011 75); /* papel-950 #1f1b16 */
-    --highlight: oklch(0.470 0.141 42); /* terracota-700 #983701 */
-    --highlight-foreground: oklch(0.975 0.011 75); /* papel-50 #fbf6ef */
-    --link: oklch(0.470 0.110 158); /* bosque-700 #006d42 */
-    --ring: oklch(0.555 0.160 42); /* terracota-600 #bc4a10 */
-    --destructive: oklch(0.470 0.175 25); /* rojo-700 #a71922 */
-    --destructive-foreground: oklch(0.975 0.011 75); /* papel-50 #fbf6ef */
-    --success-soft: oklch(0.948 0.064 145); /* verde-100 #d4fad4 */
-    --success-strong: oklch(0.390 0.122 145); /* verde-800 #015512 */
-    --warning-soft: oklch(0.948 0.042 75); /* ambar-100 #ffebcf */
-    --warning-strong: oklch(0.390 0.082 75); /* ambar-800 #5e3d00 */
-    --danger-soft: oklch(0.948 0.024 25); /* rojo-100 #fee8e6 */
-    --danger-strong: oklch(0.390 0.152 25); /* rojo-800 #840915 */
-    --info-soft: oklch(0.948 0.024 250); /* azul-100 #e2f0fe */
-    --info-strong: oklch(0.390 0.110 250); /* azul-800 #01477d */
-    --neutral-soft: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
-    --neutral-strong: oklch(0.390 0.018 75); /* papel-800 #4b443b */
+  --radius: 0.75rem;
+  --background: oklch(0.975 0.011 75); /* papel-50 #fbf6ef */
+  --foreground: oklch(0.225 0.011 75); /* papel-950 #1f1b16 */
+  --card: oklch(1 0 0); /* blanco #ffffff */
+  --card-foreground: oklch(0.225 0.011 75); /* papel-950 #1f1b16 */
+  --muted: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
+  --muted-foreground: oklch(0.47 0.018 75); /* papel-700 #615a50 */
+  --border: oklch(0.9 0.018 75); /* papel-200 #e5ddd1 */
+  --border-strong: oklch(0.83 0.018 75); /* papel-300 #cec6bb */
+  --input: oklch(0.645 0.018 75); /* papel-500 #948c82 */
+  --primary: oklch(0.47 0.11 158); /* bosque-700 #006d42 */
+  --primary-foreground: oklch(0.975 0.011 75); /* papel-50 #fbf6ef */
+  --secondary: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
+  --secondary-foreground: oklch(0.225 0.011 75); /* papel-950 #1f1b16 */
+  --accent: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
+  --accent-foreground: oklch(0.225 0.011 75); /* papel-950 #1f1b16 */
+  --highlight: oklch(0.47 0.141 42); /* terracota-700 #983701 */
+  --highlight-foreground: oklch(0.975 0.011 75); /* papel-50 #fbf6ef */
+  --link: oklch(0.47 0.11 158); /* bosque-700 #006d42 */
+  --ring: oklch(0.555 0.16 42); /* terracota-600 #bc4a10 */
+  --destructive: oklch(0.47 0.175 25); /* rojo-700 #a71922 */
+  --destructive-foreground: oklch(0.975 0.011 75); /* papel-50 #fbf6ef */
+  --success-soft: oklch(0.948 0.064 145); /* verde-100 #d4fad4 */
+  --success-strong: oklch(0.39 0.122 145); /* verde-800 #015512 */
+  --warning-soft: oklch(0.948 0.042 75); /* ambar-100 #ffebcf */
+  --warning-strong: oklch(0.39 0.082 75); /* ambar-800 #5e3d00 */
+  --danger-soft: oklch(0.948 0.024 25); /* rojo-100 #fee8e6 */
+  --danger-strong: oklch(0.39 0.152 25); /* rojo-800 #840915 */
+  --info-soft: oklch(0.948 0.024 250); /* azul-100 #e2f0fe */
+  --info-strong: oklch(0.39 0.11 250); /* azul-800 #01477d */
+  --neutral-soft: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
+  --neutral-strong: oklch(0.39 0.018 75); /* papel-800 #4b443b */
 }
 
 .dark {
-    --background: oklch(0.225 0.011 75); /* papel-950 #1f1b16 */
-    --foreground: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
-    --card: oklch(0.310 0.018 75); /* papel-900 #362f26 */
-    --card-foreground: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
-    --muted: oklch(0.310 0.018 75); /* papel-900 #362f26 */
-    --muted-foreground: oklch(0.740 0.018 75); /* papel-400 #b2a99f */
-    --border: oklch(0.390 0.018 75); /* papel-800 #4b443b */
-    --border-strong: oklch(0.555 0.018 75); /* papel-600 #797268 */
-    --input: oklch(0.645 0.018 75); /* papel-500 #948c82 */
-    --primary: oklch(0.740 0.123 158); /* bosque-400 #5ec28d */
-    --primary-foreground: oklch(0.225 0.011 75); /* papel-950 #1f1b16 */
-    --secondary: oklch(0.390 0.018 75); /* papel-800 #4b443b */
-    --secondary-foreground: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
-    --accent: oklch(0.390 0.018 75); /* papel-800 #4b443b */
-    --accent-foreground: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
-    --highlight: oklch(0.520 0.130 38); /* ladrillo #a5492b */
-    --highlight-foreground: oklch(0.975 0.011 75); /* papel-50 #fbf6ef */
-    --link: oklch(0.830 0.104 158); /* bosque-300 #8bdcae */
-    --ring: oklch(0.830 0.098 42); /* terracota-300 #feb295 */
-    --destructive: oklch(0.740 0.156 25); /* rojo-400 #fe7f78 */
-    --destructive-foreground: oklch(0.225 0.011 75); /* papel-950 #1f1b16 */
-    --success-soft: oklch(0.310 0.096 145); /* verde-900 #013c0b */
-    --success-strong: oklch(0.900 0.096 145); /* verde-200 #b6efb7 */
-    --warning-soft: oklch(0.310 0.064 75); /* ambar-900 #432b01 */
-    --warning-strong: oklch(0.900 0.082 75); /* ambar-200 #fed7a1 */
-    --danger-soft: oklch(0.310 0.124 25); /* rojo-900 #60020a */
-    --danger-strong: oklch(0.900 0.050 25); /* rojo-200 #fed2cd */
-    --info-soft: oklch(0.310 0.087 250); /* azul-900 #01315a */
-    --info-strong: oklch(0.900 0.050 250); /* azul-200 #c6e1ff */
-    --neutral-soft: oklch(0.390 0.018 75); /* papel-800 #4b443b */
-    --neutral-strong: oklch(0.900 0.018 75); /* papel-200 #e5ddd1 */
+  --background: oklch(0.225 0.011 75); /* papel-950 #1f1b16 */
+  --foreground: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
+  --card: oklch(0.31 0.018 75); /* papel-900 #362f26 */
+  --card-foreground: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
+  --muted: oklch(0.31 0.018 75); /* papel-900 #362f26 */
+  --muted-foreground: oklch(0.74 0.018 75); /* papel-400 #b2a99f */
+  --border: oklch(0.39 0.018 75); /* papel-800 #4b443b */
+  --border-strong: oklch(0.555 0.018 75); /* papel-600 #797268 */
+  --input: oklch(0.645 0.018 75); /* papel-500 #948c82 */
+  --primary: oklch(0.74 0.123 158); /* bosque-400 #5ec28d */
+  --primary-foreground: oklch(0.225 0.011 75); /* papel-950 #1f1b16 */
+  --secondary: oklch(0.39 0.018 75); /* papel-800 #4b443b */
+  --secondary-foreground: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
+  --accent: oklch(0.39 0.018 75); /* papel-800 #4b443b */
+  --accent-foreground: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
+  --highlight: oklch(0.52 0.13 38); /* ladrillo #a5492b */
+  --highlight-foreground: oklch(0.975 0.011 75); /* papel-50 #fbf6ef */
+  --link: oklch(0.83 0.104 158); /* bosque-300 #8bdcae */
+  --ring: oklch(0.83 0.098 42); /* terracota-300 #feb295 */
+  --destructive: oklch(0.74 0.156 25); /* rojo-400 #fe7f78 */
+  --destructive-foreground: oklch(0.225 0.011 75); /* papel-950 #1f1b16 */
+  --success-soft: oklch(0.31 0.096 145); /* verde-900 #013c0b */
+  --success-strong: oklch(0.9 0.096 145); /* verde-200 #b6efb7 */
+  --warning-soft: oklch(0.31 0.064 75); /* ambar-900 #432b01 */
+  --warning-strong: oklch(0.9 0.082 75); /* ambar-200 #fed7a1 */
+  --danger-soft: oklch(0.31 0.124 25); /* rojo-900 #60020a */
+  --danger-strong: oklch(0.9 0.05 25); /* rojo-200 #fed2cd */
+  --info-soft: oklch(0.31 0.087 250); /* azul-900 #01315a */
+  --info-strong: oklch(0.9 0.05 250); /* azul-200 #c6e1ff */
+  --neutral-soft: oklch(0.39 0.018 75); /* papel-800 #4b443b */
+  --neutral-strong: oklch(0.9 0.018 75); /* papel-200 #e5ddd1 */
 }
 
 @theme inline {
-    --color-background: var(--background);
-    --color-foreground: var(--foreground);
-    --color-card: var(--card);
-    --color-card-foreground: var(--card-foreground);
-    --color-muted: var(--muted);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-border: var(--border);
-    --color-border-strong: var(--border-strong);
-    --color-input: var(--input);
-    --color-primary: var(--primary);
-    --color-primary-foreground: var(--primary-foreground);
-    --color-secondary: var(--secondary);
-    --color-secondary-foreground: var(--secondary-foreground);
-    --color-accent: var(--accent);
-    --color-accent-foreground: var(--accent-foreground);
-    --color-highlight: var(--highlight);
-    --color-highlight-foreground: var(--highlight-foreground);
-    --color-link: var(--link);
-    --color-ring: var(--ring);
-    --color-destructive: var(--destructive);
-    --color-destructive-foreground: var(--destructive-foreground);
-    --color-success-soft: var(--success-soft);
-    --color-success-strong: var(--success-strong);
-    --color-warning-soft: var(--warning-soft);
-    --color-warning-strong: var(--warning-strong);
-    --color-danger-soft: var(--danger-soft);
-    --color-danger-strong: var(--danger-strong);
-    --color-info-soft: var(--info-soft);
-    --color-info-strong: var(--info-strong);
-    --color-neutral-soft: var(--neutral-soft);
-    --color-neutral-strong: var(--neutral-strong);
-    --radius-sm: calc(var(--radius) - 4px);
-    --radius-md: calc(var(--radius) - 2px);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-link: var(--link);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-success-strong: var(--success-strong);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-strong: var(--warning-strong);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-strong: var(--danger-strong);
+  --color-info-soft: var(--info-soft);
+  --color-info-strong: var(--info-strong);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-neutral-strong: var(--neutral-strong);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 }
 ```
 
@@ -163,25 +163,25 @@ Bloque listo para `src/app/globals.css` (F2):
 
 Mínimos: texto normal **4.5:1**; bordes de inputs, anillo de foco y otros componentes **3:1**. Los valores salen del script, no se escribieron a mano.
 
-| Pareja | Claro | Oscuro |
-| --- | --- | --- |
-| `foreground` / `background` | 15.91 | 14.68 |
-| `foreground` / `card` | 17.12 | 11.31 |
-| `muted-foreground` / `background` | 6.36 | 7.41 |
-| `muted-foreground` / `muted` | 5.87 | 5.71 |
-| `primary-foreground` / `primary` | 6.00 | 7.82 |
-| `highlight-foreground` / `highlight` | 6.76 | 5.43 |
-| `link` / `background` | 6.00 | 10.56 |
-| `destructive-foreground` / `destructive` | 6.96 | 6.94 |
-| `input` / `background` | 3.07 | 5.18 |
-| `input` / `card` | 3.30 | 3.99 |
-| `ring` / `background` | 4.73 | 9.83 |
-| `ring` / `card` | 5.09 | 7.57 |
-| `success-strong` / `success-soft` | 8.01 | 9.73 |
-| `warning-strong` / `warning-soft` | 8.34 | 9.78 |
-| `danger-strong` / `danger-soft` | 8.84 | 10.13 |
-| `info-strong` / `info-soft` | 8.27 | 9.81 |
-| `neutral-strong` / `neutral-soft` | 8.26 | 7.13 |
+| Pareja                                   | Claro | Oscuro |
+| ---------------------------------------- | ----- | ------ |
+| `foreground` / `background`              | 15.91 | 14.68  |
+| `foreground` / `card`                    | 17.12 | 11.31  |
+| `muted-foreground` / `background`        | 6.36  | 7.41   |
+| `muted-foreground` / `muted`             | 5.87  | 5.71   |
+| `primary-foreground` / `primary`         | 6.00  | 7.82   |
+| `highlight-foreground` / `highlight`     | 6.76  | 5.43   |
+| `link` / `background`                    | 6.00  | 10.56  |
+| `destructive-foreground` / `destructive` | 6.96  | 6.94   |
+| `input` / `background`                   | 3.07  | 5.18   |
+| `input` / `card`                         | 3.30  | 3.99   |
+| `ring` / `background`                    | 4.73  | 9.83   |
+| `ring` / `card`                          | 5.09  | 7.57   |
+| `success-strong` / `success-soft`        | 8.01  | 9.73   |
+| `warning-strong` / `warning-soft`        | 8.34  | 9.78   |
+| `danger-strong` / `danger-soft`          | 8.84  | 10.13  |
+| `info-strong` / `info-soft`              | 8.27  | 9.81   |
+| `neutral-strong` / `neutral-soft`        | 8.26  | 7.13   |
 
 Historial de correcciones: en la v1 falló el borde de input sobre tarjeta en oscuro (2.77) y se pasó de `papel-600` a `papel-500`. En la v2 se quitó la pareja `highlight` / `background` (ya no se usa para texto) y el anillo de foco en oscuro pasó a `terracota-300`.
 
@@ -189,13 +189,13 @@ Historial de correcciones: en la v1 falló el borde de input sobre tarjeta en os
 
 ### 5.1 Variantes
 
-| Variante | Clases (tokens) | Claro: fondo / texto | Oscuro: fondo / texto | Cuándo |
-| --- | --- | --- | --- | --- |
-| Primario | `bg-primary text-primary-foreground` | `#006d42` / `#fbf6ef` | `#5ec28d` / `#1f1b16` | La acción principal de la vista (Pedir prestado, Iniciar sesión) |
-| Secundario | `border border-border-strong bg-transparent text-foreground hover:bg-muted` | transparente, borde `#cec6bb` / `#1f1b16` | transparente, borde `#797268` / `#f5ece1` | Acciones de apoyo (Ver detalle, Cancelar) |
-| Destacado | `bg-highlight text-highlight-foreground` | `#983701` / `#fbf6ef` | `#a5492b` / `#fbf6ef` | Una invitación puntual con calidez (por ejemplo, Crear cuenta) |
-| Destructivo | `bg-destructive text-destructive-foreground` | `#a71922` / `#fbf6ef` | `#fe7f78` / `#1f1b16` | Eliminar. **Siempre** abre un diálogo de confirmación |
-| Fantasma | `bg-transparent hover:bg-muted` | transparente / `#1f1b16` | transparente / `#f5ece1` | Acciones terciarias y botones de solo icono (con `aria-label`) |
+| Variante    | Clases (tokens)                                                             | Claro: fondo / texto                      | Oscuro: fondo / texto                     | Cuándo                                                           |
+| ----------- | --------------------------------------------------------------------------- | ----------------------------------------- | ----------------------------------------- | ---------------------------------------------------------------- |
+| Primario    | `bg-primary text-primary-foreground`                                        | `#006d42` / `#fbf6ef`                     | `#5ec28d` / `#1f1b16`                     | La acción principal de la vista (Pedir prestado, Iniciar sesión) |
+| Secundario  | `border border-border-strong bg-transparent text-foreground hover:bg-muted` | transparente, borde `#cec6bb` / `#1f1b16` | transparente, borde `#797268` / `#f5ece1` | Acciones de apoyo (Ver detalle, Cancelar)                        |
+| Destacado   | `bg-highlight text-highlight-foreground`                                    | `#983701` / `#fbf6ef`                     | `#a5492b` / `#fbf6ef`                     | Una invitación puntual con calidez (por ejemplo, Crear cuenta)   |
+| Destructivo | `bg-destructive text-destructive-foreground`                                | `#a71922` / `#fbf6ef`                     | `#fe7f78` / `#1f1b16`                     | Eliminar. **Siempre** abre un diálogo de confirmación            |
+| Fantasma    | `bg-transparent hover:bg-muted`                                             | transparente / `#1f1b16`                  | transparente / `#f5ece1`                  | Acciones terciarias y botones de solo icono (con `aria-label`)   |
 
 - **Un solo botón primario por vista.** El Destacado se usa con moderación: a lo sumo uno por pantalla y no junto al primario dentro de la misma tarjeta.
 - El secundario lleva solo borde (`border-strong`): sin fondo relleno, para que el primario destaque. El borde no necesita 3:1 porque el control se identifica por su texto (WCAG 1.4.11); el texto sí cumple 4.5:1.
@@ -203,14 +203,14 @@ Historial de correcciones: en la v1 falló el borde de input sobre tarjeta en os
 
 ### 5.2 Estados
 
-| Estado | Cómo se ve |
-| --- | --- |
-| Reposo | Colores de la tabla anterior |
-| Hover | Relleno al 90 % (`hover:bg-primary/90`); el secundario y el fantasma pasan a `muted`. Contraste del texto medido con el relleno al 90 %: mínimo **4.88:1** (primario claro), todos los demás ≥ 5.5 |
-| Foco (`:focus-visible`) | Anillo de dos capas (ver 5.3). Solo con teclado, no con clic |
-| Pulsado | `active:scale-[0.98]`, sin cambio de color |
-| Cargando | El botón se mantiene con un spinner y el texto en gerundio ("Guardando…"), `aria-busy="true"`, y se ignoran clics repetidos para no duplicar préstamos |
-| Deshabilitado | `disabled:opacity-50`, sin eventos. WCAG exime a los controles deshabilitados del contraste, pero se evita deshabilitar: es mejor dejarlo activo y explicar el motivo al pulsar |
+| Estado                  | Cómo se ve                                                                                                                                                                                         |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Reposo                  | Colores de la tabla anterior                                                                                                                                                                       |
+| Hover                   | Relleno al 90 % (`hover:bg-primary/90`); el secundario y el fantasma pasan a `muted`. Contraste del texto medido con el relleno al 90 %: mínimo **4.88:1** (primario claro), todos los demás ≥ 5.5 |
+| Foco (`:focus-visible`) | Anillo de dos capas (ver 5.3). Solo con teclado, no con clic                                                                                                                                       |
+| Pulsado                 | `active:scale-[0.98]`, sin cambio de color                                                                                                                                                         |
+| Cargando                | El botón se mantiene con un spinner y el texto en gerundio ("Guardando…"), `aria-busy="true"`, y se ignoran clics repetidos para no duplicar préstamos                                             |
+| Deshabilitado           | `disabled:opacity-50`, sin eventos. WCAG exime a los controles deshabilitados del contraste, pero se evita deshabilitar: es mejor dejarlo activo y explicar el motivo al pulsar                    |
 
 ### 5.3 Anillo de foco
 
@@ -218,10 +218,10 @@ Un anillo de **dos capas**: un hueco de 2 px del color de la superficie donde es
 
 ```css
 :focus-visible {
-    outline: none;
-    box-shadow:
-        0 0 0 2px var(--background),
-        0 0 0 4px var(--ring);
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--background),
+    0 0 0 4px var(--ring);
 }
 ```
 

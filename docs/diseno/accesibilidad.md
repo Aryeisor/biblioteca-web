@@ -32,14 +32,14 @@ Reglas de accesibilidad de `biblioteca-web`. El objetivo es **WCAG 2.2 nivel AA*
 
 ## 4. ARIA: solo cuando hace falta
 
-| Regla | Detalle |
-| --- | --- |
-| Primera regla | Si existe un elemento HTML con ese comportamiento, se usa ese. |
-| Nombre accesible | Todo control tiene uno. Un botón de solo icono lleva `aria-label` ("Cerrar", "Abrir menú"); el icono lleva `aria-hidden="true"`. |
-| El nombre contiene el texto visible | Si el botón dice "Pedir prestado", su `aria-label` (si lo hay) empieza igual. Así funciona el control por voz (WCAG 2.5.3). |
-| Contexto en acciones repetidas | Varios "Devolver" en una lista se distinguen: `aria-label="Devolver «Rayuela»"` o texto oculto solo para lectores (`sr-only`). |
-| Estados | `aria-expanded` en lo que abre y cierra (menú, panel), `aria-current="page"` en el enlace de la página actual, `aria-busy` en regiones que cargan. |
-| Prohibido | `role="button"` en un `<div>`; `aria-label` en elementos que no son interactivos ni landmarks; ARIA que contradice la semántica nativa. |
+| Regla                               | Detalle                                                                                                                                            |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Primera regla                       | Si existe un elemento HTML con ese comportamiento, se usa ese.                                                                                     |
+| Nombre accesible                    | Todo control tiene uno. Un botón de solo icono lleva `aria-label` ("Cerrar", "Abrir menú"); el icono lleva `aria-hidden="true"`.                   |
+| El nombre contiene el texto visible | Si el botón dice "Pedir prestado", su `aria-label` (si lo hay) empieza igual. Así funciona el control por voz (WCAG 2.5.3).                        |
+| Contexto en acciones repetidas      | Varios "Devolver" en una lista se distinguen: `aria-label="Devolver «Rayuela»"` o texto oculto solo para lectores (`sr-only`).                     |
+| Estados                             | `aria-expanded` en lo que abre y cierra (menú, panel), `aria-current="page"` en el enlace de la página actual, `aria-busy` en regiones que cargan. |
+| Prohibido                           | `role="button"` en un `<div>`; `aria-label` en elementos que no son interactivos ni landmarks; ARIA que contradice la semántica nativa.            |
 
 Los componentes con comportamiento complejo (diálogo, menú desplegable, selector, tooltip) se construyen sobre **primitivas accesibles probadas** (Radix UI, la base de shadcn/ui) y no se reescriben a mano. Se revisan sus versiones al instalarlas en F2.
 
@@ -57,14 +57,14 @@ Los componentes con comportamiento complejo (diálogo, menú desplegable, select
 
 ## 6. Contenido dinámico y avisos
 
-| Qué cambia | Cómo se anuncia |
-| --- | --- |
+| Qué cambia                           | Cómo se anuncia                                                                                                      |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
 | Aviso de éxito o información (toast) | Región `role="status"` (cortés, `aria-live="polite"`), presente en el DOM desde el inicio; solo se inserta el texto. |
-| Error de una acción | `role="alert"` (asertivo) solo para errores que bloquean. Los demás, `status`. |
-| Resultados de búsqueda o filtro | Una región `aria-live="polite"` con el total: "12 libros encontrados". No se anuncia cada tarjeta. |
-| Carga de una lista | `aria-busy="true"` en la región y un texto para lectores ("Cargando libros"). Los esqueletos son `aria-hidden`. |
-| "Cargar más" | Se anuncia cuántos elementos nuevos llegaron, y el foco se queda en el botón o pasa al primer elemento nuevo. |
-| Cuenta regresiva de `Retry-After` | No se anuncia segundo a segundo: se anuncia al inicio ("Vuelve a intentarlo en 30 segundos") y cuando termina. |
+| Error de una acción                  | `role="alert"` (asertivo) solo para errores que bloquean. Los demás, `status`.                                       |
+| Resultados de búsqueda o filtro      | Una región `aria-live="polite"` con el total: "12 libros encontrados". No se anuncia cada tarjeta.                   |
+| Carga de una lista                   | `aria-busy="true"` en la región y un texto para lectores ("Cargando libros"). Los esqueletos son `aria-hidden`.      |
+| "Cargar más"                         | Se anuncia cuántos elementos nuevos llegaron, y el foco se queda en el botón o pasa al primer elemento nuevo.        |
+| Cuenta regresiva de `Retry-After`    | No se anuncia segundo a segundo: se anuncia al inicio ("Vuelve a intentarlo en 30 segundos") y cuando termina.       |
 
 Los avisos temporales **no desaparecen antes de poder leerse**: los de error se quedan hasta cerrarse; los de éxito duran lo suficiente (≥ 5 s) y se pausan al recibir foco o hover.
 
@@ -110,13 +110,13 @@ Los avisos temporales **no desaparecen antes de poder leerse**: los de error se 
 
 ## 12. Herramientas y pruebas
 
-| Capa | Herramienta | Cuándo |
-| --- | --- | --- |
-| Análisis estático | `eslint-plugin-jsx-a11y` (viene en la configuración de `eslint-config-next`) | En cada commit y en CI |
-| Pruebas de componentes | `jest-axe` o `vitest-axe` | Con cada componente nuevo (F2) |
-| Pruebas de pantalla | `@axe-core/playwright` en los flujos principales | En CI desde F3 |
-| Auditoría | Lighthouse (accesibilidad ≥ 95) | Antes de cerrar cada fase |
-| **Manual (obligatoria)** | Solo teclado; zoom 200 % y 400 %; modo oscuro; un lector de pantalla (NVDA en Windows) en los flujos clave | Antes de cerrar cada fase |
+| Capa                     | Herramienta                                                                                                | Cuándo                         |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| Análisis estático        | `eslint-plugin-jsx-a11y` (viene en la configuración de `eslint-config-next`)                               | En cada commit y en CI         |
+| Pruebas de componentes   | `jest-axe` o `vitest-axe`                                                                                  | Con cada componente nuevo (F2) |
+| Pruebas de pantalla      | `@axe-core/playwright` en los flujos principales                                                           | En CI desde F3                 |
+| Auditoría                | Lighthouse (accesibilidad ≥ 95)                                                                            | Antes de cerrar cada fase      |
+| **Manual (obligatoria)** | Solo teclado; zoom 200 % y 400 %; modo oscuro; un lector de pantalla (NVDA en Windows) en los flujos clave | Antes de cerrar cada fase      |
 
 Las herramientas automáticas encuentran solo una parte de los problemas (en general se estima menos de la mitad). La revisión manual con teclado y lector de pantalla no se omite.
 
