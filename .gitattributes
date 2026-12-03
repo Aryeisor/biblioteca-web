@@ -1,0 +1,2 @@
+# Git guarda todo con saltos de línea LF y evita el ruido de CRLF en Windows.
+* text=auto eol=lf
