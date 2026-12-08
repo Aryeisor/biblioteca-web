@@ -1,0 +1,26 @@
+import type { components, paths } from './esquema';
+
+// Alias legibles sobre los tipos generados desde openapi.yaml (esquema.ts, no se edita a mano).
+// Las respuestas llegan en snake_case y los filtros/bodies van en camelCase: es el contrato.
+type Esquemas = components['schemas'];
+
+export type Rol = Esquemas['Rol'];
+export type Autor = Esquemas['Autor'];
+export type Libro = Esquemas['Libro'];
+export type Usuario = Esquemas['Usuario'];
+export type Prestamo = Esquemas['Prestamo'];
+export type AccionAuditoria = Esquemas['AccionAuditoria'];
+export type EntradaAuditoria = Esquemas['EntradaAuditoria'];
+export type Configuracion = Esquemas['Configuracion'];
+
+export type PaginacionPagina = Esquemas['PaginacionPagina'];
+export type PaginacionCursor = Esquemas['PaginacionCursor'];
+export type PaginaAutores = Esquemas['PaginaAutores'];
+export type PaginaLibros = Esquemas['PaginaLibros'];
+export type PaginaUsuarios = Esquemas['PaginaUsuarios'];
+export type PaginaPrestamos = Esquemas['PaginaPrestamos'];
+export type PaginaAuditoria = Esquemas['PaginaAuditoria'];
+
+// Los filtros salen de los parámetros de la operación: si la API agrega uno, aparece aquí solo.
+export type FiltroLibros = NonNullable<paths['/libros']['get']['parameters']['query']>;
+export type FiltroAutores = NonNullable<paths['/autores']['get']['parameters']['query']>;
