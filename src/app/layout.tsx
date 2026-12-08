@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
+import { Encabezado } from '@/shared/ui/encabezado';
+import { Pie } from '@/shared/ui/pie';
+import { SaltarAlContenido } from '@/shared/ui/saltar-al-contenido';
 import './globals.css';
 
 const geistSans = Geist({
@@ -13,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-    title: 'Nexo Literario',
+    title: { default: 'Nexo Literario', template: '%s · Nexo Literario' },
     description: 'Catálogo y préstamos de la biblioteca.',
 };
 
@@ -23,7 +26,18 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
             lang="es"
             className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
         >
-            <body className="min-h-full flex flex-col">{children}</body>
+            <body className="flex min-h-full flex-col">
+                <SaltarAlContenido />
+                <Encabezado />
+                <main
+                    id="contenido"
+                    tabIndex={-1}
+                    className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 focus:outline-none"
+                >
+                    {children}
+                </main>
+                <Pie />
+            </body>
         </html>
     );
 }
