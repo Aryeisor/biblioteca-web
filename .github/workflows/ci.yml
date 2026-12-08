@@ -24,6 +24,8 @@ jobs:
 
     env:
       NEXT_TELEMETRY_DISABLED: 1
+      # env.ts valida esta variable al importarse; el build no llama a la API.
+      NEXT_PUBLIC_API_URL: http://localhost:3000
 
     steps:
       - name: Descargar el código
