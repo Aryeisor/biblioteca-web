@@ -159,6 +159,19 @@ Bloque listo para `src/app/globals.css` (F2):
 }
 ```
 
+### Portadas generadas
+
+La API no tiene imágenes: la tarjeta muestra una portada 3:4 con la inicial del título, con uno de cuatro tonos elegido por `id % 4`. Es decorativa (`alt=""`), pero la inicial cumple contraste de texto igualmente.
+
+| Token       | Claro: fondo / inicial                            | Oscuro: fondo / inicial                           | Contraste claro / oscuro |
+| ----------- | ------------------------------------------------- | ------------------------------------------------- | ------------------------ |
+| `portada-1` | bosque-100 `#d2f9e1` / bosque-800 `#025332`       | bosque-900 `#013b22` / bosque-200 `#b3eecb`       | 8.04 / 9.70              |
+| `portada-2` | terracota-100 `#fee9e1` / terracota-800 `#752902` | terracota-900 `#551b00` / terracota-200 `#ffd3c3` | 8.66 / 9.95              |
+| `portada-3` | papel-200 `#e5ddd1` / papel-800 `#4b443b`         | papel-700 `#615a50` / papel-100 `#f5ece1`         | 7.12 / 5.82              |
+| `portada-4` | azul-100 `#e2f0fe` / azul-800 `#01477d`           | azul-900 `#01315a` / azul-200 `#c6e1ff`           | 8.25 / 9.83              |
+
+En oscuro, `portada-3` usa papel-700 y no papel-800: sobre la tarjeta (papel-900) el paso 800 casi no se distinguía (1.38:1; ahora 1.94:1). Los valores OKLCH están en `src/app/globals.css`. `tokens.py` aún no mide estos pares: el contraste de la tabla se calculó aparte con la fórmula WCAG.
+
 ## 4. Contraste medido (WCAG 2.2 AA)
 
 Mínimos: texto normal **4.5:1**; bordes de inputs, anillo de foco y otros componentes **3:1**. Los valores salen del script, no se escribieron a mano.
@@ -234,15 +247,15 @@ Un anillo de **dos capas**: un hueco de 2 px del color de la superficie donde es
 
 Siempre **píldora suave** (`*-soft` de fondo + `*-strong` de texto) con **texto y icono**: el color nunca es la única señal.
 
-| Estado en la interfaz                                           | Token     | Texto de la píldora |
-| --------------------------------------------------------------- | --------- | ------------------- |
-| Libro con `stock > 0`                                           | `success` | Disponible (N)      |
-| Libro con `stock === 0`                                         | `neutral` | Agotado             |
-| Préstamo activo (`fecha_devolucion === null`, `vencido: false`) | `info`    | En préstamo         |
-| Préstamo con `vencido: true`                                    | `danger`  | Vencido             |
-| Préstamo devuelto                                               | `neutral` | Devuelto            |
-| Cerca del límite de préstamos (queda 1)                         | `warning` | Te queda 1 préstamo |
-| Rol (`lector`, `bibliotecario`, `admin`)                        | `neutral` | Nombre del rol      |
+| Estado en la interfaz                                           | Token     | Texto de la píldora      |
+| --------------------------------------------------------------- | --------- | ------------------------ |
+| Libro con `stock > 0`                                           | `success` | N ejemplares disponibles |
+| Libro con `stock === 0`                                         | `neutral` | Agotado                  |
+| Préstamo activo (`fecha_devolucion === null`, `vencido: false`) | `info`    | En préstamo              |
+| Préstamo con `vencido: true`                                    | `danger`  | Vencido                  |
+| Préstamo devuelto                                               | `neutral` | Devuelto                 |
+| Cerca del límite de préstamos (queda 1)                         | `warning` | Te queda 1 préstamo      |
+| Rol (`lector`, `bibliotecario`, `admin`)                        | `neutral` | Nombre del rol           |
 
 `vencido` lo calcula la API: la interfaz no compara fechas.
 

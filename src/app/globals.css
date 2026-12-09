@@ -37,6 +37,15 @@
     --info-strong: oklch(0.39 0.11 250); /* azul-800 #01477d */
     --neutral-soft: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
     --neutral-strong: oklch(0.39 0.018 75); /* papel-800 #4b443b */
+    /* Portadas generadas (decorativas): fondo suave + inicial fuerte, elegidas por id % 4 */
+    --portada-1: oklch(0.948 0.052 158); /* bosque-100 #d2f9e1 */
+    --portada-1-foreground: oklch(0.39 0.09 158); /* bosque-800 #025332 */
+    --portada-2: oklch(0.949 0.025 42); /* terracota-100 #fee9e1 */
+    --portada-2-foreground: oklch(0.389 0.116 42); /* terracota-800 #752902 */
+    --portada-3: oklch(0.901 0.018 78); /* papel-200 #e5ddd1 */
+    --portada-3-foreground: oklch(0.391 0.018 74); /* papel-800 #4b443b */
+    --portada-4: oklch(0.949 0.024 248); /* azul-100 #e2f0fe */
+    --portada-4-foreground: oklch(0.391 0.11 250); /* azul-800 #01477d */
 }
 
 .dark {
@@ -71,6 +80,14 @@
     --info-strong: oklch(0.9 0.05 250); /* azul-200 #c6e1ff */
     --neutral-soft: oklch(0.39 0.018 75); /* papel-800 #4b443b */
     --neutral-strong: oklch(0.9 0.018 75); /* papel-200 #e5ddd1 */
+    --portada-1: oklch(0.311 0.072 158); /* bosque-900 #013b22 */
+    --portada-1-foreground: oklch(0.899 0.077 158); /* bosque-200 #b3eecb */
+    --portada-2: oklch(0.31 0.093 42); /* terracota-900 #551b00 */
+    --portada-2-foreground: oklch(0.9 0.054 41); /* terracota-200 #ffd3c3 */
+    --portada-3: oklch(0.47 0.018 75); /* papel-700 #615a50 */
+    --portada-3-foreground: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
+    --portada-4: oklch(0.309 0.087 251); /* azul-900 #01315a */
+    --portada-4-foreground: oklch(0.9 0.05 251); /* azul-200 #c6e1ff */
 }
 
 @theme inline {
@@ -105,6 +122,14 @@
     --color-info-strong: var(--info-strong);
     --color-neutral-soft: var(--neutral-soft);
     --color-neutral-strong: var(--neutral-strong);
+    --color-portada-1: var(--portada-1);
+    --color-portada-1-foreground: var(--portada-1-foreground);
+    --color-portada-2: var(--portada-2);
+    --color-portada-2-foreground: var(--portada-2-foreground);
+    --color-portada-3: var(--portada-3);
+    --color-portada-3-foreground: var(--portada-3-foreground);
+    --color-portada-4: var(--portada-4);
+    --color-portada-4-foreground: var(--portada-4-foreground);
     --radius-sm: calc(var(--radius) - 4px);
     --radius-md: calc(var(--radius) - 2px);
     --radius-lg: var(--radius);
@@ -115,6 +140,13 @@
     --font-sans: var(--font-geist-sans);
     --font-mono: var(--font-geist-mono);
     --font-titulo: var(--font-fraunces);
+}
+
+/* El esqueleto aparece tras 200 ms: si la carga es rápida, no parpadea. */
+@keyframes aparecer {
+    to {
+        opacity: 1;
+    }
 }
 
 @layer base {

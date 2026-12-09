@@ -129,7 +129,7 @@ La tarjeta (`bg-card`, borde `border`, radio `rounded-lg`, sin sombra):
 │  portada   │   Cien años de soledad          ← título, Fraunces, 2 líneas máx.
 │  (3:4)     │   Gabriel García Márquez        ← autor, enlace a /autores
 │            │   ISBN 9780307474728            ← Geist Mono, texto pequeño
-└────────────┘   ✓ Disponible (4)              ← píldora suave de estado
+└────────────┘   ✓ 4 ejemplares disponibles     ← píldora suave de estado
                  [ Pedir prestado ]            ← una sola acción
 ```
 
