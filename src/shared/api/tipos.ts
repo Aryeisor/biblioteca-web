@@ -12,6 +12,9 @@ export type Prestamo = Esquemas['Prestamo'];
 export type AccionAuditoria = Esquemas['AccionAuditoria'];
 export type EntradaAuditoria = Esquemas['EntradaAuditoria'];
 export type Configuracion = Esquemas['Configuracion'];
+export type Token = Esquemas['Token'];
+export type LoginEntrada = Esquemas['LoginEntrada'];
+export type RegistroEntrada = Esquemas['RegistroEntrada'];
 
 export type PaginacionPagina = Esquemas['PaginacionPagina'];
 export type PaginacionCursor = Esquemas['PaginacionCursor'];
