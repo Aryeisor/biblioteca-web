@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Fraunces, Geist, Geist_Mono } from 'next/font/google';
 import { Encabezado } from '@/shared/ui/encabezado';
+import { SesionProvider } from '@/shared/auth/sesion';
 import { ScriptTema } from '@/shared/tema/script-tema';
 import { Pie } from '@/shared/ui/pie';
 import { SaltarAlContenido } from '@/shared/ui/saltar-al-contenido';
@@ -38,16 +39,18 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
                 <ScriptTema />
             </head>
             <body className="flex min-h-full flex-col">
-                <SaltarAlContenido />
-                <Encabezado />
-                <main
-                    id="contenido"
-                    tabIndex={-1}
-                    className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 focus-visible:shadow-none"
-                >
-                    {children}
-                </main>
-                <Pie />
+                <SesionProvider>
+                    <SaltarAlContenido />
+                    <Encabezado />
+                    <main
+                        id="contenido"
+                        tabIndex={-1}
+                        className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 focus-visible:shadow-none"
+                    >
+                        {children}
+                    </main>
+                    <Pie />
+                </SesionProvider>
             </body>
         </html>
     );

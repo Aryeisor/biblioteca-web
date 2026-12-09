@@ -137,7 +137,7 @@ Query keys con una fábrica por feature (`prestamosKeys.lista(filtros)`), para i
 
 ## 9. Formularios
 
-React Hook Form + Zod (F5). Los esquemas de `features/*/schemas.ts` reproducen las reglas del contrato (longitudes, contraseña de 72 **bytes**). Un helper de `shared/forms/` traslada el `errores[]` de un `400` a `setError` de cada campo; los campos sin input (`body`, `id`) se muestran como error general. La validación del cliente es UX: la API valida siempre.
+React Hook Form + Zod (desde F3 en login y registro; el resto de formularios en F5). Los esquemas de `features/*/schemas.ts` reproducen las reglas del contrato (longitudes, contraseña de 72 **bytes**). Un helper de `shared/forms/` traslada el `errores[]` de un `400` a `setError` de cada campo; los campos sin input (`body`, `id`) se muestran como error general. La validación del cliente es UX: la API valida siempre.
 
 ## 10. Errores y estados de la interfaz
 

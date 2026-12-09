@@ -1,0 +1,74 @@
+'use client';
+
+import {
+    createContext,
+    useCallback,
+    useContext,
+    useEffect,
+    useMemo,
+    useState,
+    type ReactNode,
+} from 'react';
+import { refrescarSesion } from '@/shared/api/cliente';
+import type { LoginEntrada, Usuario } from '@/shared/api/tipos';
+import { cerrarSesion, iniciarSesion, obtenerUsuarioActual } from './api-sesion';
+
+export type EstadoSesion =
+    { estado: 'cargando' } | { estado: 'anonimo' } | { estado: 'autenticado'; usuario: Usuario };
+
+interface ContextoSesion {
+    sesion: EstadoSesion;
+    entrar: (datos: LoginEntrada) => Promise<void>;
+    salir: () => Promise<void>;
+}
+
+const Contexto = createContext<ContextoSesion | null>(null);
+
+export function SesionProvider({ children }: { children: ReactNode }) {
+    const [sesion, setSesion] = useState<EstadoSesion>({ estado: 'cargando' });
+
+    // Al abrir o recargar la app: ¿hay cookie de refresco válida? Si sí, cargar el usuario.
+    useEffect(() => {
+        let activo = true;
+        async function resolver() {
+            try {
+                const haySesion = await refrescarSesion();
+                const siguiente: EstadoSesion = haySesion
+                    ? { estado: 'autenticado', usuario: await obtenerUsuarioActual() }
+                    : { estado: 'anonimo' };
+                if (activo) setSesion(siguiente);
+            } catch (error) {
+                // Sin red, API caída o 429: se muestra como anónimo; la cookie sigue ahí y la
+                // próxima carga lo vuelve a intentar.
+                console.error(error);
+                if (activo) setSesion({ estado: 'anonimo' });
+            }
+        }
+        void resolver();
+        return () => {
+            activo = false;
+        };
+    }, []);
+
+    const entrar = useCallback(async (datos: LoginEntrada) => {
+        await iniciarSesion(datos);
+        setSesion({ estado: 'autenticado', usuario: await obtenerUsuarioActual() });
+    }, []);
+
+    const salir = useCallback(async () => {
+        try {
+            await cerrarSesion();
+        } finally {
+            setSesion({ estado: 'anonimo' });
+        }
+    }, []);
+
+    const valor = useMemo(() => ({ sesion, entrar, salir }), [sesion, entrar, salir]);
+    return <Contexto value={valor}>{children}</Contexto>;
+}
+
+export function useSesion(): ContextoSesion {
+    const contexto = useContext(Contexto);
+    if (!contexto) throw new Error('useSesion debe usarse dentro de <SesionProvider>');
+    return contexto;
+}

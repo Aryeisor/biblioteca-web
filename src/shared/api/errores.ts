@@ -42,3 +42,45 @@ export class ErrorRed extends Error {
         this.name = 'ErrorRed';
     }
 }
+
+function formatearEspera(segundos: number): string {
+    return segundos >= 60 ? `${Math.ceil(segundos / 60)} min` : `${segundos} s`;
+}
+
+/**
+ * Traductor único de errores a texto para la persona (ux-ui.md, sección 8).
+ * Los casos que dependen de la pantalla (credenciales en el login, correo duplicado en el
+ * registro, los 409 de préstamos) los resuelve cada formulario antes de llamar aquí.
+ */
+export function mensajeError(error: unknown): string {
+    if (error instanceof ErrorRed) {
+        return 'No pudimos conectar. Revisa tu conexión e inténtalo de nuevo.';
+    }
+    if (!(error instanceof ErrorApi)) {
+        return 'No pudimos completar la acción. Inténtalo de nuevo.';
+    }
+    if (error.status === 429) {
+        const espera = error.reintentarEn ? formatearEspera(error.reintentarEn) : null;
+        if (error.code === 'DEMASIADOS_REGISTROS') {
+            return 'Se crearon muchas cuentas desde tu conexión. Vuelve a intentarlo más tarde.';
+        }
+        if (error.code === 'DEMASIADOS_INTENTOS') {
+            return espera
+                ? `Demasiados intentos con este correo. Espera ${espera} e inténtalo de nuevo.`
+                : 'Demasiados intentos con este correo. Inténtalo de nuevo más tarde.';
+        }
+        return espera
+            ? `Demasiados intentos. Vuelve a intentarlo en ${espera}.`
+            : 'Demasiados intentos. Vuelve a intentarlo más tarde.';
+    }
+    if (error.status >= 500) {
+        return error.requestId
+            ? `Algo salió mal de nuestro lado. Inténtalo de nuevo. Si sigue pasando, comparte este código: ${error.requestId}`
+            : 'Algo salió mal de nuestro lado. Inténtalo de nuevo.';
+    }
+    if (error.code === 'PERMISO_DENEGADO') {
+        return 'No tienes permiso para hacer esto.';
+    }
+    // Los demás mensajes de la API ya vienen en español y pensados para la persona.
+    return error.message;
+}

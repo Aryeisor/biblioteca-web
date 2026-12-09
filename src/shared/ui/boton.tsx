@@ -48,7 +48,10 @@ export function Boton({
         <button
             type={type}
             aria-busy={cargando || undefined}
-            onClick={cargando ? undefined : onClick}
+            // Mientras carga, el clic se anula (también el envío del formulario con Enter):
+            // así no se crean dos préstamos por impaciencia. No se usa `disabled` porque
+            // quitaría el foco del botón y el lector de pantalla dejaría de anunciarlo.
+            onClick={cargando ? (evento) => evento.preventDefault() : onClick}
             className={cn(estilosBoton({ variante, tamano }), className)}
             {...resto}
         >
