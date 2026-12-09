@@ -84,8 +84,8 @@
     --portada-1-foreground: oklch(0.899 0.077 158); /* bosque-200 #b3eecb */
     --portada-2: oklch(0.31 0.093 42); /* terracota-900 #551b00 */
     --portada-2-foreground: oklch(0.9 0.054 41); /* terracota-200 #ffd3c3 */
-    --portada-3: oklch(0.391 0.018 74); /* papel-800 #4b443b */
-    --portada-3-foreground: oklch(0.901 0.018 78); /* papel-200 #e5ddd1 */
+    --portada-3: oklch(0.47 0.018 75); /* papel-700 #615a50 */
+    --portada-3-foreground: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
     --portada-4: oklch(0.309 0.087 251); /* azul-900 #01315a */
     --portada-4-foreground: oklch(0.9 0.05 251); /* azul-200 #c6e1ff */
 }

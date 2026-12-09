@@ -167,10 +167,10 @@ La API no tiene imágenes: la tarjeta muestra una portada 3:4 con la inicial del
 | ----------- | ------------------------------------------------- | ------------------------------------------------- | ------------------------ |
 | `portada-1` | bosque-100 `#d2f9e1` / bosque-800 `#025332`       | bosque-900 `#013b22` / bosque-200 `#b3eecb`       | 8.04 / 9.70              |
 | `portada-2` | terracota-100 `#fee9e1` / terracota-800 `#752902` | terracota-900 `#551b00` / terracota-200 `#ffd3c3` | 8.66 / 9.95              |
-| `portada-3` | papel-200 `#e5ddd1` / papel-800 `#4b443b`         | papel-800 `#4b443b` / papel-200 `#e5ddd1`         | 7.12 / 7.12              |
+| `portada-3` | papel-200 `#e5ddd1` / papel-800 `#4b443b`         | papel-700 `#615a50` / papel-100 `#f5ece1`         | 7.12 / 5.82              |
 | `portada-4` | azul-100 `#e2f0fe` / azul-800 `#01477d`           | azul-900 `#01315a` / azul-200 `#c6e1ff`           | 8.25 / 9.83              |
 
-Los valores OKLCH están en `src/app/globals.css`. `tokens.py` aún no mide estos pares: el contraste de la tabla se calculó aparte con la fórmula WCAG.
+En oscuro, `portada-3` usa papel-700 y no papel-800: sobre la tarjeta (papel-900) el paso 800 casi no se distinguía (1.38:1; ahora 1.94:1). Los valores OKLCH están en `src/app/globals.css`. `tokens.py` aún no mide estos pares: el contraste de la tabla se calculó aparte con la fórmula WCAG.
 
 ## 4. Contraste medido (WCAG 2.2 AA)
 
