@@ -59,7 +59,7 @@ Otras cabeceras: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-ori
 ## 4. Checklist de seguridad por PR
 
 - [ ] ¿Algún dato nuevo sale en la URL, un log o el `localStorage`?
-- [ ] ¿Se usa `dangerouslySetInnerHTML` o se construye HTML a mano?
+- [ ] ¿Se usa `dangerouslySetInnerHTML` o se construye HTML a mano? (Única excepción aprobada: el script constante del tema en `shared/tema/script-tema.tsx`, sin datos interpolados.)
 - [ ] ¿La pantalla maneja `401`, `403` y `429`?
 - [ ] ¿Una dependencia nueva está justificada y `npm audit` queda limpio?
 - [ ] ¿Alguna redirección usa un valor que viene de la URL? → validarlo como ruta interna.

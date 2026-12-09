@@ -39,7 +39,7 @@ Frontend de `biblioteca-API` (Express 5, PostgreSQL, Redis, JWT). Next.js 16 + R
 - **Errores:** se decide por `code` y, si falta, por estado y operación; **nunca por `message`**. Todos los textos salen de `shared/api/errores.ts`.
 - **Permisos:** una sola función `puede(rol, accion)`. No se comparan roles con texto suelto en los componentes. Ocultar un botón no es seguridad: la API decide.
 - **Token de acceso solo en memoria.** Nada de `localStorage`, `sessionStorage` ni cookies escritas desde JS para sesión.
-- **Prohibido** `dangerouslySetInnerHTML`, `eval` y `new Function`. Todo texto se muestra como texto.
+- **Prohibido** `dangerouslySetInnerHTML`, `eval` y `new Function`. Todo texto se muestra como texto. Única excepción: el script constante del tema (`shared/tema/script-tema.tsx`), que no interpola ningún dato.
 - **Redirecciones** (`?volverA=`): solo rutas internas que empiecen por `/` y no por `//` ni `/\`.
 - **Sin Server Actions contra la API** ni proxy `/api`. La cookie de refresco tiene `Path=/auth` y la API se llama directo.
 - **Al cerrar sesión** se limpia la caché de TanStack Query y el token en memoria.
