@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { SelectorTema } from '@/shared/tema/selector-tema';
+import { AccionesCuenta } from './acciones-cuenta';
 import { NavPrincipal } from './nav-principal';
 
 export function Encabezado() {
@@ -12,6 +13,7 @@ export function Encabezado() {
                 <div className="flex flex-wrap items-center gap-4">
                     <NavPrincipal />
                     <SelectorTema />
+                    <AccionesCuenta />
                 </div>
             </div>
         </header>
