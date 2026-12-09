@@ -43,6 +43,7 @@ next-env.d.ts
 
 #user
 .md
+capturas
 
 # salidas del script de la paleta
 docs/diseno/scripts/*.json
