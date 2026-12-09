@@ -1,26 +1,172 @@
+/* Tokens copiados de docs/diseno/paleta-colores.md: si cambias un color, cámbialo allí también
+   y vuelve a correr docs/diseno/scripts/tokens.py (debe terminar en "fallos: 0"). */
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-    --background: #ffffff;
-    --foreground: #171717;
+    --radius: 0.75rem;
+    --background: oklch(0.975 0.011 75); /* papel-50 #fbf6ef */
+    --foreground: oklch(0.225 0.011 75); /* papel-950 #1f1b16 */
+    --card: oklch(1 0 0); /* blanco #ffffff */
+    --card-foreground: oklch(0.225 0.011 75); /* papel-950 #1f1b16 */
+    --muted: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
+    --muted-foreground: oklch(0.47 0.018 75); /* papel-700 #615a50 */
+    --border: oklch(0.9 0.018 75); /* papel-200 #e5ddd1 */
+    --border-strong: oklch(0.83 0.018 75); /* papel-300 #cec6bb */
+    --input: oklch(0.645 0.018 75); /* papel-500 #948c82 */
+    --primary: oklch(0.47 0.11 158); /* bosque-700 #006d42 */
+    --primary-foreground: oklch(0.975 0.011 75); /* papel-50 #fbf6ef */
+    --secondary: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
+    --secondary-foreground: oklch(0.225 0.011 75); /* papel-950 #1f1b16 */
+    --accent: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
+    --accent-foreground: oklch(0.225 0.011 75); /* papel-950 #1f1b16 */
+    --highlight: oklch(0.47 0.141 42); /* terracota-700 #983701 */
+    --highlight-foreground: oklch(0.975 0.011 75); /* papel-50 #fbf6ef */
+    --link: oklch(0.47 0.11 158); /* bosque-700 #006d42 */
+    --ring: oklch(0.555 0.16 42); /* terracota-600 #bc4a10 */
+    --destructive: oklch(0.47 0.175 25); /* rojo-700 #a71922 */
+    --destructive-foreground: oklch(0.975 0.011 75); /* papel-50 #fbf6ef */
+    --success-soft: oklch(0.948 0.064 145); /* verde-100 #d4fad4 */
+    --success-strong: oklch(0.39 0.122 145); /* verde-800 #015512 */
+    --warning-soft: oklch(0.948 0.042 75); /* ambar-100 #ffebcf */
+    --warning-strong: oklch(0.39 0.082 75); /* ambar-800 #5e3d00 */
+    --danger-soft: oklch(0.948 0.024 25); /* rojo-100 #fee8e6 */
+    --danger-strong: oklch(0.39 0.152 25); /* rojo-800 #840915 */
+    --info-soft: oklch(0.948 0.024 250); /* azul-100 #e2f0fe */
+    --info-strong: oklch(0.39 0.11 250); /* azul-800 #01477d */
+    --neutral-soft: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
+    --neutral-strong: oklch(0.39 0.018 75); /* papel-800 #4b443b */
+}
+
+.dark {
+    --background: oklch(0.225 0.011 75); /* papel-950 #1f1b16 */
+    --foreground: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
+    --card: oklch(0.31 0.018 75); /* papel-900 #362f26 */
+    --card-foreground: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
+    --muted: oklch(0.31 0.018 75); /* papel-900 #362f26 */
+    --muted-foreground: oklch(0.74 0.018 75); /* papel-400 #b2a99f */
+    --border: oklch(0.39 0.018 75); /* papel-800 #4b443b */
+    --border-strong: oklch(0.555 0.018 75); /* papel-600 #797268 */
+    --input: oklch(0.645 0.018 75); /* papel-500 #948c82 */
+    --primary: oklch(0.74 0.123 158); /* bosque-400 #5ec28d */
+    --primary-foreground: oklch(0.225 0.011 75); /* papel-950 #1f1b16 */
+    --secondary: oklch(0.39 0.018 75); /* papel-800 #4b443b */
+    --secondary-foreground: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
+    --accent: oklch(0.39 0.018 75); /* papel-800 #4b443b */
+    --accent-foreground: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
+    --highlight: oklch(0.52 0.13 38); /* ladrillo #a5492b */
+    --highlight-foreground: oklch(0.975 0.011 75); /* papel-50 #fbf6ef */
+    --link: oklch(0.83 0.104 158); /* bosque-300 #8bdcae */
+    --ring: oklch(0.83 0.098 42); /* terracota-300 #feb295 */
+    --destructive: oklch(0.74 0.156 25); /* rojo-400 #fe7f78 */
+    --destructive-foreground: oklch(0.225 0.011 75); /* papel-950 #1f1b16 */
+    --success-soft: oklch(0.31 0.096 145); /* verde-900 #013c0b */
+    --success-strong: oklch(0.9 0.096 145); /* verde-200 #b6efb7 */
+    --warning-soft: oklch(0.31 0.064 75); /* ambar-900 #432b01 */
+    --warning-strong: oklch(0.9 0.082 75); /* ambar-200 #fed7a1 */
+    --danger-soft: oklch(0.31 0.124 25); /* rojo-900 #60020a */
+    --danger-strong: oklch(0.9 0.05 25); /* rojo-200 #fed2cd */
+    --info-soft: oklch(0.31 0.087 250); /* azul-900 #01315a */
+    --info-strong: oklch(0.9 0.05 250); /* azul-200 #c6e1ff */
+    --neutral-soft: oklch(0.39 0.018 75); /* papel-800 #4b443b */
+    --neutral-strong: oklch(0.9 0.018 75); /* papel-200 #e5ddd1 */
 }
 
 @theme inline {
     --color-background: var(--background);
     --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-border: var(--border);
+    --color-border-strong: var(--border-strong);
+    --color-input: var(--input);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-highlight: var(--highlight);
+    --color-highlight-foreground: var(--highlight-foreground);
+    --color-link: var(--link);
+    --color-ring: var(--ring);
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-success-soft: var(--success-soft);
+    --color-success-strong: var(--success-strong);
+    --color-warning-soft: var(--warning-soft);
+    --color-warning-strong: var(--warning-strong);
+    --color-danger-soft: var(--danger-soft);
+    --color-danger-strong: var(--danger-strong);
+    --color-info-soft: var(--info-soft);
+    --color-info-strong: var(--info-strong);
+    --color-neutral-soft: var(--neutral-soft);
+    --color-neutral-strong: var(--neutral-strong);
+    --radius-sm: calc(var(--radius) - 4px);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) + 4px);
+}
+
+@theme inline {
     --font-sans: var(--font-geist-sans);
     --font-mono: var(--font-geist-mono);
+    --font-titulo: var(--font-fraunces);
 }
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        --background: #0a0a0a;
-        --foreground: #ededed;
+@layer base {
+    html {
+        color-scheme: light;
     }
-}
 
-body {
-    background: var(--background);
-    color: var(--foreground);
-    font-family: Arial, Helvetica, sans-serif;
+    html.dark {
+        color-scheme: dark;
+    }
+
+    body {
+        background-color: var(--background);
+        color: var(--foreground);
+        font-family: var(--font-sans);
+        line-height: 1.6;
+    }
+
+    h1,
+    h2,
+    h3 {
+        font-family: var(--font-titulo);
+        line-height: 1.2;
+    }
+
+    a {
+        color: var(--link);
+    }
+
+    /* Anillo de foco de dos capas (paleta-colores.md, 5.3). Solo con teclado. */
+    :focus-visible {
+        outline: none;
+        box-shadow:
+            0 0 0 2px var(--background),
+            0 0 0 4px var(--ring);
+    }
+
+    /* Modo de alto contraste de Windows: el box-shadow desaparece, el outline no. */
+    @media (forced-colors: active) {
+        :focus-visible {
+            outline: 2px solid CanvasText;
+            outline-offset: 2px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
 }
