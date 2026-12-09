@@ -9,8 +9,8 @@ interface Props {
 export function EstadoVacio({ titulo, children }: Props) {
     return (
         <section className="py-12 text-center">
-            <h2 className="text-lg font-semibold">{titulo}</h2>
-            {children ? <p className="mt-2">{children}</p> : null}
+            <h2 className="text-xl font-semibold">{titulo}</h2>
+            {children ? <p className="mt-2 text-muted-foreground">{children}</p> : null}
         </section>
     );
 }
