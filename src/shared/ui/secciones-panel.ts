@@ -1,0 +1,28 @@
+import { Users, type LucideIcon } from 'lucide-react';
+import type { Rol } from '@/shared/api/tipos';
+import { puede, type Accion } from '@/shared/auth/permisos';
+
+/**
+ * Secciones del panel de gestión. Cada una declara la acción que exige (permisos.ts): el panel
+ * muestra a cada rol solo lo suyo. El administrador ve todas; el bibliotecario, las de personal.
+ * Se agregan aquí a medida que se construyen (Mostrador, Libros, Autores, Auditoría).
+ */
+export const SECCIONES_PANEL: readonly {
+    href: string;
+    etiqueta: string;
+    descripcion: string;
+    icono: LucideIcon;
+    accion: Accion;
+}[] = [
+    {
+        href: '/panel/usuarios',
+        etiqueta: 'Usuarios',
+        descripcion: 'Busca personas y cambia su rol.',
+        icono: Users,
+        accion: 'cambiar_rol',
+    },
+];
+
+export function seccionesPara(rol: Rol | null | undefined) {
+    return SECCIONES_PANEL.filter((seccion) => puede(rol, seccion.accion));
+}
