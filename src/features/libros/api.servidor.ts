@@ -1,7 +1,7 @@
 import { cacheLife } from 'next/cache';
 import { query } from '@/shared/api/nucleo';
 import { obtener } from '@/shared/api/servidor';
-import type { FiltroLibros, PaginaLibros } from '@/shared/api/tipos';
+import type { FiltroLibros, Libro, PaginaLibros } from '@/shared/api/tipos';
 
 /**
  * Lista pública de libros, leída desde el servidor.
@@ -13,4 +13,12 @@ export async function listarLibros(filtro: FiltroLibros): Promise<PaginaLibros> 
     cacheLife('seconds');
 
     return obtener<PaginaLibros>(`/libros${query(filtro)}`);
+}
+
+/** Un libro por id (público). Mismo caché corto que la lista: muestra el stock. */
+export async function obtenerLibro(id: number): Promise<Libro> {
+    'use cache';
+    cacheLife('seconds');
+
+    return obtener<Libro>(`/libros/${id}`);
 }
