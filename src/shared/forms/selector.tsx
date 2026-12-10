@@ -18,6 +18,10 @@ interface Props {
     opciones: readonly OpcionSelector[];
     alCambiar: (valor: string) => void;
     className?: string;
+    /** Texto cuando aún no hay nada elegido (valor ''). */
+    placeholder?: string;
+    'aria-invalid'?: boolean;
+    'aria-describedby'?: string;
 }
 
 /**
@@ -25,18 +29,27 @@ interface Props {
  * puede estilizar). Radix aporta lo accesible: flechas y letras para moverse, Enter para elegir,
  * Escape para cerrar y el rol "combobox" con su lista.
  */
-export function Selector({ id, valor, opciones, alCambiar, className }: Props) {
+export function Selector({
+    id,
+    valor,
+    opciones,
+    alCambiar,
+    className,
+    placeholder,
+    ...aria
+}: Props) {
     return (
         <Select.Root value={valor} onValueChange={alCambiar}>
             <Select.Trigger
                 id={id}
+                {...aria}
                 className={cn(
                     estilosControl,
                     'group inline-flex items-center justify-between gap-2 text-left data-[state=open]:border-ring',
                     className,
                 )}
             >
-                <Select.Value />
+                <Select.Value placeholder={placeholder} />
                 <Select.Icon asChild>
                     <ChevronDown
                         aria-hidden

@@ -1,7 +1,7 @@
 'use server';
 
 import { updateTag } from 'next/cache';
-import { ETIQUETA_LIBROS } from './api.servidor';
+import { ETIQUETAS_CACHE } from '@/shared/api/etiquetas-cache';
 
 /**
  * Server Action que SOLO vacía la caché de libros de Next, para que quien acaba de prestar o
@@ -10,5 +10,5 @@ import { ETIQUETA_LIBROS } from './api.servidor';
  * Es un endpoint público: lo peor que alguien puede hacer es forzar una lectura fresca de la API.
  */
 export async function refrescarLibros(): Promise<void> {
-    updateTag(ETIQUETA_LIBROS);
+    updateTag(ETIQUETAS_CACHE.libros);
 }
