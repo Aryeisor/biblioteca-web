@@ -1,0 +1,54 @@
+'use client';
+
+import { ChevronDown, LogOut, UserRound } from 'lucide-react';
+import Link from 'next/link';
+import { DropdownMenu } from 'radix-ui';
+import type { Usuario } from '@/shared/api/tipos';
+import { useCerrarSesion } from '@/shared/auth/use-cerrar-sesion';
+import { estilosBoton } from './boton';
+
+const estilosItem =
+    'flex min-h-11 cursor-pointer items-center gap-2 rounded-sm px-3 text-card-foreground outline-none data-highlighted:bg-muted';
+
+/**
+ * Menú de cuenta (escritorio). Radix resuelve lo difícil de accesibilidad: flechas para moverse,
+ * Escape para cerrar, foco que vuelve al botón y los roles ARIA de menú.
+ */
+export function MenuCuenta({ usuario }: { usuario: Usuario }) {
+    const { saliendo, cerrar } = useCerrarSesion();
+
+    return (
+        <DropdownMenu.Root>
+            <DropdownMenu.Trigger className={estilosBoton({ variante: 'secundario' })}>
+                <span className="max-w-40 truncate">{usuario.nombre}</span>
+                <ChevronDown aria-hidden className="size-4" />
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+                <DropdownMenu.Content
+                    align="end"
+                    sideOffset={8}
+                    className="z-50 min-w-52 rounded-md border border-border bg-card p-1 shadow-lg"
+                >
+                    <DropdownMenu.Label className="px-3 py-2 text-sm text-muted-foreground">
+                        {usuario.email}
+                    </DropdownMenu.Label>
+                    <DropdownMenu.Item asChild className={estilosItem}>
+                        <Link href="/perfil">
+                            <UserRound aria-hidden className="size-4" />
+                            Mi perfil
+                        </Link>
+                    </DropdownMenu.Item>
+                    <DropdownMenu.Separator className="my-1 h-px bg-border" />
+                    <DropdownMenu.Item
+                        className={estilosItem}
+                        disabled={saliendo}
+                        onSelect={() => void cerrar()}
+                    >
+                        <LogOut aria-hidden className="size-4" />
+                        {saliendo ? 'Cerrando sesión…' : 'Cerrar sesión'}
+                    </DropdownMenu.Item>
+                </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+        </DropdownMenu.Root>
+    );
+}

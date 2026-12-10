@@ -2,8 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-
-const ENLACES = [{ href: '/', etiqueta: 'Catálogo' }] as const;
+import { ENLACES_PRINCIPALES } from './enlaces-principales';
 
 /** Navegación principal. Marca la página actual con aria-current (lo anuncia el lector de pantalla). */
 export function NavPrincipal() {
@@ -12,7 +11,7 @@ export function NavPrincipal() {
     return (
         <nav aria-label="Principal">
             <ul className="flex gap-4">
-                {ENLACES.map(({ href, etiqueta }) => (
+                {ENLACES_PRINCIPALES.map(({ href, etiqueta }) => (
                     <li key={href}>
                         <Link
                             href={href}
