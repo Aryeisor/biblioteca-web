@@ -1,6 +1,6 @@
 'use client';
 
-import { LogOut, Menu, UserRound, X } from 'lucide-react';
+import { LayoutDashboard, LogOut, Menu, UserRound, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Dialog } from 'radix-ui';
@@ -10,6 +10,7 @@ import { SelectorTema } from '@/shared/tema/selector-tema';
 import { cn } from '@/shared/lib/cn';
 import { Boton, estilosBoton } from './boton';
 import { enlacesVisibles } from './enlaces-principales';
+import { seccionesPara } from './secciones-panel';
 
 const estilosEnlace =
     'flex min-h-11 items-center gap-2 rounded-md px-3 text-foreground hover:bg-muted aria-[current=page]:bg-secondary aria-[current=page]:font-semibold';
@@ -84,6 +85,20 @@ export function MenuMovil({ className }: { className?: string }) {
                                         Mi perfil
                                     </Link>
                                 </Dialog.Close>
+                                {seccionesPara(sesion.usuario.rol).length > 0 ? (
+                                    <Dialog.Close asChild>
+                                        <Link
+                                            href="/panel"
+                                            aria-current={
+                                                ruta.startsWith('/panel') ? 'page' : undefined
+                                            }
+                                            className={estilosEnlace}
+                                        >
+                                            <LayoutDashboard aria-hidden className="size-4" />
+                                            Panel de gestión
+                                        </Link>
+                                    </Dialog.Close>
+                                ) : null}
                                 <Boton
                                     variante="secundario"
                                     cargando={saliendo}
