@@ -15,6 +15,8 @@ export type Configuracion = Esquemas['Configuracion'];
 export type Token = Esquemas['Token'];
 export type LoginEntrada = Esquemas['LoginEntrada'];
 export type RegistroEntrada = Esquemas['RegistroEntrada'];
+export type UsuarioEntrada = Esquemas['UsuarioEntrada'];
+export type CambiarPasswordEntrada = Esquemas['CambiarPasswordEntrada'];
 
 export type PaginacionPagina = Esquemas['PaginacionPagina'];
 export type PaginacionCursor = Esquemas['PaginacionCursor'];
