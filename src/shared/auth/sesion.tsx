@@ -20,6 +20,8 @@ interface ContextoSesion {
     sesion: EstadoSesion;
     entrar: (datos: LoginEntrada) => Promise<void>;
     salir: () => Promise<void>;
+    /** Vuelve a leer /auth/me (por ejemplo, tras editar el nombre: el encabezado lo muestra). */
+    refrescarUsuario: () => Promise<void>;
 }
 
 const Contexto = createContext<ContextoSesion | null>(null);
@@ -63,7 +65,14 @@ export function SesionProvider({ children }: { children: ReactNode }) {
         }
     }, []);
 
-    const valor = useMemo(() => ({ sesion, entrar, salir }), [sesion, entrar, salir]);
+    const refrescarUsuario = useCallback(async () => {
+        setSesion({ estado: 'autenticado', usuario: await obtenerUsuarioActual() });
+    }, []);
+
+    const valor = useMemo(
+        () => ({ sesion, entrar, salir, refrescarUsuario }),
+        [sesion, entrar, salir, refrescarUsuario],
+    );
     return <Contexto value={valor}>{children}</Contexto>;
 }
 
