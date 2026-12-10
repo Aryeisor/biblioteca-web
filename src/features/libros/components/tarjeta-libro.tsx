@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Libro } from '@/shared/api/tipos';
 import { DisponibilidadLibro } from './disponibilidad-libro';
-import { PortadaLibro } from './portada-libro';
+import { PortadaLibro } from '@/shared/ui/portada-libro';
 
 /**
  * Toda la tarjeta lleva al detalle, pero el enlace real es solo el título (patrón "enlace

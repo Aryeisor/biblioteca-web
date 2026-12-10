@@ -19,6 +19,8 @@ interface Props {
     libroId: number;
     titulo: string;
     stock: number;
+    /** Vacía la caché de libros del servidor tras prestar (la página pasa la Server Action). */
+    alCambiarStock: () => Promise<void>;
 }
 
 /** Textos de ux-ui.md (sección 8). Se decide por code y operación, nunca por el texto de la API. */
@@ -47,7 +49,7 @@ function textoError(
  * La única parte del detalle que depende de quién mira: el resto de la página la renderiza el
  * servidor. La API sigue siendo la autoridad: aunque aquí se muestre el botón, puede responder 409.
  */
-export function AccionPrestamo({ libroId, titulo, stock }: Props) {
+export function AccionPrestamo({ libroId, titulo, stock, alCambiarStock }: Props) {
     const { sesion } = useSesion();
     const router = useRouter();
     const usuarioId = sesion.estado === 'autenticado' ? sesion.usuario.id : null;
@@ -138,8 +140,13 @@ export function AccionPrestamo({ libroId, titulo, stock }: Props) {
                 cargando={pedir.isPending}
                 onClick={() =>
                     pedir.mutate(libroId, {
-                        // Refresca el libro (stock) que renderizó el servidor, con éxito o con 409.
-                        onSettled: () => router.refresh(),
+                        // Con éxito o con 409, el stock cambió: primero se vacía la caché del servidor
+                        // (router.refresh solo no basta: no invalida la caché de 'use cache') y luego
+                        // se vuelve a pedir la página.
+                        onSettled: async () => {
+                            await alCambiarStock();
+                            router.refresh();
+                        },
                     })
                 }
             >

@@ -1,13 +1,17 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { crearPrestamo, listarPrestamos } from './api';
 
 /** Fábrica de claves: invalidar ['prestamos'] refresca cualquier lista de préstamos. */
 export const clavesPrestamos = {
     todos: ['prestamos'] as const,
     activosDe: (usuarioId: number) => ['prestamos', 'activos', usuarioId] as const,
+    mios: (usuarioId: number, estado: EstadoFiltroPrestamos) =>
+        ['prestamos', 'mios', usuarioId, estado] as const,
 };
+
+export type EstadoFiltroPrestamos = 'activos' | 'vencidos' | 'todos';
 
 /**
  * Préstamos sin devolver de un usuario. El personal debe enviar su propio usuarioId (sin él,
@@ -28,5 +32,26 @@ export function usePedirPrestamo() {
         // Sin actualización optimista (ux-ui.md): se refresca con lo que confirmó el servidor.
         // También tras un error: un 409 significa que los datos que se mostraban estaban viejos.
         onSettled: () => cliente.invalidateQueries({ queryKey: clavesPrestamos.todos }),
+    });
+}
+
+/**
+ * Préstamos del usuario con "Cargar más" (paginación por cursor: del más reciente al más antiguo,
+ * sin total ni página anterior). Cambiar el filtro cambia la clave, así que el cursor se descarta.
+ */
+export function useMisPrestamos(usuarioId: number | null, estado: EstadoFiltroPrestamos) {
+    return useInfiniteQuery({
+        queryKey: clavesPrestamos.mios(usuarioId ?? 0, estado),
+        queryFn: ({ pageParam }) =>
+            listarPrestamos({
+                usuarioId: usuarioId ?? 0,
+                activos: estado === 'activos' ? 'true' : undefined,
+                vencidos: estado === 'vencidos' ? 'true' : undefined,
+                limite: 20,
+                cursor: pageParam,
+            }),
+        initialPageParam: undefined as string | undefined,
+        getNextPageParam: (ultima) => ultima.paginacion.siguienteCursor ?? undefined,
+        enabled: usuarioId !== null,
     });
 }

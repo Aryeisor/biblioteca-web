@@ -82,6 +82,7 @@ biblioteca-web/
 - `'use client'` va en las hojas (el formulario, el botón), no en el layout ni en la página entera.
 - Caché del catálogo: `autores` con `cacheLife('hours')`; `libros` con `cacheLife('seconds')`, porque muestra `stock`. Aun así la interfaz maneja el `409` sin stock. Se mide y se ajusta en F4.
 - `GET /config` solo cambia al reiniciar la API: `cacheLife('hours')`.
+- `cacheLife('seconds')` es `stale` 30 s, `revalidate` 1 s y `expire` 1 min (no "1 segundo"). Lista y detalle de libros llevan `cacheTag('libros')`. Tras prestar, la Server Action `refrescarLibros` (`features/libros/acciones.ts`) llama a `updateTag('libros')`: quien hizo el cambio ve el stock real de inmediato. Esa acción no llama a la API ni usa el token (no contradice D7). Los cambios hechos fuera (otros usuarios, la base de datos) se ven en la segunda recarga o al minuto.
 
 ## 5. Capa de acceso a la API (`shared/api/`)
 

@@ -9,7 +9,7 @@ import { useCerrarSesion } from '@/shared/auth/use-cerrar-sesion';
 import { SelectorTema } from '@/shared/tema/selector-tema';
 import { cn } from '@/shared/lib/cn';
 import { Boton, estilosBoton } from './boton';
-import { ENLACES_PRINCIPALES } from './enlaces-principales';
+import { enlacesVisibles } from './enlaces-principales';
 
 const estilosEnlace =
     'flex min-h-11 items-center gap-2 rounded-md px-3 text-foreground hover:bg-muted aria-[current=page]:bg-secondary aria-[current=page]:font-semibold';
@@ -49,20 +49,22 @@ export function MenuMovil({ className }: { className?: string }) {
 
                     <nav aria-label="Principal">
                         <ul className="flex flex-col gap-1">
-                            {ENLACES_PRINCIPALES.map(({ href, etiqueta }) => (
-                                <li key={href}>
-                                    {/* Dialog.Close cierra el panel al navegar. */}
-                                    <Dialog.Close asChild>
-                                        <Link
-                                            href={href}
-                                            aria-current={ruta === href ? 'page' : undefined}
-                                            className={estilosEnlace}
-                                        >
-                                            {etiqueta}
-                                        </Link>
-                                    </Dialog.Close>
-                                </li>
-                            ))}
+                            {enlacesVisibles(sesion.estado === 'autenticado').map(
+                                ({ href, etiqueta }) => (
+                                    <li key={href}>
+                                        {/* Dialog.Close cierra el panel al navegar. */}
+                                        <Dialog.Close asChild>
+                                            <Link
+                                                href={href}
+                                                aria-current={ruta === href ? 'page' : undefined}
+                                                className={estilosEnlace}
+                                            >
+                                                {etiqueta}
+                                            </Link>
+                                        </Dialog.Close>
+                                    </li>
+                                ),
+                            )}
                         </ul>
                     </nav>
 
