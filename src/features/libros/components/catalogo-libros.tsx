@@ -1,30 +1,60 @@
-import { connection } from 'next/server';
-import { EstadoVacio } from '@/shared/ui/estado-vacio';
+import Link from 'next/link';
 import { pluralizar } from '@/shared/lib/plural';
+import { EstadoVacio } from '@/shared/ui/estado-vacio';
+import { Paginacion } from '@/shared/ui/paginacion';
 import { listarLibros } from '../api.servidor';
+import { aConsultaApi, hayFiltros, hrefCatalogo, leerFiltros } from '../filtros-catalogo';
 import { ListaLibros } from './lista-libros';
 
-const LIMITE = 20;
+interface Props {
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
 
-export async function CatalogoLibros() {
-    // La API no existe al compilar (ni en el CI): el catálogo se pide al recibir la petición.
-    // En F4 esto lo reemplaza leer `searchParams`, que también es dato de la petición.
-    await connection();
-
-    const { data: libros, paginacion } = await listarLibros({ pagina: 1, limite: LIMITE });
+export async function CatalogoLibros({ searchParams }: Props) {
+    // searchParams es un dato de la petición: por eso este componente va dentro de <Suspense>
+    // y la página se pide a la API al recibir la petición (no al compilar).
+    const filtros = leerFiltros(await searchParams);
+    const { data: libros, paginacion } = await listarLibros(aConsultaApi(filtros));
+    const conFiltros = hayFiltros(filtros);
 
     if (libros.length === 0) {
+        if (conFiltros) {
+            return (
+                <EstadoVacio titulo="No encontramos libros con esa búsqueda">
+                    Prueba con otras palabras o{' '}
+                    <Link href="/" scroll={false}>
+                        quita los filtros
+                    </Link>
+                    .
+                </EstadoVacio>
+            );
+        }
+        if (filtros.pagina > 1) {
+            return (
+                <EstadoVacio titulo="Esta página no tiene libros">
+                    <Link href="/">Volver a la primera página</Link>
+                </EstadoVacio>
+            );
+        }
         return <EstadoVacio titulo="Aún no hay libros en el catálogo">Vuelve pronto.</EstadoVacio>;
     }
 
+    const primero = libros[0];
     return (
         <>
-            <p className="mb-4">
-                {libros.length < paginacion.total
-                    ? `Mostrando ${libros.length} de ${pluralizar(paginacion.total, 'libro', 'libros')}`
+            {/* role="status": el lector de pantalla anuncia el total cuando cambian los filtros. */}
+            <p role="status" className="mb-4">
+                {conFiltros
+                    ? pluralizar(paginacion.total, 'libro encontrado', 'libros encontrados')
                     : pluralizar(paginacion.total, 'libro', 'libros')}
+                {filtros.autorId && primero ? ` de ${primero.autor}` : null}
             </p>
             <ListaLibros libros={libros} />
+            <Paginacion
+                pagina={paginacion.pagina}
+                totalPaginas={paginacion.totalPaginas}
+                hrefPagina={(pagina) => hrefCatalogo(filtros, { pagina })}
+            />
         </>
     );
 }
