@@ -30,4 +30,5 @@ export type PaginaAuditoria = Esquemas['PaginaAuditoria'];
 export type FiltroLibros = NonNullable<paths['/libros']['get']['parameters']['query']>;
 export type PrestamoEntrada = Esquemas['PrestamoEntrada'];
 export type FiltroPrestamos = NonNullable<paths['/prestamos']['get']['parameters']['query']>;
+export type FiltroUsuarios = NonNullable<paths['/usuarios']['get']['parameters']['query']>;
 export type FiltroAutores = NonNullable<paths['/autores']['get']['parameters']['query']>;
