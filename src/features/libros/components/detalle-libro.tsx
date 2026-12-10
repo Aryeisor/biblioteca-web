@@ -6,7 +6,7 @@ import { ErrorApi } from '@/shared/api/errores';
 import type { Libro } from '@/shared/api/tipos';
 import { obtenerLibro } from '../api.servidor';
 import { DisponibilidadLibro } from './disponibilidad-libro';
-import { PortadaLibro } from './portada-libro';
+import { PortadaLibro } from '@/shared/ui/portada-libro';
 
 /** Convierte el segmento de la URL en id válido para la API (entero de 1 a 2147483647). */
 export function idDesdeParametro(valor: string): number | null {
