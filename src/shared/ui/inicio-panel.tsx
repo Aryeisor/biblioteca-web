@@ -21,10 +21,10 @@ export function InicioPanel() {
             <p className="text-muted-foreground">
                 Entraste como {ETIQUETA_ROL[sesion.usuario.rol]}. Elige qué quieres hacer.
             </p>
-            <ul className="grid gap-4 sm:grid-cols-2">
+            <ul className="grid auto-rows-fr gap-4 sm:grid-cols-2">
                 {secciones.map(({ href, etiqueta, descripcion, icono: Icono }) => (
-                    <li key={href}>
-                        <article className="relative flex items-center gap-4 rounded-lg border border-border bg-card p-5 text-card-foreground transition-colors duration-150 hover:border-border-strong has-[a:focus-visible]:border-ring">
+                    <li key={href} className="h-full">
+                        <article className="relative flex h-full items-center gap-4 rounded-lg border border-border bg-card p-5 text-card-foreground transition-colors duration-150 hover:border-border-strong has-[a:focus-visible]:border-ring">
                             <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
                                 <Icono aria-hidden className="size-5" />
                             </span>

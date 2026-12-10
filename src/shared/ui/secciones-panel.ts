@@ -1,4 +1,4 @@
-import { ClipboardList, Users, type LucideIcon } from 'lucide-react';
+import { BookOpen, ClipboardList, PenLine, Users, type LucideIcon } from 'lucide-react';
 import type { Rol } from '@/shared/api/tipos';
 import { puede, type Accion } from '@/shared/auth/permisos';
 
@@ -20,6 +20,20 @@ export const SECCIONES_PANEL: readonly {
         descripcion: 'Atiende a un lector: devuelve y presta libros.',
         icono: ClipboardList,
         accion: 'prestar_a_otros',
+    },
+    {
+        href: '/panel/libros',
+        etiqueta: 'Libros',
+        descripcion: 'Agrega, corrige y ajusta ejemplares.',
+        icono: BookOpen,
+        accion: 'gestionar_catalogo',
+    },
+    {
+        href: '/panel/autores',
+        etiqueta: 'Autores',
+        descripcion: 'Agrega y corrige los autores del catálogo.',
+        icono: PenLine,
+        accion: 'gestionar_catalogo',
     },
     {
         href: '/panel/usuarios',
