@@ -1,7 +1,7 @@
 'use client';
 
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { crearPrestamo, listarPrestamos } from './api';
+import { crearPrestamo, devolverPrestamo, listarPrestamos } from './api';
 
 /** Fábrica de claves: invalidar ['prestamos'] refresca cualquier lista de préstamos. */
 export const clavesPrestamos = {
@@ -53,5 +53,29 @@ export function useMisPrestamos(usuarioId: number | null, estado: EstadoFiltroPr
         initialPageParam: undefined as string | undefined,
         getNextPageParam: (ultima) => ultima.paginacion.siguienteCursor ?? undefined,
         enabled: usuarioId !== null,
+    });
+}
+
+/** Prestar a nombre de otra persona (mostrador). */
+export function usePrestarA() {
+    const cliente = useQueryClient();
+    return useMutation({
+        mutationFn: ({ libroId, usuarioId }: { libroId: number; usuarioId: number }) =>
+            crearPrestamo({ libroId, usuarioId }),
+        onSettled: () => {
+            void cliente.invalidateQueries({ queryKey: clavesPrestamos.todos });
+            void cliente.invalidateQueries({ queryKey: ['libros'] }); // el stock cambió
+        },
+    });
+}
+
+export function useDevolver() {
+    const cliente = useQueryClient();
+    return useMutation({
+        mutationFn: (prestamoId: number) => devolverPrestamo(prestamoId),
+        onSettled: () => {
+            void cliente.invalidateQueries({ queryKey: clavesPrestamos.todos });
+            void cliente.invalidateQueries({ queryKey: ['libros'] });
+        },
     });
 }
