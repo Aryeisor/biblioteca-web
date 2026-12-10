@@ -8,14 +8,14 @@ import type { Usuario } from '@/shared/api/tipos';
 import { useSesion } from '@/shared/auth/sesion';
 import { CampoTexto } from '@/shared/forms/campo-texto';
 import { aplicarErroresApi } from '@/shared/forms/errores-api';
-import { Aviso } from '@/shared/ui/aviso';
+import { Aviso, type TipoAviso } from '@/shared/ui/aviso';
 import { Boton } from '@/shared/ui/boton';
 import { actualizarUsuario } from '../api';
 import { esquemaDatos, type DatosPerfil } from '../schemas';
 
 export function FormularioDatos({ usuario }: { usuario: Usuario }) {
     const { refrescarUsuario } = useSesion();
-    const [aviso, setAviso] = useState<{ tipo: 'exito' | 'error'; texto: string } | null>(null);
+    const [aviso, setAviso] = useState<{ tipo: TipoAviso; texto: string } | null>(null);
 
     const {
         register,
@@ -33,7 +33,7 @@ export function FormularioDatos({ usuario }: { usuario: Usuario }) {
         setAviso(null);
         // No se deshabilita el botón (ux-ui.md: mejor explicar que bloquear).
         if (!isDirty) {
-            setAviso({ tipo: 'exito', texto: 'No hay cambios para guardar.' });
+            setAviso({ tipo: 'info', texto: 'No hay cambios para guardar.' });
             return;
         }
         try {

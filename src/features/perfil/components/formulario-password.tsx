@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { ErrorApi, mensajeError } from '@/shared/api/errores';
 import { CampoContrasena } from '@/shared/forms/campo-contrasena';
 import { aplicarErroresApi } from '@/shared/forms/errores-api';
-import { Aviso } from '@/shared/ui/aviso';
+import { Aviso, type TipoAviso } from '@/shared/ui/aviso';
 import { Boton } from '@/shared/ui/boton';
 import { cambiarPassword } from '../api';
 import { esquemaPassword, type DatosPassword } from '../schemas';
@@ -14,7 +14,7 @@ import { esquemaPassword, type DatosPassword } from '../schemas';
 const VACIO: DatosPassword = { passwordActual: '', passwordNueva: '', confirmacion: '' };
 
 export function FormularioPassword() {
-    const [aviso, setAviso] = useState<{ tipo: 'exito' | 'error'; texto: string } | null>(null);
+    const [aviso, setAviso] = useState<{ tipo: TipoAviso; texto: string } | null>(null);
 
     const {
         register,
