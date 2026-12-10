@@ -223,6 +223,15 @@ Cerrar sesión **no** pide confirmación. "Cerrar sesión en todos los dispositi
 
 Un único módulo (`shared/api/errores.ts`) traduce `ErrorApi` a estos textos, para que no haya mensajes copiados en cada pantalla.
 
+**Tipos de aviso** (`shared/ui/aviso.tsx`): toda alerta del sistema lleva fondo suave, texto fuerte e icono; nunca texto suelto.
+
+| Tipo          | Cuándo                                                                   | Icono           |
+| ------------- | ------------------------------------------------------------------------ | --------------- |
+| `error`       | Algo falló y hay que actuar (red, 500, sin stock)                        | círculo con !   |
+| `advertencia` | No está permitido ahora, con una salida (límite de préstamos)            | triángulo con ! |
+| `info`        | Dato útil, nada falló (ya lo tienes, ya estaba devuelto, no hay cambios) | círculo con i   |
+| `exito`       | El servidor confirmó la acción                                           | círculo con ✓   |
+
 ## 9. Feedback tras una acción
 
 | Acción                      | Respuesta de la interfaz                                                                                                                                       |

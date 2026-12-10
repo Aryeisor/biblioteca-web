@@ -1,4 +1,4 @@
-import { Users, type LucideIcon } from 'lucide-react';
+import { ClipboardList, Users, type LucideIcon } from 'lucide-react';
 import type { Rol } from '@/shared/api/tipos';
 import { puede, type Accion } from '@/shared/auth/permisos';
 
@@ -14,6 +14,13 @@ export const SECCIONES_PANEL: readonly {
     icono: LucideIcon;
     accion: Accion;
 }[] = [
+    {
+        href: '/panel/mostrador',
+        etiqueta: 'Mostrador',
+        descripcion: 'Atiende a un lector: devuelve y presta libros.',
+        icono: ClipboardList,
+        accion: 'prestar_a_otros',
+    },
     {
         href: '/panel/usuarios',
         etiqueta: 'Usuarios',

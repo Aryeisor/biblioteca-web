@@ -16,3 +16,7 @@ export function cambiarRol(id: number, rol: Rol): Promise<Usuario> {
 export function eliminarUsuario(id: number): Promise<void> {
     return pedir<void>(`/usuarios/${id}`, { method: 'DELETE' });
 }
+
+export function obtenerUsuario(id: number): Promise<Usuario> {
+    return pedir<Usuario>(`/usuarios/${id}`);
+}

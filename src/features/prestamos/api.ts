@@ -15,3 +15,8 @@ export function listarPrestamos(filtro: FiltroPrestamos): Promise<PaginaPrestamo
 export function crearPrestamo(datos: PrestamoEntrada): Promise<Prestamo> {
     return pedir<Prestamo>('/prestamos', { method: 'POST', body: JSON.stringify(datos) });
 }
+
+/** Solo personal. El 409 sin code significa "ya estaba devuelto". */
+export function devolverPrestamo(id: number): Promise<Prestamo> {
+    return pedir<Prestamo>(`/prestamos/${id}/devolver`, { method: 'PATCH' });
+}

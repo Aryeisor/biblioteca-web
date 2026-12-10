@@ -1,6 +1,7 @@
 'use client';
 
 import { BookMarked } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLayoutEffect } from 'react';
 import { useConfiguracion } from '@/shared/api/configuracion';
@@ -8,7 +9,7 @@ import { ErrorApi, mensajeError } from '@/shared/api/errores';
 import { useSesion } from '@/shared/auth/sesion';
 import { formatearFecha } from '@/shared/lib/fechas';
 import { pluralizar } from '@/shared/lib/plural';
-import { Aviso } from '@/shared/ui/aviso';
+import { Aviso, type TipoAviso } from '@/shared/ui/aviso';
 import { Boton } from '@/shared/ui/boton';
 import { Esqueleto } from '@/shared/ui/esqueleto';
 import { Pildora } from '@/shared/ui/pildora';
@@ -27,13 +28,13 @@ interface Props {
 function textoError(
     error: unknown,
     maximo: number | undefined,
-): { tipo: 'error' | 'exito'; texto: string } {
+): { tipo: TipoAviso; texto: string } {
     if (error instanceof ErrorApi && error.status === 409) {
         if (error.code === 'PRESTAMO_DUPLICADO')
             return { tipo: 'error', texto: 'Ya tienes este libro prestado.' };
         if (error.code === 'LIMITE_PRESTAMOS') {
             return {
-                tipo: 'error',
+                tipo: 'advertencia',
                 texto: maximo
                     ? `Llegaste al máximo de ${maximo} préstamos. Devuelve uno para pedir otro.`
                     : 'Llegaste al máximo de préstamos. Devuelve uno para pedir otro.',
@@ -124,9 +125,12 @@ export function AccionPrestamo({ libroId, titulo, stock, alCambiarStock }: Props
 
     if (maximo !== undefined && lista.length >= maximo) {
         return (
-            <p className="text-muted-foreground">
-                Llegaste al máximo de {maximo} préstamos. Devuelve uno para pedir otro.
-            </p>
+            <Aviso tipo="advertencia" className="max-w-md">
+                Llegaste al máximo de {maximo} préstamos. Devuelve uno para pedir otro.{' '}
+                <Link href="/mis-prestamos" className="font-semibold text-inherit underline">
+                    Ver mis préstamos
+                </Link>
+            </Aviso>
         );
     }
 
