@@ -8,17 +8,15 @@ import {
     CircleMinus,
     Library,
     ListOrdered,
-    Search,
     UserRound,
     X,
     type LucideIcon,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useId, useMemo, useState, useTransition } from 'react';
-import { estilosControl } from '@/shared/forms/estilos';
+import { useCallback, useId, useMemo, useTransition } from 'react';
+import { CampoBusqueda } from '@/shared/forms/campo-busqueda';
 import { Selector } from '@/shared/forms/selector';
-import { cn } from '@/shared/lib/cn';
 import {
     DISPONIBILIDADES,
     hayFiltros,
@@ -28,8 +26,6 @@ import {
     type ClaveOrden,
     type FiltrosCatalogo,
 } from '../filtros-catalogo';
-
-const ESPERA_BUSQUEDA_MS = 300;
 
 // Los iconos son parte de la interfaz: viven aquí y no en filtros-catalogo.ts (funciones puras).
 // Disponibilidad repite los iconos de las píldoras de las tarjetas.
@@ -65,20 +61,6 @@ export function BarraFiltrosCatalogo() {
     const [pendiente, iniciarTransicion] = useTransition();
     const id = useId();
 
-    // Texto que se está escribiendo vs. el último que se envió a la URL.
-    const [texto, setTexto] = useState(filtros.q);
-    const [enviado, setEnviado] = useState(filtros.q);
-    // Si la URL cambia desde fuera (por ejemplo "Limpiar filtros"), la caja se actualiza.
-    // Patrón de React "ajustar el estado durante el render", sin efecto.
-    const [qPrevio, setQPrevio] = useState(filtros.q);
-    if (filtros.q !== qPrevio) {
-        setQPrevio(filtros.q);
-        if (filtros.q !== enviado) {
-            setTexto(filtros.q);
-            setEnviado(filtros.q);
-        }
-    }
-
     const navegar = useCallback(
         (cambios: Partial<FiltrosCatalogo>) => {
             // replace: cada letra no debe crear una entrada en el historial del navegador.
@@ -89,50 +71,23 @@ export function BarraFiltrosCatalogo() {
         [router, filtros],
     );
 
-    // Busca cuando la persona deja de escribir ~300 ms (ux-ui.md, sección 5).
-    useEffect(() => {
-        const valor = texto.trim();
-        if (valor === enviado) return;
-        const temporizador = setTimeout(() => {
-            setEnviado(valor);
-            navegar({ q: valor });
-        }, ESPERA_BUSQUEDA_MS);
-        return () => clearTimeout(temporizador);
-    }, [texto, enviado, navegar]);
+    const buscar = useCallback((q: string) => navegar({ q }), [navegar]);
 
     return (
         <form
             role="search"
             aria-label="Buscar en el catálogo"
             aria-busy={pendiente}
-            onSubmit={(evento) => {
-                evento.preventDefault();
-                const valor = texto.trim();
-                setEnviado(valor);
-                navegar({ q: valor });
-            }}
+            onSubmit={(evento) => evento.preventDefault()}
             className="mb-6 grid gap-4 sm:grid-cols-[1fr_auto_auto] sm:items-end"
         >
-            <div className="flex flex-col gap-1.5">
-                <label htmlFor={`${id}-q`} className="font-medium">
-                    Buscar
-                </label>
-                <div className="relative">
-                    <Search
-                        aria-hidden
-                        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-                    />
-                    <input
-                        id={`${id}-q`}
-                        type="search"
-                        value={texto}
-                        onChange={(evento) => setTexto(evento.target.value)}
-                        placeholder="Título, autor o ISBN"
-                        maxLength={100}
-                        className={cn(estilosControl, 'pl-9')}
-                    />
-                </div>
-            </div>
+            <CampoBusqueda
+                id={`${id}-q`}
+                etiqueta="Buscar"
+                placeholder="Título, autor o ISBN"
+                valor={filtros.q}
+                alBuscar={buscar}
+            />
 
             <div className="flex flex-col gap-1.5">
                 <label htmlFor={`${id}-disponible`} className="font-medium">
