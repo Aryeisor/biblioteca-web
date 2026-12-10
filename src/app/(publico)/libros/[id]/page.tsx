@@ -5,6 +5,7 @@ import {
     DetalleLibro,
     VolverAlCatalogo,
 } from '@/features/libros/components/detalle-libro';
+import { refrescarLibros } from '@/features/libros/acciones';
 import { AccionPrestamo } from '@/features/prestamos/components/accion-prestamo';
 import { Esqueleto } from '@/shared/ui/esqueleto';
 
@@ -38,6 +39,7 @@ export default function PaginaLibro({ params }: PageProps<'/libros/[id]'>) {
                             libroId={libro.id}
                             titulo={libro.titulo}
                             stock={libro.stock}
+                            alCambiarStock={refrescarLibros}
                         />
                     )}
                 />
