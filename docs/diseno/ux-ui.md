@@ -67,12 +67,14 @@ Plurales con `Intl.PluralRules('es')`: "1 ejemplar disponible", "4 ejemplares di
 
 ### Navegación por rol
 
-| Quién         | Elementos del encabezado                                                        |
-| ------------- | ------------------------------------------------------------------------------- |
-| Sin sesión    | Catálogo · Autores · Iniciar sesión (secundario) · **Crear cuenta** (Destacado) |
-| Lector        | Catálogo · Autores · Mis préstamos · menú de cuenta (Mi perfil, Cerrar sesión)  |
-| Bibliotecario | Lo del lector + **Mostrador** · Gestión (Libros, Autores)                       |
-| Administrador | Lo del bibliotecario + Usuarios · Auditoría                                     |
+| Quién         | Encabezado                                                                         | Menú de cuenta (y panel móvil)                                                            |
+| ------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Sin sesión    | Catálogo · Autores · tema (iconos) · Iniciar sesión · **Crear cuenta** (Destacado) | —                                                                                         |
+| Lector        | Catálogo · Autores · Mis préstamos                                                 | Mi perfil · Cerrar sesión                                                                 |
+| Bibliotecario | Igual que el lector                                                                | Mi perfil · **Panel de gestión** (Mostrador, Libros, Autores) · Cerrar sesión             |
+| Administrador | Igual que el lector                                                                | Mi perfil · **Panel de gestión** (todo lo anterior + Usuarios, Auditoría) · Cerrar sesión |
+
+El **Panel de gestión** (`/panel`) es una sola área con barra lateral: cada sección declara la acción que exige (`shared/auth/permisos.ts`) y cada rol ve solo las suyas (`shared/ui/secciones-panel.ts`). Así el encabezado no crece con cada rol.
 
 Mientras la sesión se está resolviendo (`cargando`), el encabezado muestra esqueletos en lugar de saltar de "Sin sesión" a "Lector".
 

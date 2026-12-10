@@ -1,12 +1,13 @@
 'use client';
 
-import { ChevronDown, LogOut, UserRound } from 'lucide-react';
+import { ChevronDown, LayoutDashboard, LogOut, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { DropdownMenu } from 'radix-ui';
 import type { Usuario } from '@/shared/api/tipos';
 import { useCerrarSesion } from '@/shared/auth/use-cerrar-sesion';
 import { iniciales } from '@/shared/lib/iniciales';
 import { estilosBoton } from './boton';
+import { seccionesPara } from './secciones-panel';
 
 const estilosItem =
     'flex min-h-11 cursor-pointer items-center gap-2 rounded-sm px-3 text-card-foreground outline-none data-highlighted:bg-muted';
@@ -51,6 +52,15 @@ export function MenuCuenta({ usuario }: { usuario: Usuario }) {
                             Mi perfil
                         </Link>
                     </DropdownMenu.Item>
+                    {/* Solo para quien tiene alguna sección del panel (bibliotecario, administrador). */}
+                    {seccionesPara(usuario.rol).length > 0 ? (
+                        <DropdownMenu.Item asChild className={estilosItem}>
+                            <Link href="/panel">
+                                <LayoutDashboard aria-hidden className="size-4" />
+                                Panel de gestión
+                            </Link>
+                        </DropdownMenu.Item>
+                    ) : null}
                     <DropdownMenu.Separator className="my-1 h-px bg-border" />
                     <DropdownMenu.Item
                         className={estilosItem}
