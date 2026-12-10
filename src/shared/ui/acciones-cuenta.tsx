@@ -1,17 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
 import { useSesion } from '@/shared/auth/sesion';
-import { Boton, estilosBoton } from './boton';
+import { SelectorTema } from '@/shared/tema/selector-tema';
+import { estilosBoton } from './boton';
 import { Esqueleto } from './esqueleto';
+import { MenuCuenta } from './menu-cuenta';
 
-/** Lado derecho del encabezado según la sesión. En F3.2 pasa al menú de cuenta. */
+/** Lado derecho del encabezado en escritorio, según la sesión. */
 export function AccionesCuenta() {
-    const { sesion, salir } = useSesion();
-    const [saliendo, setSaliendo] = useState(false);
+    const { sesion } = useSesion();
 
-    // Mientras se resuelve la sesión: esqueleto, para no saltar de "Iniciar sesión" a "Hola, Ana".
+    // Mientras se resuelve la sesión: esqueleto, para no saltar de "Iniciar sesión" al nombre.
     if (sesion.estado === 'cargando') {
         return <Esqueleto className="h-11 w-44" />;
     }
@@ -19,6 +19,8 @@ export function AccionesCuenta() {
     if (sesion.estado === 'anonimo') {
         return (
             <div className="flex items-center gap-2">
+                {/* Sin sesión no hay perfil: el tema se elige aquí. Con sesión, en "Mi perfil". */}
+                <SelectorTema variante="iconos" />
                 <Link href="/login" className={estilosBoton({ variante: 'secundario' })}>
                     Iniciar sesión
                 </Link>
@@ -29,26 +31,5 @@ export function AccionesCuenta() {
         );
     }
 
-    async function alSalir() {
-        setSaliendo(true);
-        try {
-            await salir();
-        } finally {
-            // Recarga completa: borra TODO lo que quedó en memoria del usuario (formularios ocultos
-            // por <Activity>, caché de datos, el token). Lo recomienda la guía "Preserving UI state".
-            // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- recarga completa a propósito
-            window.location.assign('/');
-        }
-    }
-
-    return (
-        <div className="flex items-center gap-2">
-            <span className="max-w-40 truncate text-sm text-muted-foreground">
-                {sesion.usuario.nombre}
-            </span>
-            <Boton variante="secundario" cargando={saliendo} onClick={alSalir}>
-                Cerrar sesión
-            </Boton>
-        </div>
-    );
+    return <MenuCuenta usuario={sesion.usuario} />;
 }
