@@ -1,6 +1,7 @@
 import { CircleAlert } from 'lucide-react';
 import { useId, type ComponentProps, type ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
+import { estilosControl } from './estilos';
 
 interface Props extends ComponentProps<'input'> {
     etiqueta: string;
@@ -33,11 +34,7 @@ export function CampoTexto({ etiqueta, error, ayuda, accesorio, id, className, .
                     id={idCampo}
                     aria-invalid={error ? true : undefined}
                     aria-describedby={describe || undefined}
-                    className={cn(
-                        'min-h-11 w-full rounded-md border border-input bg-card px-3 py-2 text-card-foreground placeholder:text-muted-foreground focus-visible:border-ring aria-invalid:border-destructive',
-                        accesorio ? 'pr-24' : null,
-                        className,
-                    )}
+                    className={cn(estilosControl, accesorio ? 'pr-24' : null, className)}
                     {...resto}
                 />
                 {accesorio ? (
