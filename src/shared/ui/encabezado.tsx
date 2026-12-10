@@ -1,7 +1,8 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
 import { AccionesCuenta } from './acciones-cuenta';
 import { MenuMovil } from './menu-movil';
-import { NavPrincipal } from './nav-principal';
+import { EnlacesNav, NavPrincipal } from './nav-principal';
 
 export function Encabezado() {
     return (
@@ -12,10 +13,15 @@ export function Encabezado() {
                 </Link>
                 {/* Escritorio: navegación y cuenta a la vista. Móvil: todo dentro de "Menú". */}
                 <div className="hidden items-center gap-6 md:flex">
-                    <NavPrincipal />
+                    {/* usePathname() es dato de la petición en rutas como /libros/[id]. */}
+                    <Suspense fallback={<EnlacesNav />}>
+                        <NavPrincipal />
+                    </Suspense>
                     <AccionesCuenta />
                 </div>
-                <MenuMovil className="md:hidden" />
+                <Suspense>
+                    <MenuMovil className="md:hidden" />
+                </Suspense>
             </div>
         </header>
     );

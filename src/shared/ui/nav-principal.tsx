@@ -6,8 +6,11 @@ import { ENLACES_PRINCIPALES } from './enlaces-principales';
 
 /** Navegación principal. Marca la página actual con aria-current (lo anuncia el lector de pantalla). */
 export function NavPrincipal() {
-    const ruta = usePathname();
+    return <EnlacesNav ruta={usePathname()} />;
+}
 
+/** Sin `ruta` sirve de fallback de Suspense: mismos enlaces, ninguno marcado. */
+export function EnlacesNav({ ruta }: { ruta?: string }) {
     return (
         <nav aria-label="Principal">
             <ul className="flex gap-4">
