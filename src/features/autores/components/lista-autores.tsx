@@ -1,20 +1,11 @@
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { iniciales } from '@/shared/lib/iniciales';
 import { pluralizar } from '@/shared/lib/plural';
 import { EstadoVacio } from '@/shared/ui/estado-vacio';
 import { Paginacion } from '@/shared/ui/paginacion';
 import { listarAutores } from '../api.servidor';
 import { hrefAutores, leerFiltrosAutores } from '../filtros';
-
-/** Iniciales para el círculo del autor: "Gabriel García Márquez" → "GG". */
-function iniciales(nombre: string): string {
-    return nombre
-        .split(/\s+/)
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((parte) => parte.charAt(0).toLocaleUpperCase('es'))
-        .join('');
-}
 
 interface Props {
     searchParams: Promise<Record<string, string | string[] | undefined>>;
