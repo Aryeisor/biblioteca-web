@@ -19,6 +19,9 @@ export default defineConfig({
     retries: process.env.CI ? 1 : 0,
     forbidOnly: Boolean(process.env.CI),
     reporter: [['list'], ['html', { open: 'never' }]],
+    // En `npm run dev`, Next compila cada página la PRIMERA vez que se visita (y recompila si
+    // cambia la configuración): eso puede pasar de los 5 s por defecto. En producción sobra.
+    expect: { timeout: 15_000 },
     use: {
         baseURL: URL_BASE,
         locale: 'es-CO',
