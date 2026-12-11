@@ -1,3 +1,5 @@
+// Primero: configura Zod antes de cualquier validación (ver zod.ts).
+import './zod';
 import { z } from 'zod';
 
 // Variables de entorno validadas al arrancar: si falta o está mal una, la app falla de inmediato

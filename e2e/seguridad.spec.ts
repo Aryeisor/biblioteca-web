@@ -9,7 +9,8 @@ async function vigilarCsp(page: Page) {
             (
                 window as unknown as { reportarViolacionCsp: (t: string) => void }
             ).reportarViolacionCsp(
-                `${e.violatedDirective} bloqueó ${e.blockedURI || '(en línea)'}`,
+                // Con el archivo y la línea, una violación dice QUIÉN la causó, no solo qué se bloqueó.
+                `${e.violatedDirective} bloqueó ${e.blockedURI || '(en línea)'} en ${e.sourceFile || '?'}:${e.lineNumber}`,
             );
         });
     });
