@@ -1,4 +1,4 @@
-import { BookOpen, ClipboardList, PenLine, Users, type LucideIcon } from 'lucide-react';
+import { BookOpen, ClipboardList, PenLine, ScrollText, Users, type LucideIcon } from 'lucide-react';
 import type { Rol } from '@/shared/api/tipos';
 import { puede, type Accion } from '@/shared/auth/permisos';
 
@@ -41,6 +41,13 @@ export const SECCIONES_PANEL: readonly {
         descripcion: 'Busca personas y cambia su rol.',
         icono: Users,
         accion: 'cambiar_rol',
+    },
+    {
+        href: '/panel/auditoria',
+        etiqueta: 'Auditoría',
+        descripcion: 'Quién hizo qué y cuándo.',
+        icono: ScrollText,
+        accion: 'ver_auditoria',
     },
 ];
 
