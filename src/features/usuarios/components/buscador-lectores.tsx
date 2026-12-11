@@ -62,7 +62,7 @@ export function BuscadorLectores({ alElegir }: { alElegir: (usuario: Usuario) =>
                         >
                             <span
                                 aria-hidden
-                                className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary font-titulo text-sm font-semibold text-primary"
+                                className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-avatar font-titulo text-sm font-semibold text-avatar-foreground"
                             >
                                 {iniciales(usuario.nombre)}
                             </span>

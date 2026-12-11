@@ -283,3 +283,10 @@ Escala (móvil → escritorio): `h1` 2rem → 2.5rem; `h2` 1.5rem → 1.875rem; 
 - Para evitar el destello de tema incorrecto, un script mínimo en el `<head>` aplica la clase antes de pintar. Se implementa en F2 siguiendo `node_modules/next/dist/docs/01-app/02-guides/preventing-flash-before-hydration.md`.
 - El fondo oscuro es tinta cálida (`papel-950`), no negro puro; las tarjetas suben un paso (`papel-900`).
 - Toda pantalla nueva se revisa en **los dos modos** antes del PR.
+
+## Iniciales en círculo (`--avatar`, `--avatar-foreground`)
+
+Los círculos con iniciales (menú de cuenta, perfil, autores, usuarios, mostrador) usan su propio par de tokens.
+En oscuro, `--primary` (bosque-400) sobre `--secondary` (papel-800) daba **4.4:1** y fallaba AA para texto
+normal; lo detectó axe en el test E2E de accesibilidad. Ahora el texto es bosque-300: **5.9:1**.
+Los círculos que solo llevan un **icono** siguen con `bg-secondary text-primary`: un icono pide 3:1 (WCAG 1.4.11), y 4.4:1 cumple.

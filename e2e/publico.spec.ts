@@ -1,0 +1,46 @@
+import { expect, test } from '@playwright/test';
+
+// Lo que ve cualquier persona sin cuenta. Corre en escritorio y en móvil.
+test.describe('sin sesión', () => {
+    test('el catálogo carga y la búsqueda queda en la URL', async ({ page }) => {
+        await page.goto('/');
+        await expect(page.getByRole('heading', { level: 1, name: 'Catálogo' })).toBeVisible();
+        await expect(page.getByRole('article').first()).toBeVisible();
+
+        await page.getByRole('searchbox').first().fill('a');
+        await page.getByRole('searchbox').first().press('Enter');
+        // "Todo se comparte con un enlace": la búsqueda vive en la URL.
+        await expect(page).toHaveURL(/[?&]q=a/);
+    });
+
+    test('un enlace con filtros abre la página ya filtrada', async ({ page }) => {
+        await page.goto('/?disponible=true');
+        await expect(page.getByRole('article').first()).toBeVisible();
+        // Ninguna tarjeta de un catálogo "solo disponibles" puede decir "Agotado".
+        await expect(page.getByRole('article').filter({ hasText: 'Agotado' })).toHaveCount(0);
+    });
+
+    test('el detalle de un libro invita a iniciar sesión para pedirlo', async ({ page }) => {
+        await page.goto('/?disponible=true');
+        const enlace = page.getByRole('article').first().getByRole('link');
+        const titulo = (await enlace.textContent())?.trim() ?? '';
+        await enlace.click();
+
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(titulo);
+        await expect(page.getByRole('button', { name: 'Pedir prestado' })).toHaveCount(0);
+        await expect(page.getByRole('link', { name: /iniciar sesión/i }).last()).toBeVisible();
+    });
+
+    test('un libro que no existe muestra su propia página de "no encontrado"', async ({ page }) => {
+        await page.goto('/libros/999999999');
+        await expect(
+            page.getByRole('heading', { level: 1, name: 'No encontramos este libro' }),
+        ).toBeVisible();
+    });
+
+    test('las páginas privadas mandan al login y recuerdan a dónde ibas', async ({ page }) => {
+        await page.goto('/mis-prestamos');
+        await expect(page).toHaveURL(/\/login\?volverA=%2Fmis-prestamos/);
+        await expect(page.getByRole('heading', { level: 1, name: 'Iniciar sesión' })).toBeVisible();
+    });
+});

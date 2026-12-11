@@ -19,6 +19,8 @@
     --primary-foreground: oklch(0.975 0.011 75); /* papel-50 #fbf6ef */
     --secondary: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
     --secondary-foreground: oklch(0.225 0.011 75); /* papel-950 #1f1b16 */
+    --avatar: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
+    --avatar-foreground: oklch(0.47 0.11 158); /* bosque-700 #006d42 */
     --accent: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
     --accent-foreground: oklch(0.225 0.011 75); /* papel-950 #1f1b16 */
     --highlight: oklch(0.47 0.141 42); /* terracota-700 #983701 */
@@ -62,6 +64,9 @@
     --primary-foreground: oklch(0.225 0.011 75); /* papel-950 #1f1b16 */
     --secondary: oklch(0.39 0.018 75); /* papel-800 #4b443b */
     --secondary-foreground: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
+    /* Iniciales: bosque-400 sobre papel-800 daba 4.4:1 (falla AA). bosque-300 da 5.9:1. */
+    --avatar: oklch(0.39 0.018 75); /* papel-800 #4b443b */
+    --avatar-foreground: oklch(0.83 0.104 158); /* bosque-300 #8bdcae */
     --accent: oklch(0.39 0.018 75); /* papel-800 #4b443b */
     --accent-foreground: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
     --highlight: oklch(0.52 0.13 38); /* ladrillo #a5492b */
@@ -104,6 +109,8 @@
     --color-primary-foreground: var(--primary-foreground);
     --color-secondary: var(--secondary);
     --color-secondary-foreground: var(--secondary-foreground);
+    --color-avatar: var(--avatar);
+    --color-avatar-foreground: var(--avatar-foreground);
     --color-accent: var(--accent);
     --color-accent-foreground: var(--accent-foreground);
     --color-highlight: var(--highlight);
@@ -174,6 +181,13 @@
 
     a {
         color: var(--link);
+    }
+
+    /* WCAG 1.4.1: un enlace dentro de un texto no se distingue solo por el color (axe:
+       link-in-text-block). Los enlaces con clase (botones, navegación, tarjetas) tienen su estilo. */
+    :where(p, li, dd) a:not([class]) {
+        text-decoration-line: underline;
+        text-underline-offset: 0.2em;
     }
 
     /* Anillo de foco de dos capas (paleta-colores.md, 5.3). Solo con teclado. */

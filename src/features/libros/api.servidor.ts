@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from 'next/cache';
 import { ETIQUETAS_CACHE } from '@/shared/api/etiquetas-cache';
+import { ErrorApi } from '@/shared/api/errores';
 import { query } from '@/shared/api/nucleo';
 import { obtener } from '@/shared/api/servidor';
 import type { FiltroLibros, Libro, PaginaLibros } from '@/shared/api/tipos';
@@ -17,11 +18,23 @@ export async function listarLibros(filtro: FiltroLibros): Promise<PaginaLibros> 
     return obtener<PaginaLibros>(`/libros${query(filtro)}`);
 }
 
-/** Un libro por id (público). Mismo caché corto que la lista: muestra el stock. */
-export async function obtenerLibro(id: number): Promise<Libro> {
+/**
+ * Un libro por id (público), o null si no existe. Mismo caché corto que la lista: muestra el stock.
+ *
+ * El 404 se resuelve AQUÍ DENTRO y se devuelve null. Un error que sale de una función con
+ * 'use cache' se serializa: llega fuera como un Error genérico, sin su clase, y
+ * `instanceof ErrorApi` da false. Así un libro inexistente caía en error.tsx en lugar de not-found.
+ * Lo detectó el test E2E de "no encontrado".
+ */
+export async function obtenerLibro(id: number): Promise<Libro | null> {
     'use cache';
     cacheLife('seconds');
     cacheTag(ETIQUETAS_CACHE.libros);
 
-    return obtener<Libro>(`/libros/${id}`);
+    try {
+        return await obtener<Libro>(`/libros/${id}`);
+    } catch (error) {
+        if (error instanceof ErrorApi && error.status === 404) return null;
+        throw error; // otro error: lo atrapa error.tsx
+    }
 }

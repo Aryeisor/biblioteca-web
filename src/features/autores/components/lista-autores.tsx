@@ -43,7 +43,7 @@ export async function ListaAutores({ searchParams }: Props) {
                         <article className="relative flex items-center gap-4 rounded-lg border border-border bg-card p-4 text-card-foreground transition-colors duration-150 hover:border-border-strong has-[a:focus-visible]:border-ring">
                             <span
                                 aria-hidden
-                                className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-secondary font-titulo text-lg font-semibold text-primary"
+                                className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-avatar font-titulo text-lg font-semibold text-avatar-foreground"
                             >
                                 {iniciales(autor.nombre)}
                             </span>

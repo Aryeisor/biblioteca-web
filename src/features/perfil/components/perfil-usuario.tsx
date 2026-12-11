@@ -67,7 +67,7 @@ export function PerfilUsuario() {
             <div className="flex items-center gap-4 border-b border-border p-4 sm:p-6">
                 <span
                     aria-hidden
-                    className="inline-flex size-14 shrink-0 items-center justify-center rounded-full bg-secondary font-titulo text-xl font-semibold text-primary"
+                    className="inline-flex size-14 shrink-0 items-center justify-center rounded-full bg-avatar font-titulo text-xl font-semibold text-avatar-foreground"
                 >
                     {iniciales(usuario.nombre)}
                 </span>

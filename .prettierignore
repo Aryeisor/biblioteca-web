@@ -5,3 +5,5 @@ package-lock.json
 next-env.d.ts
 docs/diseno/scripts
 src/shared/api/esquema.ts
+test-results
+playwright-report
