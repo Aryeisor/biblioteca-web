@@ -83,22 +83,27 @@ export function PrestamosDelLector({ usuario, alCambiarStock }: Props) {
                     {lista.map((prestamo) => (
                         <li
                             key={prestamo.id}
-                            className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card p-3 text-card-foreground"
+                            className="flex items-start gap-3 rounded-lg border border-border bg-card p-3 text-card-foreground"
                         >
                             <PortadaLibro
                                 id={prestamo.libro_id}
                                 titulo={prestamo.libro}
-                                className="w-10 text-lg"
+                                className="w-10 shrink-0 text-lg"
                             />
-                            <div className="min-w-0 flex-1">
-                                <p className="truncate font-semibold">{prestamo.libro}</p>
-                                <p className="text-sm text-muted-foreground">
-                                    Prestado el {formatearFecha(prestamo.fecha_prestamo)}
-                                </p>
+                            {/* El estado va DEBAJO del título y no al lado: en la columna del mostrador
+                                (media pantalla) no caben título, píldora y botón en una sola fila. */}
+                            <div className="flex min-w-0 flex-1 flex-col gap-2">
+                                <div>
+                                    <p className="line-clamp-2 font-semibold">{prestamo.libro}</p>
+                                    <p className="text-sm text-muted-foreground">
+                                        Prestado el {formatearFecha(prestamo.fecha_prestamo)}
+                                    </p>
+                                </div>
+                                <EstadoPrestamo prestamo={prestamo} />
                             </div>
-                            <EstadoPrestamo prestamo={prestamo} />
                             <Boton
                                 variante="secundario"
+                                className="shrink-0 self-center"
                                 cargando={devolviendo === prestamo.id}
                                 onClick={() => void alDevolver(prestamo)}
                             >
