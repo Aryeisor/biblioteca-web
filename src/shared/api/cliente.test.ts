@@ -48,14 +48,12 @@ describe('marca "hubo sesión"', () => {
         establecerToken('vigente');
         vi.stubGlobal(
             'fetch',
-            vi
-                .fn()
-                .mockResolvedValue(
-                    respuesta(429, {
-                        message: 'Demasiadas peticiones',
-                        code: 'DEMASIADOS_REFRESCOS',
-                    }),
-                ),
+            vi.fn().mockResolvedValue(
+                respuesta(429, {
+                    message: 'Demasiadas peticiones',
+                    code: 'DEMASIADOS_REFRESCOS',
+                }),
+            ),
         );
         await expect(refrescarSesion()).rejects.toBeInstanceOf(ErrorApi);
         expect(huboSesion()).toBe(true);
