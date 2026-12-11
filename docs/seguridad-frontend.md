@@ -30,6 +30,14 @@ Complementa `arquitectura-frontend.md`. Regla base: **la autorización vive en l
 9. Los formularios de contraseña usan `autocomplete` correcto (`current-password`, `new-password`) para que funcionen los gestores de contraseñas.
 10. Sin `console.log` de respuestas ni de errores con datos personales en el código que llega a producción.
 
+### Marca "hubo sesión" (`nexo-hubo-sesion` en localStorage)
+
+Lo único de la sesión que vive en `localStorage` es la marca `'1'`: "en este navegador hubo una sesión".
+No es un token ni da acceso a nada; solo evita que cada visitante anónimo llame a `POST /auth/refresh`
+en cada carga (la API lo limita a 60 por IP cada 15 minutos, y detrás de una misma IP los anónimos
+agotaban el cupo de quienes sí tenían sesión). Se pone al recibir un token y se borra al cerrar sesión
+o cuando el refresh responde 401. Un 429 o un 500 no la borran. Si alguien la falsifica, la API responde 401.
+
 ## 3. Cabeceras y Content Security Policy
 
 **Hallazgo en la documentación de Next 16.4** (`node_modules/next/dist/docs/01-app/02-guides/content-security-policy.md`): un CSP con **nonce** obliga a renderizar todas las páginas de forma dinámica y **es incompatible con el prerenderizado parcial (PPR)** que activa `cacheComponents`. Por eso:

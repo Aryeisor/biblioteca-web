@@ -1,4 +1,5 @@
 import { ErrorApi } from './errores';
+import { borrarMarcaSesion, marcarSesion } from './marca-sesion';
 import { enviar, leerRespuesta } from './nucleo';
 import type { Token } from './tipos';
 
@@ -12,8 +13,11 @@ import type { Token } from './tipos';
 let token: string | null = null;
 let refrescando: Promise<boolean> | null = null;
 
+/** Guarda el token en memoria y mantiene al día la marca "hubo sesión" (ver marca-sesion.ts). */
 export function establecerToken(nuevo: string | null): void {
     token = nuevo;
+    if (nuevo) marcarSesion();
+    else borrarMarcaSesion();
 }
 
 const esperar = (ms: number) => new Promise((resolver) => setTimeout(resolver, ms));
@@ -22,7 +26,7 @@ async function pedirRefresh(intentos = 3): Promise<boolean> {
     const respuesta = await enviar('/auth/refresh', { method: 'POST', credentials: 'include' });
 
     if (respuesta.ok) {
-        token = (await leerRespuesta<Token>(respuesta)).token;
+        establecerToken((await leerRespuesta<Token>(respuesta)).token);
         return true;
     }
     // 409 REFRESH_EN_CURSO: otra pestaña acaba de renovar. No es "sin sesión": se espera y reintenta.
@@ -32,7 +36,7 @@ async function pedirRefresh(intentos = 3): Promise<boolean> {
     }
     // Solo el 401 significa "no hay sesión". Un 429 o un 500 no cierran la sesión: se lanzan.
     if (respuesta.status === 401) {
-        token = null;
+        establecerToken(null);
         return false;
     }
     return leerRespuesta<never>(respuesta);
