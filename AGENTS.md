@@ -26,7 +26,7 @@ Frontend de `biblioteca-API` (Express 5, PostgreSQL, Redis, JWT). Next.js 16 + R
 
 ## Comandos
 
-`npm run dev` (puerto 3001), `build`, `start`, `lint`, `typecheck`, `format`, `format:check`. `api:tipos` llega en F1.2. Antes de abrir un PR deben pasar `lint`, `format:check`, `typecheck` y `build`. El servidor de desarrollo usa el puerto **3001** y se abre siempre como `http://localhost:3001` (nunca `127.0.0.1`: las cookies y CORS dependen del nombre).
+`npm run dev` (puerto 3001), `build`, `start`, `lint`, `typecheck`, `format`, `format:check`, `test` (Vitest, una pasada) y `test:watch`. `api:tipos` llega en F1.2. Antes de abrir un PR deben pasar `lint`, `format:check`, `typecheck`, `test` y `build`. El servidor de desarrollo usa el puerto **3001** y se abre siempre como `http://localhost:3001` (nunca `127.0.0.1`: las cookies y CORS dependen del nombre).
 
 ## Estructura y dependencias
 
@@ -59,9 +59,18 @@ Frontend de `biblioteca-API` (Express 5, PostgreSQL, Redis, JWT). Next.js 16 + R
 - Conventional Commits en español (`feat: …`, `fix: …`, `docs: …`).
 - **El estudiante hace el git** (ramas, commits, push, PR). El agente propone nombres y mensajes, no ejecuta.
 - Se respeta la terminación de línea de cada archivo existente (muchos son CRLF en Windows).
-- Antes de dar algo por hecho: lint, typecheck y build pasan; lo que no se ejecutó se dice.
+- Antes de dar algo por hecho: lint, typecheck, test y build pasan; lo que no se ejecutó se dice.
 - Fases: F1 base → F2 sistema de diseño → F3 acceso → F4 catálogo y préstamos → F5 personal y administración → F6 endurecimiento.
 
 ## Lo que el agente nunca hace sin pedirlo
 
 Borrar la carpeta `.md/` (es la guía de desarrollo del estudiante), tocar el backend, instalar dependencias que no estén en la arquitectura, subir secretos o `.env`, ni editar el bloque `nextjs-agent-rules` de arriba (lo regenera `next dev`).
+
+## Tests
+
+- Vitest + Testing Library. Cada test vive junto a su archivo: `algo.ts` → `algo.test.ts`.
+- Se prueba el comportamiento que ve la persona (texto, rol, nombre accesible), no clases CSS ni detalles internos.
+- Buscar elementos como lo hace un lector de pantalla: `getByRole`, `getByLabelText`. `getByTestId` es el último recurso.
+- Los tests corren en Node. Un test que renderiza componentes empieza con `// @vitest-environment jsdom`.
+- La zona horaria de los tests es America/Bogota (`tests/zona-horaria.ts`), en local y en el CI.
+- Los Server Components async y los flujos con la API real se prueban con Playwright, no con Vitest.

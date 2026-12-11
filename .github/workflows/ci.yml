@@ -51,5 +51,9 @@ jobs:
       - name: Chequeo de tipos (TypeScript)
         run: npm run typecheck
 
+      # Vitest: lógica pura y componentes. Va antes del build: si falla, no gasta tiempo compilando.
+      - name: Tests (Vitest)
+        run: npm test
+
       - name: Compilar
         run: npm run build
