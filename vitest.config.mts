@@ -13,6 +13,9 @@ export default defineConfig({
         include: ['src/**/*.test.{ts,tsx}'],
         setupFiles: ['./tests/setup.ts'],
         globalSetup: ['./tests/zona-horaria.ts'],
+        // env.ts valida esta variable al importarse. Los tests nunca llegan a la API real:
+        // las peticiones se simulan con vi.stubGlobal('fetch', ...).
+        env: { NEXT_PUBLIC_API_URL: 'http://localhost:3000' },
         // Cada test empieza con los mocks limpios: un test no puede depender de otro.
         restoreMocks: true,
     },

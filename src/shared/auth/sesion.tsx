@@ -10,6 +10,7 @@ import {
     type ReactNode,
 } from 'react';
 import { refrescarSesion } from '@/shared/api/cliente';
+import { huboSesion } from '@/shared/api/marca-sesion';
 import type { LoginEntrada, Usuario } from '@/shared/api/tipos';
 import { cerrarSesion, iniciarSesion, obtenerUsuarioActual } from './api-sesion';
 
@@ -30,9 +31,14 @@ export function SesionProvider({ children }: { children: ReactNode }) {
     const [sesion, setSesion] = useState<EstadoSesion>({ estado: 'cargando' });
 
     // Al abrir o recargar la app: ¿hay cookie de refresco válida? Si sí, cargar el usuario.
+    // Solo se pregunta si en este navegador hubo una sesión: un visitante anónimo no llama a la API.
     useEffect(() => {
         let activo = true;
         async function resolver() {
+            if (!huboSesion()) {
+                setSesion({ estado: 'anonimo' });
+                return;
+            }
             try {
                 const haySesion = await refrescarSesion();
                 const siguiente: EstadoSesion = haySesion
