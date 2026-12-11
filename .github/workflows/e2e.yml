@@ -1,0 +1,130 @@
+name: E2E
+
+# Tests de punta a punta con la API real. Workflow aparte del CI principal: tarda más (levanta
+# Postgres, Redis y la API) y, mientras demuestra que es estable, no bloquea el merge. Cuando
+# lleve varias semanas en verde, se agrega su check al ruleset de main.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    # Los dos repos quedan como carpetas hermanas, igual que en tu equipo. El frontend NO se
+    # descarga en la raíz: si la API quedara dentro de él, `next build` revisaría sus archivos .ts.
+    defaults:
+      run:
+        working-directory: biblioteca-web
+
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+      NEXT_PUBLIC_API_URL: http://localhost:3000
+      # Cuentas del seed del backend (db/e2e.ts). Públicas a propósito: solo existen en la base desechable.
+      E2E_BIBLIOTECARIO_EMAIL: bibliotecario.e2e@biblioteca.test
+      E2E_BIBLIOTECARIO_PASSWORD: bibliotecario-e2e-clave
+
+    steps:
+      - name: Descargar el frontend
+        uses: actions/checkout@v4
+        with:
+          path: biblioteca-web
+
+      # El backend es un repo público: se descarga sin token. Se usa su rama main.
+      - name: Descargar la API (biblioteca-API)
+        uses: actions/checkout@v4
+        with:
+          repository: Aryeisor/biblioteca-API
+          path: biblioteca-API
+
+      - name: Instalar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            biblioteca-web/package-lock.json
+            biblioteca-API/package-lock.json
+
+      # ---------- API ----------
+      - name: API · instalar, compilar y preparar la base E2E
+        working-directory: biblioteca-API
+        run: |
+          npm ci
+          npm run build
+          cp .env.e2e.example .env.e2e
+          sed -i 's/^DB_PASSWORD=.*/DB_PASSWORD=postgres_ci/' .env.e2e
+          npm run db:e2e
+
+      - name: API · arrancar en segundo plano
+        working-directory: biblioteca-API
+        run: |
+          nohup npm run start:e2e > api.log 2>&1 &
+          # Espera hasta 30 s a que la API y su base respondan (/health/ready consulta Postgres).
+          # Sin esto, los tests empezarían contra una API todavía apagada.
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:3000/health/ready > /dev/null && echo "API lista" && exit 0
+            sleep 1
+          done
+          echo "La API no arrancó:" && cat api.log && exit 1
+
+      # ---------- Frontend ----------
+      - name: Frontend · instalar dependencias
+        run: npm ci
+
+      # Build de PRODUCCIÓN: lo que verá el usuario, y la CSP real (sin 'unsafe-eval' de desarrollo).
+      - name: Frontend · compilar
+        run: npm run build
+
+      - name: Instalar Chromium para Playwright
+        run: npx playwright install --with-deps chromium
+
+      # playwright.config.ts arranca `npm run start` en el CI (y `npm run dev` en local).
+      - name: Tests E2E
+        run: npx playwright test
+
+      # Si algo falla: el reporte con capturas y traces, y el log de la API, para investigar sin repetir.
+      - name: Guardar el reporte de Playwright
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-playwright
+          path: |
+            biblioteca-web/playwright-report/
+            biblioteca-web/test-results/
+            biblioteca-API/api.log
+          retention-days: 7
