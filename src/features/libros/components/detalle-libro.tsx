@@ -2,7 +2,6 @@ import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { ErrorApi } from '@/shared/api/errores';
 import type { Libro } from '@/shared/api/tipos';
 import { obtenerLibro } from '../api.servidor';
 import { DisponibilidadLibro } from './disponibilidad-libro';
@@ -15,15 +14,10 @@ export function idDesdeParametro(valor: string): number | null {
     return id >= 1 && id <= 2_147_483_647 ? id : null;
 }
 
+/** El libro de la URL, o null si el id no es válido o el libro no existe (→ not-found). */
 export async function cargarLibro(valor: string): Promise<Libro | null> {
     const id = idDesdeParametro(valor);
-    if (id === null) return null;
-    try {
-        return await obtenerLibro(id);
-    } catch (error) {
-        if (error instanceof ErrorApi && error.status === 404) return null;
-        throw error; // otro error: lo atrapa error.tsx
-    }
+    return id === null ? null : obtenerLibro(id);
 }
 
 interface Props {
