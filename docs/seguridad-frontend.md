@@ -43,8 +43,11 @@ o cuando el refresh responde 401. Un 429 o un 500 no la borran. Si alguien la fa
 **Hallazgo en la documentación de Next 16.4** (`node_modules/next/dist/docs/01-app/02-guides/content-security-policy.md`): un CSP con **nonce** obliga a renderizar todas las páginas de forma dinámica y **es incompatible con el prerenderizado parcial (PPR)** que activa `cacheComponents`. Por eso:
 
 - **Decisión:** CSP sin nonce, definido en `headers()` de `next.config.ts`, con `connect-src` limitado al origen de la API.
-- `script-src` empieza con `'self' 'unsafe-inline'` (Next inserta scripts en línea). Para quitar `'unsafe-inline'` sin perder el prerenderizado, en F6 se evalúa **SRI** (`experimental.sri`, hashes en build). Es experimental: se adopta solo si el build y las pruebas E2E pasan.
+- `script-src` lleva `'self' 'unsafe-inline'` (Next inserta scripts en línea, y también el script del tema).
+- **SRI (`experimental.sri`) evaluado en F6 y descartado por ahora:** solo agrega hashes a los archivos `.js`; los `<script>` en línea que Next usa para enviar los datos de React siguen necesitando `'unsafe-inline'` o un nonce. Además es experimental. Se revisa cuando Next lo estabilice.
 - En desarrollo se añade `'unsafe-eval'` (lo necesita el modo dev).
+- `upgrade-insecure-requests` solo cuando la API va por HTTPS: en local convertiría `http://localhost:3000` en `https://` y rompería la conexión.
+- **Implementado en F6.4** en `next.config.ts` (`headers()`), con `poweredByHeader: false`. Lo verifica `e2e/seguridad.spec.ts`: cabeceras presentes, cero violaciones al usar la app, y bloqueo real de un script y un `fetch` hacia otro dominio.
 
 Política base:
 
@@ -62,7 +65,7 @@ frame-ancestors 'none';
 upgrade-insecure-requests;
 ```
 
-Otras cabeceras: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`. `Strict-Transport-Security` va en el proxy HTTPS del despliegue.
+Otras cabeceras: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()`, `Cross-Origin-Opener-Policy: same-origin` y `X-Frame-Options: DENY` (respaldo de `frame-ancestors`). `Strict-Transport-Security` va en el proxy HTTPS del despliegue.
 
 ## 4. Checklist de seguridad por PR
 
