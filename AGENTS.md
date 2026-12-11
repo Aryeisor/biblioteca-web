@@ -74,7 +74,7 @@ Borrar la carpeta `.md/` (es la guía de desarrollo del estudiante), tocar el ba
 - Los tests corren en Node. Un test que renderiza componentes empieza con `// @vitest-environment jsdom`.
 - La zona horaria de los tests es America/Bogota (`tests/zona-horaria.ts`), en local y en el CI.
 - Los Server Components async y los flujos con la API real se prueban con Playwright, no con Vitest.
-- Playwright (`e2e/`, `npm run e2e`): necesita biblioteca-API corriendo. Corre en local, aún no en el CI.
+- Playwright (`e2e/`, `npm run e2e`): necesita biblioteca-API corriendo. En el CI corre en `.github/workflows/e2e.yml` contra la base `biblioteca_e2e` (seed: `npm run db:e2e` en el backend) y el build de producción.
   Cada ejecución crea una cuenta nueva y el test de préstamo devuelve el libro al final (deja el stock igual).
   La cuenta de bibliotecario va en `.env.e2e.local` (plantilla: `.env.e2e.example`).
 - Accesibilidad automática con axe (`e2e/accesibilidad.spec.ts`) en tema claro y oscuro. No reemplaza probar con teclado.

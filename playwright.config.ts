@@ -34,11 +34,12 @@ export default defineConfig({
         { name: 'escritorio', use: { ...devices['Desktop Chrome'] } },
         { name: 'movil', use: { ...devices['Pixel 7'] }, testIgnore: /prestamo/ },
     ],
-    // Si ya tienes `npm run dev` abierto, lo reutiliza; si no, lo arranca.
+    // En local: reutiliza tu `npm run dev` si está abierto, o lo arranca.
+    // En el CI: el build de producción (`npm run build` ya corrió en un paso anterior).
     webServer: {
-        command: 'npm run dev',
+        command: process.env.CI ? 'npm run start' : 'npm run dev',
         url: URL_BASE,
-        reuseExistingServer: true,
+        reuseExistingServer: !process.env.CI,
         timeout: 120_000,
     },
 });
