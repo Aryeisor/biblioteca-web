@@ -158,8 +158,8 @@ React Hook Form + Zod (desde F3 en login y registro; el resto de formularios en 
 
 - `tsconfig`: añadir `noUncheckedIndexedAccess` y `verbatimModuleSyntax`, quitar `allowJs`, `target` `ES2022`, alias `@/*` → `./src/*`.
 - Prettier igual que el backend (`singleQuote`, `semi`, `tabWidth: 4` y 2 en Markdown/JSON/YAML, `printWidth: 100`, `trailingComma: all`, `endOfLine: auto`).
-- Scripts: `dev` (`-p 3001`), `build`, `lint`, `typecheck`, `format`, `format:check`, `api:tipos`.
-- CI en GitHub Actions: lint, formato, tipos y build (las pruebas se suman en F6).
+- Scripts: `dev` (`-p 3001`), `build`, `lint`, `typecheck`, `format`, `format:check`, `test`, `test:watch`, `api:tipos`.
+- CI en GitHub Actions: lint, formato, tipos, tests (Vitest) y build.
 
 ## 13. Pendiente
 
