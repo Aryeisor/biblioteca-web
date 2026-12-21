@@ -2,7 +2,7 @@ import { pedir } from '@/shared/api/cliente';
 import { query } from '@/shared/api/nucleo';
 import type {
     FiltroLibros,
-    Libro,
+    LibroDetalle,
     LibroEntrada,
     PaginaAutores,
     PaginaLibros,
@@ -16,18 +16,18 @@ export function listarLibrosCliente(filtro: FiltroLibros): Promise<PaginaLibros>
     return pedir<PaginaLibros>(`/libros${query(filtro)}`);
 }
 
-export function crearLibro(datos: LibroEntrada): Promise<Libro> {
-    return pedir<Libro>('/libros', { method: 'POST', body: JSON.stringify(datos) });
+export function crearLibro(datos: LibroEntrada): Promise<LibroDetalle> {
+    return pedir<LibroDetalle>('/libros', { method: 'POST', body: JSON.stringify(datos) });
 }
 
-/** PUT reemplaza TODO el libro: se envían siempre los cuatro campos (sin stock quedaría en 0). */
-export function actualizarLibro(id: number, datos: LibroEntrada): Promise<Libro> {
-    return pedir<Libro>(`/libros/${id}`, { method: 'PUT', body: JSON.stringify(datos) });
+/** PUT reemplaza el libro (sin stock quedaría en 0); descripcion y generoIds ausentes se conservan. */
+export function actualizarLibro(id: number, datos: LibroEntrada): Promise<LibroDetalle> {
+    return pedir<LibroDetalle>(`/libros/${id}`, { method: 'PUT', body: JSON.stringify(datos) });
 }
 
 /** El valor es el TOTAL de ejemplares disponibles, no un incremento. */
-export function actualizarStock(id: number, stock: number): Promise<Libro> {
-    return pedir<Libro>(`/libros/${id}/stock`, {
+export function actualizarStock(id: number, stock: number): Promise<LibroDetalle> {
+    return pedir<LibroDetalle>(`/libros/${id}/stock`, {
         method: 'PATCH',
         body: JSON.stringify({ stock }),
     });
