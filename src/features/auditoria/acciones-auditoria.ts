@@ -2,6 +2,7 @@ import {
     KeyRound,
     LogIn,
     LogOut,
+    MessageSquareX,
     ShieldAlert,
     UserCog,
     UserPlus,
@@ -30,6 +31,7 @@ export const ACCIONES: Record<
     rol_cambiado: { etiqueta: 'Cambios de rol', icono: UserCog, tono: 'info' },
     password_cambiada: { etiqueta: 'Contraseñas cambiadas', icono: KeyRound, tono: 'info' },
     usuario_eliminado: { etiqueta: 'Cuentas eliminadas', icono: UserX, tono: 'danger' },
+    resena_eliminada: { etiqueta: 'Reseñas eliminadas', icono: MessageSquareX, tono: 'warning' },
 };
 
 export const TONOS: Record<Tono, string> = {

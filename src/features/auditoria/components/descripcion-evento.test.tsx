@@ -13,7 +13,9 @@ function evento(
         id: 1,
         creado_en: '2026-12-11T13:43:00Z',
         actor_id: 1,
+        actor_nombre: null,
         objetivo_id: 1,
+        objetivo_nombre: null,
         ip: null,
         request_id: null,
         detalle: {},
@@ -82,6 +84,18 @@ describe('DescripcionEvento', () => {
         expect(
             texto(evento({ accion: 'password_cambiada', detalle: { sesiones_cerradas: 0 } })),
         ).toBe('Ana cambió su contraseña.');
+    });
+
+    it('cuenta la moderación de una reseña con su libro', () => {
+        expect(
+            texto(
+                evento({
+                    accion: 'resena_eliminada',
+                    objetivo_id: 2,
+                    detalle: { resenaId: 7, libroId: 3 },
+                }),
+            ),
+        ).toBe('Ana eliminó una reseña de Lorena (libro #3).');
     });
 
     it('distingue quién eliminó la cuenta', () => {
