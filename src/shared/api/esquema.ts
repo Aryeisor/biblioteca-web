@@ -199,6 +199,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/generos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lista los géneros (ordenados por nombre)
+         * @description Pública. Lista cerrada sembrada por migración, sin paginación y sin CRUD.
+         */
+        get: operations["listarGeneros"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/libros": {
         parameters: {
             query?: never;
@@ -215,9 +235,31 @@ export interface paths {
         put?: never;
         /**
          * Crea un libro
-         * @description Requiere bibliotecario o admin. El `autorId` debe existir (si no, 404).
+         * @description Requiere bibliotecario o admin. El `autorId` y cada género de `generoIds` deben existir (si no, 404).
          */
         post: operations["crearLibro"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/libros/populares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Los libros más prestados en los últimos 30 días
+         * @description Pública. Cuenta los préstamos hechos en los últimos 30 días, devueltos o no; de más a menos, con
+         *     desempate por `id`. Sin préstamos en ese periodo, `data` es `[]`. Los datos se cachean: pueden ir
+         *     hasta unos 6 minutos atrasados.
+         */
+        get: operations["listarLibrosPopulares"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -238,7 +280,8 @@ export interface paths {
         /**
          * Reemplaza todos los campos de un libro
          * @description Requiere bibliotecario o admin. Es un reemplazo completo: un `isbn` ausente queda en `null` y un
-         *     `stock` ausente queda en 0. Para cambiar solo el stock usa `PATCH /libros/{id}/stock`.
+         *     `stock` ausente queda en 0. La excepción es `descripcion`: ausente conserva la que había, y
+         *     `null` o `""` la borra. Para cambiar solo el stock usa `PATCH /libros/{id}/stock`.
          */
         put: operations["actualizarLibro"];
         post?: never;
@@ -272,6 +315,142 @@ export interface paths {
          * @description Requiere bibliotecario o admin. El stock es obligatorio aquí.
          */
         patch: operations["actualizarStockLibro"];
+        trace?: never;
+    };
+    "/libros/{id}/resenas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Reseñas de un libro (paginado, la más reciente primero)
+         * @description Público. Muestra `autor_nombre`, nunca el email ni el id del usuario.
+         */
+        get: operations["listarResenasLibro"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/libros/{id}/resena": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Mi reseña de este libro
+         * @description 404 con `code` `RESENA_NO_ENCONTRADA` si aún no reseñé (el frontend pinta el formulario vacío); 404 sin ese `code` si el libro no existe. Respuesta privada (`Cache-Control private, no-store`).
+         */
+        get: operations["obtenerMiResena"];
+        /**
+         * Crea o reemplaza mi reseña
+         * @description Reemplazo completo: si no se manda `texto`, queda en null. Orden de las comprobaciones: libro (404), cuerpo (400), préstamo (403). Exige haber tenido el libro prestado (devuelto o activo), sin importar el rol: si no, 403 `RESENA_REQUIERE_PRESTAMO`. El usuario sale del token. Límite de 20 por minuto por usuario.
+         */
+        put: operations["guardarMiResena"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/resenas/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Borra una reseña
+         * @description La mía, o cualquiera si soy admin (moderación). Si un admin borra la de otra persona queda en la auditoría como `resena_eliminada` (`objetivo_id` = autor; `detalle` con `resenaId` y `libroId`). Límite de 20 por minuto por usuario.
+         */
+        delete: operations["eliminarResena"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/favoritos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mis libros favoritos (paginado, el más reciente primero)
+         * @description Misma forma que `GET /libros` (con autor y géneros). Respuesta privada (`Cache-Control private, no-store`).
+         */
+        get: operations["listarFavoritos"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/favoritos/ids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Solo los ids de mis favoritos
+         * @description Para pintar el corazón en el catálogo con una sola petición. Más recientes primero. Como máximo 1000, que es también el tope de favoritos por usuario, así que la lista nunca se trunca.
+         */
+        get: operations["listarIdsFavoritos"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/favoritos/{libroId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                libroId: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Marca un libro como favorito
+         * @description Idempotente: marcar dos veces no falla ni duplica. Libro inexistente, 404. Con 1000 favoritos responde 409 `LIMITE_FAVORITOS`. Si el usuario fue borrado y su token sigue vigente, 409 `REGISTRO_RELACIONADO`.
+         */
+        put: operations["marcarFavorito"];
+        post?: never;
+        /**
+         * Quita un libro de mis favoritos
+         * @description Idempotente: 204 aunque no fuera favorito o el libro no exista.
+         */
+        delete: operations["desmarcarFavorito"];
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/usuarios": {
@@ -561,7 +740,15 @@ export interface components {
             /** Format: date-time */
             created_at: string;
         };
+        AutorConLibros: components["schemas"]["Autor"] & {
+            /** @description Cuántos libros tiene registrados el autor */
+            libros_count: number;
+        };
         AutorEntrada: {
+            nombre: string;
+        };
+        Genero: {
+            id: number;
             nombre: string;
         };
         Libro: {
@@ -572,12 +759,47 @@ export interface components {
             autor_id: number;
             /** @description Nombre del autor */
             autor: string;
+            /** @description Géneros del libro, ordenados por nombre. Siempre un arreglo (`[]` si no tiene). */
+            generos: components["schemas"]["Genero"][];
+        };
+        LibroPopular: components["schemas"]["Libro"] & {
+            /** @description Préstamos hechos en los últimos 30 días */
+            prestamos_recientes: number;
+        };
+        LibroDetalle: components["schemas"]["Libro"] & {
+            /** @description Texto plano (no HTML). null si el libro no tiene descripción. */
+            descripcion: string | null;
+            resenas_resumen: components["schemas"]["ResumenResenas"];
+        };
+        ResumenResenas: {
+            total: number;
+            /** @description Un decimal. null si no hay reseñas (nunca 0). */
+            promedio: number | null;
+            /** @description Cantidad de reseñas por puntuación. */
+            distribucion: {
+                1: number;
+                2: number;
+                3: number;
+                4: number;
+                5: number;
+            };
         };
         LibroEntrada: {
             titulo: string;
             /** @description Opcional y único. Vacío o ausente se guarda como null. */
             isbn?: string | null;
+            /**
+             * @description Opcional, texto plano, máximo 2000 caracteres (se recorta; no admite el carácter nulo).
+             *     Ausente: en POST queda null y en PUT conserva la descripción actual. `null` o `""`: la borra.
+             */
+            descripcion?: string | null;
             autorId: number;
+            /**
+             * @description Ids de `GET /generos`, máximo 10 (los repetidos se ignoran). Ausente: en POST el libro queda sin
+             *     géneros y en PUT conserva los actuales. `[]`: quita todos. Un arreglo: reemplaza el conjunto.
+             *     Un género que no existe da 404.
+             */
+            generoIds?: number[];
             /** @default 0 */
             stock: number;
         };
@@ -613,7 +835,7 @@ export interface components {
             usuarioId?: number;
         };
         /** @enum {string} */
-        AccionAuditoria: "registro" | "login_exitoso" | "login_fallido" | "refresh_reuso_detectado" | "logout" | "logout_todo" | "rol_cambiado" | "password_cambiada" | "usuario_eliminado";
+        AccionAuditoria: "registro" | "login_exitoso" | "login_fallido" | "refresh_reuso_detectado" | "logout" | "logout_todo" | "rol_cambiado" | "password_cambiada" | "usuario_eliminado" | "resena_eliminada";
         EntradaAuditoria: {
             id: number;
             /** Format: date-time */
@@ -621,14 +843,48 @@ export interface components {
             accion: components["schemas"]["AccionAuditoria"];
             /** @description Quién lo hizo (null = nadie autenticado, p. ej. un login fallido) */
             actor_id: number | null;
+            /** @description Nombre actual del actor. null si no hay actor o el usuario ya fue eliminado */
+            actor_nombre: string | null;
             /** @description Sobre quién */
             objetivo_id: number | null;
+            /** @description Nombre actual del objetivo. null si no hay objetivo o el usuario ya fue eliminado */
+            objetivo_nombre: string | null;
             ip: string | null;
             request_id: string | null;
             /** @description Datos mínimos de cada acción (p. ej. `de` y `a` en `rol_cambiado`) */
             detalle: {
                 [key: string]: unknown;
             };
+        };
+        ResenaPublica: {
+            id: number;
+            libro_id: number;
+            autor_nombre: string;
+            puntuacion: number;
+            texto: string | null;
+            /** Format: date-time */
+            creado_en: string;
+            /** Format: date-time */
+            actualizado_en: string;
+        };
+        Resena: {
+            id: number;
+            libro_id: number;
+            usuario_id: number;
+            autor_nombre: string;
+            puntuacion: number;
+            /** @description Texto plano (mostrar siempre como texto, nunca como HTML) */
+            texto: string | null;
+            /** Format: date-time */
+            creado_en: string;
+            /** Format: date-time */
+            actualizado_en: string;
+        };
+        ResenaEntrada: {
+            /** @description Entero; "5" (texto) o 2.5 dan 400 */
+            puntuacion: number;
+            /** @description Opcional. Ausente, null o "" quedan en null */
+            texto?: string | null;
         };
         PaginacionPagina: {
             pagina: number;
@@ -643,11 +899,15 @@ export interface components {
             siguienteCursor: string | null;
         };
         PaginaAutores: {
-            data: components["schemas"]["Autor"][];
+            data: components["schemas"]["AutorConLibros"][];
             paginacion: components["schemas"]["PaginacionPagina"];
         };
         PaginaLibros: {
             data: components["schemas"]["Libro"][];
+            paginacion: components["schemas"]["PaginacionPagina"];
+        };
+        PaginaResenas: {
+            data: components["schemas"]["ResenaPublica"][];
             paginacion: components["schemas"]["PaginacionPagina"];
         };
         PaginaUsuarios: {
@@ -1171,6 +1431,28 @@ export interface operations {
             409: components["responses"]["Conflicto"];
         };
     };
+    listarGeneros: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Todos los géneros */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Genero"][];
+                    };
+                };
+            };
+        };
+    };
     listarLibros: {
         parameters: {
             query?: {
@@ -1182,6 +1464,8 @@ export interface operations {
                 isbn?: string;
                 /** @description Solo los libros de ese autor */
                 autorId?: number;
+                /** @description Solo los libros de ese género (id de `GET /generos`). Un libro con varios géneros aparece una vez. */
+                genero?: number;
                 /** @description `true`: con stock (> 0). `false`: agotados (stock 0). */
                 disponible?: "true" | "false";
                 ordenar?: "id" | "titulo" | "autor" | "stock";
@@ -1228,7 +1512,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Libro"];
+                    "application/json": components["schemas"]["LibroDetalle"];
                 };
             };
             400: components["responses"]["Validacion"];
@@ -1236,6 +1520,33 @@ export interface operations {
             403: components["responses"]["Prohibido"];
             404: components["responses"]["NoEncontrado"];
             409: components["responses"]["Conflicto"];
+        };
+    };
+    listarLibrosPopulares: {
+        parameters: {
+            query?: {
+                /** @description Cuántos libros devolver */
+                limite?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Los libros más prestados */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LibroPopular"][];
+                    };
+                };
+            };
+            400: components["responses"]["Validacion"];
         };
     };
     obtenerLibro: {
@@ -1249,13 +1560,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description El libro */
+            /** @description El libro, con su descripción */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Libro"];
+                    "application/json": components["schemas"]["LibroDetalle"];
                 };
             };
             400: components["responses"]["Validacion"];
@@ -1283,7 +1594,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Libro"];
+                    "application/json": components["schemas"]["LibroDetalle"];
                 };
             };
             400: components["responses"]["Validacion"];
@@ -1339,13 +1650,218 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Libro"];
+                    "application/json": components["schemas"]["LibroDetalle"];
                 };
             };
             400: components["responses"]["Validacion"];
             401: components["responses"]["NoAutenticado"];
             403: components["responses"]["Prohibido"];
             404: components["responses"]["NoEncontrado"];
+        };
+    };
+    listarResenasLibro: {
+        parameters: {
+            query?: {
+                /** @description Número de página (desde 1) */
+                pagina?: components["parameters"]["Pagina"];
+                /** @description Tamaño de página, de 1 a 100 */
+                limite?: components["parameters"]["Limite"];
+            };
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página de reseñas */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaResenas"];
+                };
+            };
+            400: components["responses"]["Validacion"];
+            404: components["responses"]["NoEncontrado"];
+        };
+    };
+    obtenerMiResena: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Mi reseña */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Resena"];
+                };
+            };
+            401: components["responses"]["NoAutenticado"];
+            404: components["responses"]["NoEncontrado"];
+        };
+    };
+    guardarMiResena: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResenaEntrada"];
+            };
+        };
+        responses: {
+            /** @description La reseña guardada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Resena"];
+                };
+            };
+            400: components["responses"]["Validacion"];
+            401: components["responses"]["NoAutenticado"];
+            403: components["responses"]["Prohibido"];
+            404: components["responses"]["NoEncontrado"];
+            429: components["responses"]["DemasiadasPeticiones"];
+        };
+    };
+    eliminarResena: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Borrada */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Validacion"];
+            401: components["responses"]["NoAutenticado"];
+            403: components["responses"]["Prohibido"];
+            404: components["responses"]["NoEncontrado"];
+            429: components["responses"]["DemasiadasPeticiones"];
+        };
+    };
+    listarFavoritos: {
+        parameters: {
+            query?: {
+                /** @description Número de página (desde 1) */
+                pagina?: components["parameters"]["Pagina"];
+                /** @description Tamaño de página, de 1 a 100 */
+                limite?: components["parameters"]["Limite"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página de favoritos */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaLibros"];
+                };
+            };
+            400: components["responses"]["Validacion"];
+            401: components["responses"]["NoAutenticado"];
+        };
+    };
+    listarIdsFavoritos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ids de los libros favoritos */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: number[];
+                    };
+                };
+            };
+            401: components["responses"]["NoAutenticado"];
+        };
+    };
+    marcarFavorito: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                libroId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Marcado */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Validacion"];
+            401: components["responses"]["NoAutenticado"];
+            404: components["responses"]["NoEncontrado"];
+            409: components["responses"]["Conflicto"];
+        };
+    };
+    desmarcarFavorito: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                libroId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Desmarcado */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Validacion"];
+            401: components["responses"]["NoAutenticado"];
         };
     };
     listarUsuarios: {

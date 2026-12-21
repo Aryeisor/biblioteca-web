@@ -79,5 +79,17 @@ export function DescripcionEvento({
                     {actor} eliminó la cuenta de {objetivo}.
                 </>
             );
+        case 'resena_eliminada':
+            return (
+                <>
+                    {actor} eliminó una reseña de {objetivo}
+                    {typeof d.libroId === 'number' ? ` (libro #${d.libroId})` : ''}.
+                </>
+            );
+        default: {
+            // Si la API agrega una acción, typecheck falla aquí en vez de mostrar la fila vacía.
+            const sinCubrir: never = evento.accion;
+            return <>Acción desconocida: {String(sinCubrir)}.</>;
+        }
     }
 }

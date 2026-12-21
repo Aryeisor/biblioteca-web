@@ -1,6 +1,6 @@
 'use client';
 
-import { X } from 'lucide-react';
+import { X, ShieldAlert } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useId, useMemo, useTransition, type ReactNode } from 'react';
 import { mensajeError } from '@/shared/api/errores';
@@ -26,6 +26,12 @@ const BASE = '/panel/auditoria';
 function ipLegible(ip: string): string {
     return ip.startsWith('::ffff:') ? ip.slice(7) : ip;
 }
+
+const ACCION_DESCONOCIDA = {
+    icono: ShieldAlert,
+    tono: 'neutral',
+    etiqueta: 'Acción desconocida',
+} as const;
 
 const OPCIONES_ACCION = [
     { valor: 'todas', etiqueta: 'Todas las acciones' },
@@ -151,7 +157,12 @@ export function RegistroAuditoria({ persona }: Props) {
                     {/* Línea de tiempo: una lista ordenada (del más reciente al más antiguo). */}
                     <ol className="flex flex-col">
                         {lista.map((evento) => {
-                            const { icono: Icono, tono, etiqueta } = ACCIONES[evento.accion];
+                            // La API puede ir por delante del frontend: una acción nueva no tumba la pantalla.
+                            const {
+                                icono: Icono,
+                                tono,
+                                etiqueta,
+                            } = ACCIONES[evento.accion] ?? ACCION_DESCONOCIDA;
                             return (
                                 <li key={evento.id} className="relative flex gap-4 pb-6 last:pb-0">
                                     {/* Línea vertical que une los eventos (decorativa). */}

@@ -3,7 +3,7 @@ import { ETIQUETAS_CACHE } from '@/shared/api/etiquetas-cache';
 import { ErrorApi } from '@/shared/api/errores';
 import { query } from '@/shared/api/nucleo';
 import { obtener } from '@/shared/api/servidor';
-import type { FiltroLibros, Libro, PaginaLibros } from '@/shared/api/tipos';
+import type { FiltroLibros, LibroDetalle, PaginaLibros } from '@/shared/api/tipos';
 
 /**
  * Lista pública de libros, leída desde el servidor.
@@ -26,13 +26,13 @@ export async function listarLibros(filtro: FiltroLibros): Promise<PaginaLibros> 
  * `instanceof ErrorApi` da false. Así un libro inexistente caía en error.tsx en lugar de not-found.
  * Lo detectó el test E2E de "no encontrado".
  */
-export async function obtenerLibro(id: number): Promise<Libro | null> {
+export async function obtenerLibro(id: number): Promise<LibroDetalle | null> {
     'use cache';
     cacheLife('seconds');
     cacheTag(ETIQUETAS_CACHE.libros);
 
     try {
-        return await obtener<Libro>(`/libros/${id}`);
+        return await obtener<LibroDetalle>(`/libros/${id}`);
     } catch (error) {
         if (error instanceof ErrorApi && error.status === 404) return null;
         throw error; // otro error: lo atrapa error.tsx
