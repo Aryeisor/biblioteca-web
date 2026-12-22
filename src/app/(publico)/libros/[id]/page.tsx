@@ -7,6 +7,7 @@ import {
 } from '@/features/libros/components/detalle-libro';
 import { refrescarLibros } from '@/features/libros/acciones';
 import { AccionPrestamo } from '@/features/prestamos/components/accion-prestamo';
+import { ResenasLibro } from '@/features/resenas/components/resenas-libro';
 import { Esqueleto } from '@/shared/ui/esqueleto';
 
 export async function generateMetadata({ params }: PageProps<'/libros/[id]'>): Promise<Metadata> {
@@ -14,7 +15,7 @@ export async function generateMetadata({ params }: PageProps<'/libros/[id]'>): P
     return { title: libro ? libro.titulo : 'Libro no encontrado' };
 }
 
-export default function PaginaLibro({ params }: PageProps<'/libros/[id]'>) {
+export default function PaginaLibro({ params, searchParams }: PageProps<'/libros/[id]'>) {
     return (
         <>
             <VolverAlCatalogo />
@@ -41,6 +42,19 @@ export default function PaginaLibro({ params }: PageProps<'/libros/[id]'>) {
                             stock={libro.stock}
                             alCambiarStock={refrescarLibros}
                         />
+                    )}
+                    resenas={(libro) => (
+                        <Suspense
+                            fallback={
+                                <div role="status" className="flex flex-col gap-3">
+                                    <span className="sr-only">Cargando las reseñas</span>
+                                    <Esqueleto className="h-8 w-40" />
+                                    <Esqueleto className="h-24 w-full" />
+                                </div>
+                            }
+                        >
+                            <ResenasLibro libroId={libro.id} searchParams={searchParams} />
+                        </Suspense>
                     )}
                 />
             </Suspense>

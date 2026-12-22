@@ -1,6 +1,6 @@
 import { Star } from 'lucide-react';
 import type { ResumenResenas as Resumen } from '@/shared/api/tipos';
-import { pluralizar } from '@/shared/lib/plural';
+import { palabraPlural, pluralizar } from '@/shared/lib/plural';
 
 const ESTRELLAS = [5, 4, 3, 2, 1] as const;
 const formato = new Intl.NumberFormat('es-CO', {
@@ -46,7 +46,14 @@ export function ResumenResenas({ resumen }: { resumen: Resumen }) {
                                 </span>
                                 <span className="w-8 shrink-0 text-right">
                                     {distribucion[estrellas]}
-                                    <span className="sr-only"> reseñas</span>
+                                    <span className="sr-only">
+                                        {' '}
+                                        {palabraPlural(
+                                            distribucion[estrellas],
+                                            'reseña',
+                                            'reseñas',
+                                        )}
+                                    </span>
                                 </span>
                             </li>
                         ))}

@@ -100,17 +100,18 @@ Mientras la sesión se está resolviendo (`cargando`), el encabezado muestra esq
 
 ### Textos de los estados vacíos
 
-| Pantalla                           | Título                                  | Cuerpo                                          | Acción                                             |
-| ---------------------------------- | --------------------------------------- | ----------------------------------------------- | -------------------------------------------------- |
-| Catálogo (búsqueda sin resultados) | No encontramos libros con esa búsqueda  | Prueba con otras palabras o quita algún filtro. | Limpiar filtros                                    |
-| Catálogo (sin libros)              | Aún no hay libros en el catálogo        | Vuelve pronto.                                  | (Bibliotecario y administrador: **Agregar libro**) |
-| Mis préstamos                      | No tienes préstamos activos             | Explora el catálogo y pide tu próximo libro.    | Ver catálogo                                       |
-| Mis préstamos (vencidos)           | No tienes préstamos vencidos            | Todo al día.                                    | (ninguna)                                          |
-| Mostrador (sin usuario elegido)    | Busca a un lector para empezar          | Escribe su nombre o correo.                     | (campo de búsqueda)                                |
-| Mostrador (lector sin préstamos)   | {Nombre} no tiene préstamos activos     | Busca un libro para prestarle uno.              | (campo de búsqueda)                                |
-| Autores                            | No encontramos autores con esa búsqueda | Revisa el nombre o prueba con una parte.        | Limpiar búsqueda                                   |
-| Usuarios                           | No hay usuarios con esa búsqueda        | Prueba con otro nombre o correo.                | Limpiar filtros                                    |
-| Auditoría                          | Aún no hay actividad registrada         | Los eventos aparecerán aquí.                    | (ninguna)                                          |
+| Pantalla                           | Título                                     | Cuerpo                                          | Acción                                             |
+| ---------------------------------- | ------------------------------------------ | ----------------------------------------------- | -------------------------------------------------- |
+| Catálogo (búsqueda sin resultados) | No encontramos libros con esa búsqueda     | Prueba con otras palabras o quita algún filtro. | Limpiar filtros                                    |
+| Catálogo (sin libros)              | Aún no hay libros en el catálogo           | Vuelve pronto.                                  | (Bibliotecario y administrador: **Agregar libro**) |
+| Mis préstamos                      | No tienes préstamos activos                | Explora el catálogo y pide tu próximo libro.    | Ver catálogo                                       |
+| Mis préstamos (vencidos)           | No tienes préstamos vencidos               | Todo al día.                                    | (ninguna)                                          |
+| Mostrador (sin usuario elegido)    | Busca a un lector para empezar             | Escribe su nombre o correo.                     | (campo de búsqueda)                                |
+| Mostrador (lector sin préstamos)   | {Nombre} no tiene préstamos activos        | Busca un libro para prestarle uno.              | (campo de búsqueda)                                |
+| Autores                            | No encontramos autores con esa búsqueda    | Revisa el nombre o prueba con una parte.        | Limpiar búsqueda                                   |
+| Usuarios                           | No hay usuarios con esa búsqueda           | Prueba con otro nombre o correo.                | Limpiar filtros                                    |
+| Auditoría                          | Aún no hay actividad registrada            | Los eventos aparecerán aquí.                    | (ninguna)                                          |
+| Detalle de libro (reseñas)         | Todavía nadie ha escrito sobre este libro. | (texto en la sección, sin título aparte)        | (ninguna)                                          |
 
 ### Textos de error de carga
 
