@@ -76,7 +76,7 @@ biblioteca-web/
 | Catálogo (`/`), autores | Server; filtros dentro de `<Suspense>` | `api.servidor.ts` con `'use cache'` + `cacheLife` |
 
 Los géneros del filtro se leen con `connection()` antes de `listarGeneros()`: sin ella Next los pediría al compilar y, sin API (CI), guardaría la lista vacía en la página.
-| Detalle de libro | Server + "isla" cliente para "Pedir prestado" | Libro en el servidor; el botón usa la sesión del cliente |
+| Detalle de libro | Server + "isla" cliente para "Pedir prestado" | Libro en el servidor (datos, géneros enlazados al filtro, descripción como texto plano y resumen de reseñas); el botón usa la sesión del cliente |
 | Login, registro | Client (formularios) | Cliente del navegador |
 | Mis préstamos, perfil | Client | TanStack Query |
 | Mostrador, gestión, admin | Client | TanStack Query |

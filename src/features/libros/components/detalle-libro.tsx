@@ -1,11 +1,13 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Tag } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
-import type { Libro } from '@/shared/api/tipos';
+import type { Libro, LibroDetalle } from '@/shared/api/tipos';
 import { obtenerLibro } from '../api.servidor';
 import { DisponibilidadLibro } from './disponibilidad-libro';
+import { Pildora } from '@/shared/ui/pildora';
 import { PortadaLibro } from '@/shared/ui/portada-libro';
+import { ResumenResenas } from './resumen-resenas';
 
 /** Convierte el segmento de la URL en id válido para la API (entero de 1 a 2147483647). */
 export function idDesdeParametro(valor: string): number | null {
@@ -15,7 +17,7 @@ export function idDesdeParametro(valor: string): number | null {
 }
 
 /** El libro de la URL, o null si el id no es válido o el libro no existe (→ not-found). */
-export async function cargarLibro(valor: string): Promise<Libro | null> {
+export async function cargarLibro(valor: string): Promise<LibroDetalle | null> {
     const id = idDesdeParametro(valor);
     return id === null ? null : obtenerLibro(id);
 }
@@ -56,7 +58,32 @@ export async function DetalleLibro({ params, accion }: Props) {
                         <DisponibilidadLibro stock={libro.stock} />
                     </dd>
                 </dl>
+                {libro.generos.length > 0 ? (
+                    <ul aria-label="Géneros" className="flex flex-wrap gap-2">
+                        {libro.generos.map((g) => (
+                            <li key={g.id}>
+                                <Link
+                                    href={`/?genero=${g.id}`}
+                                    className="inline-flex min-h-11 items-center"
+                                >
+                                    <Pildora icono={Tag}>{g.nombre}</Pildora>
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                ) : null}
                 <div>{accion(libro)}</div>
+                {libro.descripcion ? (
+                    <section aria-labelledby="titulo-descripcion" className="flex flex-col gap-3">
+                        <h2 id="titulo-descripcion" className="text-2xl font-semibold sm:text-3xl">
+                            Descripción
+                        </h2>
+                        <p className="max-w-[70ch] break-words whitespace-pre-line">
+                            {libro.descripcion}
+                        </p>
+                    </section>
+                ) : null}
+                <ResumenResenas resumen={libro.resenas_resumen} />
             </div>
         </article>
     );
