@@ -56,7 +56,11 @@ export async function ListaAutores({ searchParams }: Props) {
                                         {autor.nombre}
                                     </Link>
                                 </h2>
-                                <p className="text-sm text-muted-foreground">Ver sus libros</p>
+                                <p className="text-sm text-muted-foreground">
+                                    {autor.libros_count === 0
+                                        ? 'Sin libros todavía'
+                                        : pluralizar(autor.libros_count, 'libro', 'libros')}
+                                </p>
                             </div>
                             <ArrowRight
                                 aria-hidden
