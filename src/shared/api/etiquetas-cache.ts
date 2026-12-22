@@ -5,4 +5,5 @@
 export const ETIQUETAS_CACHE = {
     libros: 'libros',
     autores: 'autores',
+    generos: 'generos',
 } as const;

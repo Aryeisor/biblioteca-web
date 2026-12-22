@@ -3,7 +3,7 @@ import { ETIQUETAS_CACHE } from '@/shared/api/etiquetas-cache';
 import { ErrorApi } from '@/shared/api/errores';
 import { query } from '@/shared/api/nucleo';
 import { obtener } from '@/shared/api/servidor';
-import type { FiltroLibros, LibroDetalle, PaginaLibros } from '@/shared/api/tipos';
+import type { FiltroLibros, Genero, LibroDetalle, PaginaLibros } from '@/shared/api/tipos';
 
 /**
  * Lista pública de libros, leída desde el servidor.
@@ -37,4 +37,16 @@ export async function obtenerLibro(id: number): Promise<LibroDetalle | null> {
         if (error instanceof ErrorApi && error.status === 404) return null;
         throw error; // otro error: lo atrapa error.tsx
     }
+}
+
+/**
+ * Lista cerrada de géneros (sembrada por migración, sin CRUD): caché de horas.
+ * Quien la llame debe hacerlo en tiempo de petición (`connection()`), no al compilar.
+ */
+export async function listarGeneros(): Promise<Genero[]> {
+    'use cache';
+    cacheLife('hours');
+    cacheTag(ETIQUETAS_CACHE.generos);
+
+    return (await obtener<{ data: Genero[] }>('/generos')).data;
 }
