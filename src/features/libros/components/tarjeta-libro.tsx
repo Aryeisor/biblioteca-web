@@ -1,7 +1,11 @@
 import Link from 'next/link';
+import { Fragment } from 'react';
 import type { Libro } from '@/shared/api/tipos';
 import { DisponibilidadLibro } from './disponibilidad-libro';
 import { PortadaLibro } from '@/shared/ui/portada-libro';
+
+/** Géneros a la vista; el resto se resume en "+N" (el lector de pantalla los oye todos). */
+const GENEROS_VISIBLES = 3;
 
 /**
  * Toda la tarjeta lleva al detalle, pero el enlace real es solo el título (patrón "enlace
@@ -23,6 +27,40 @@ export function TarjetaLibro({ libro }: { libro: Libro }) {
                 <p className="text-muted-foreground">{libro.autor}</p>
                 {libro.isbn ? (
                     <p className="font-mono text-sm text-muted-foreground">ISBN {libro.isbn}</p>
+                ) : null}
+                {libro.generos.length > 0 ? (
+                    <p className="mt-1 line-clamp-3 text-sm text-muted-foreground">
+                        <span className="sr-only">Géneros: </span>
+                        {libro.generos.map((g, i) => (
+                            <Fragment key={g.id}>
+                                {/* El punto es decoración; el lector de pantalla oye una coma. */}
+                                {i > 0 ? (
+                                    <>
+                                        <span
+                                            aria-hidden
+                                            className={i >= GENEROS_VISIBLES ? 'hidden' : undefined}
+                                        >
+                                            {' · '}
+                                        </span>
+                                        <span className="sr-only">, </span>
+                                    </>
+                                ) : null}
+                                {/* nowrap: "Infantil y juvenil" no se parte entre dos líneas. */}
+                                <span
+                                    className={
+                                        i >= GENEROS_VISIBLES ? 'sr-only' : 'whitespace-nowrap'
+                                    }
+                                >
+                                    {g.nombre}
+                                </span>
+                            </Fragment>
+                        ))}
+                        {libro.generos.length > GENEROS_VISIBLES ? (
+                            <span aria-hidden>
+                                {' · '}+{libro.generos.length - GENEROS_VISIBLES}
+                            </span>
+                        ) : null}
+                    </p>
                 ) : null}
                 <div className="mt-auto pt-2">
                     <DisponibilidadLibro stock={libro.stock} />
