@@ -25,6 +25,7 @@ export interface FiltrosCatalogo {
     q: string;
     disponible: 'true' | 'false' | null;
     autorId: number | null;
+    genero: number | null;
     orden: ClaveOrden;
     pagina: number;
 }
@@ -35,6 +36,7 @@ const POR_DEFECTO: FiltrosCatalogo = {
     q: '',
     disponible: null,
     autorId: null,
+    genero: null,
     orden: 'catalogo',
     pagina: 1,
 };
@@ -64,6 +66,7 @@ export function leerFiltros(params: Parametros): FiltrosCatalogo {
         q: (primero(params, 'q') ?? '').trim().slice(0, 100),
         disponible: disponible === 'true' || disponible === 'false' ? disponible : null,
         autorId: enteroPositivo(primero(params, 'autorId'), 2_147_483_647),
+        genero: enteroPositivo(primero(params, 'genero'), 2_147_483_647),
         orden: orden && orden in ORDENES ? (orden as ClaveOrden) : 'catalogo',
         pagina: enteroPositivo(primero(params, 'pagina'), 10_000) ?? 1,
     };
@@ -76,6 +79,7 @@ export function aConsultaApi(filtros: FiltrosCatalogo): FiltroLibros {
         q: filtros.q || undefined,
         disponible: filtros.disponible ?? undefined,
         autorId: filtros.autorId ?? undefined,
+        genero: filtros.genero ?? undefined,
         ordenar,
         direccion,
         pagina: filtros.pagina,
@@ -84,7 +88,12 @@ export function aConsultaApi(filtros: FiltrosCatalogo): FiltroLibros {
 }
 
 export function hayFiltros(filtros: FiltrosCatalogo): boolean {
-    return filtros.q !== '' || filtros.disponible !== null || filtros.autorId !== null;
+    return (
+        filtros.q !== '' ||
+        filtros.disponible !== null ||
+        filtros.autorId !== null ||
+        filtros.genero !== null
+    );
 }
 
 /**
@@ -103,6 +112,7 @@ export function hrefCatalogo(actuales: FiltrosCatalogo, cambios: Partial<Filtros
     if (f.q) consulta.set('q', f.q);
     if (f.disponible) consulta.set('disponible', f.disponible);
     if (f.autorId) consulta.set('autorId', String(f.autorId));
+    if (f.genero) consulta.set('genero', String(f.genero));
     if (f.orden !== POR_DEFECTO.orden) consulta.set('orden', f.orden);
     if (f.pagina > 1) consulta.set('pagina', String(f.pagina));
 
