@@ -71,16 +71,15 @@ biblioteca-web/
 
 ## 4. Server vs Client Components
 
-| Pantalla                | Tipo                                   | Datos                                             |
-| ----------------------- | -------------------------------------- | ------------------------------------------------- |
-| Catálogo (`/`), autores | Server; filtros dentro de `<Suspense>` | `api.servidor.ts` con `'use cache'` + `cacheLife` |
+| Pantalla                  | Tipo                                          | Datos                                                                                                                                                                                                                             |
+| ------------------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Catálogo (`/`), autores   | Server; filtros dentro de `<Suspense>`        | `api.servidor.ts` con `'use cache'` + `cacheLife`                                                                                                                                                                                 |
+| Detalle de libro          | Server + "isla" cliente para "Pedir prestado" | Libro en el servidor (datos, géneros enlazados al filtro, descripción como texto plano y resumen de reseñas); lista pública de reseñas en su propio `<Suspense>` (`?resenas=N`, 5 por página); el botón usa la sesión del cliente |
+| Login, registro           | Client (formularios)                          | Cliente del navegador                                                                                                                                                                                                             |
+| Mis préstamos, perfil     | Client                                        | TanStack Query                                                                                                                                                                                                                    |
+| Mostrador, gestión, admin | Client                                        | TanStack Query                                                                                                                                                                                                                    |
 
-Los géneros del filtro se leen con `connection()` antes de `listarGeneros()`: sin ella Next los pediría al compilar y, sin API (CI), guardaría la lista vacía en la página.
-| Detalle de libro | Server + "isla" cliente para "Pedir prestado" | Libro en el servidor (datos, géneros enlazados al filtro, descripción como texto plano y resumen de reseñas); el botón usa la sesión del cliente |
-| Login, registro | Client (formularios) | Cliente del navegador |
-| Mis préstamos, perfil | Client | TanStack Query |
-| Mostrador, gestión, admin | Client | TanStack Query |
-
+- Los géneros del filtro se leen con `connection()` antes de `listarGeneros()`: sin ella Next los pediría al compilar y, sin API (CI), guardaría la lista vacía en la página.
 - `'use client'` va en las hojas (el formulario, el botón), no en el layout ni en la página entera.
 - Caché del catálogo: `autores` con `cacheLife('hours')` y también `cacheTag('libros')`, porque cada autor trae `libros_count` (quien edita lo ve al instante; el resto, hasta que venza el caché); `libros` con `cacheLife('seconds')`, porque muestra `stock`. Aun así la interfaz maneja el `409` sin stock. Se mide y se ajusta en F4.
 - `GET /config` solo cambia al reiniciar la API: `cacheLife('hours')`.
