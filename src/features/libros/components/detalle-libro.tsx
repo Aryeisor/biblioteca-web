@@ -26,9 +26,11 @@ interface Props {
     params: Promise<{ id: string }>;
     /** Lo que va debajo de la disponibilidad (la acción de préstamo). La compone la página. */
     accion: (libro: Libro) => ReactNode;
+    /** Las reseñas, debajo del resumen de valoración. La compone la página (no hay feature a feature). */
+    resenas: (libro: Libro) => ReactNode;
 }
 
-export async function DetalleLibro({ params, accion }: Props) {
+export async function DetalleLibro({ params, accion, resenas }: Props) {
     const libro = await cargarLibro((await params).id);
     if (!libro) notFound();
 
@@ -84,6 +86,7 @@ export async function DetalleLibro({ params, accion }: Props) {
                     </section>
                 ) : null}
                 <ResumenResenas resumen={libro.resenas_resumen} />
+                {resenas(libro)}
             </div>
         </article>
     );

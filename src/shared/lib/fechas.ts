@@ -15,6 +15,19 @@ export function formatearFecha(iso: string): string {
     return (fecha.getFullYear() === new Date().getFullYear() ? sinAnio : conAnio).format(fecha);
 }
 
+const fechaPublica = new Intl.DateTimeFormat('es-CO', {
+    dateStyle: 'long',
+    timeZone: 'America/Bogota',
+});
+
+/**
+ * Fecha completa en zona fija, para Server Components: formatearFecha usa la hora actual y la zona
+ * del servidor, y con 'use cache' hace fallar `next start`.
+ */
+export function formatearFechaPublica(iso: string): string {
+    return fechaPublica.format(new Date(iso));
+}
+
 const fechaHora = new Intl.DateTimeFormat('es-CO', {
     day: 'numeric',
     month: 'short',
