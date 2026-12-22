@@ -6,28 +6,36 @@ import { DescripcionEvento } from './descripcion-evento';
 
 const NOMBRES: Record<number, string> = { 1: 'Ana', 2: 'Lorena' };
 
+/** Como la API: el nombre llega solo si la cuenta existe. Un id fuera del mapa es una cuenta eliminada. */
+function nombreDe(id: number | null): string | null {
+    return id === null ? null : (NOMBRES[id] ?? null);
+}
+
 function evento(
     parcial: Partial<EntradaAuditoria> & Pick<EntradaAuditoria, 'accion'>,
 ): EntradaAuditoria {
-    return {
+    const base = {
         id: 1,
         creado_en: '2026-12-11T13:43:00Z',
         actor_id: 1,
-        actor_nombre: null,
         objetivo_id: 1,
-        objetivo_nombre: null,
         ip: null,
         request_id: null,
         detalle: {},
         ...parcial,
     };
+    return {
+        ...base,
+        actor_nombre: nombreDe(base.actor_id),
+        objetivo_nombre: nombreDe(base.objetivo_id),
+    };
 }
 
-/** Texto que leería una persona. `persona` es un nombre simple: el test no depende de usuarios. */
+/** Texto que leería una persona. */
 function texto(e: EntradaAuditoria): string {
     const { container } = render(
         <p>
-            <DescripcionEvento evento={e} persona={(id) => NOMBRES[id] ?? `#${id}`} />
+            <DescripcionEvento evento={e} />
         </p>,
     );
     return container.textContent ?? '';
@@ -111,5 +119,33 @@ describe('DescripcionEvento', () => {
                 }),
             ),
         ).toBe('Ana eliminó la cuenta de Lorena.');
+    });
+
+    it('muestra la cuenta eliminada con su id cuando la API ya no tiene el nombre', () => {
+        expect(texto(evento({ accion: 'logout', actor_id: 9 }))).toBe(
+            'una cuenta eliminada (#9) cerró sesión.',
+        );
+    });
+
+    it('no repite «cuenta eliminada» al contar la eliminación de una cuenta', () => {
+        expect(
+            texto(
+                evento({
+                    accion: 'usuario_eliminado',
+                    objetivo_id: 9,
+                    detalle: { autoeliminado: false },
+                }),
+            ),
+        ).toBe('Ana eliminó la cuenta #9.');
+        expect(
+            texto(
+                evento({
+                    accion: 'usuario_eliminado',
+                    actor_id: 9,
+                    objetivo_id: 9,
+                    detalle: { autoeliminado: true },
+                }),
+            ),
+        ).toBe('La cuenta #9 se eliminó a sí misma.');
     });
 });

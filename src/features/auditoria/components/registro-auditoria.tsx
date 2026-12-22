@@ -2,7 +2,7 @@
 
 import { X, ShieldAlert } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useId, useMemo, useTransition, type ReactNode } from 'react';
+import { useId, useMemo, useTransition } from 'react';
 import { mensajeError } from '@/shared/api/errores';
 import type { AccionAuditoria } from '@/shared/api/tipos';
 import { ComprobandoSesion } from '@/shared/auth/requiere-sesion';
@@ -19,6 +19,7 @@ import { SinAcceso } from '@/shared/ui/sin-acceso';
 import { ACCIONES, TONOS } from '../acciones-auditoria';
 import { useAuditoria, type FiltrosAuditoria } from '../queries';
 import { DescripcionEvento } from './descripcion-evento';
+import { NombrePersona } from './nombre-persona';
 
 const BASE = '/panel/auditoria';
 
@@ -56,12 +57,16 @@ function href(f: FiltrosAuditoria): string {
     return texto ? `${BASE}?${texto}` : BASE;
 }
 
-interface Props {
-    /** Nombre de una persona por id: lo pone la página (feature de usuarios). */
-    persona: (id: number) => ReactNode;
+/**
+ * Del filtro solo tenemos el id de la URL: el nombre sale del primer evento de la lista.
+ * `undefined` es "todavía no sé" (cargando o sin eventos); `null`, "la cuenta ya no existe".
+ */
+function NombrePersonaFiltrada({ id, nombre }: { id: number; nombre: string | null | undefined }) {
+    if (nombre === undefined) return <>el usuario #{id}</>;
+    return <NombrePersona id={id} nombre={nombre} />;
 }
 
-export function RegistroAuditoria({ persona }: Props) {
+export function RegistroAuditoria() {
     const permiso = usePermiso('ver_auditoria');
     const router = useRouter();
     const parametros = useSearchParams();
@@ -111,7 +116,13 @@ export function RegistroAuditoria({ persona }: Props) {
                 </div>
                 {filtros.actorId !== null ? (
                     <p className="inline-flex min-h-11 items-center gap-2 rounded-md bg-secondary px-3 text-sm">
-                        <span>Acciones de {persona(filtros.actorId)}</span>
+                        <span>
+                            Acciones de{' '}
+                            <NombrePersonaFiltrada
+                                id={filtros.actorId}
+                                nombre={lista[0]?.actor_nombre}
+                            />
+                        </span>
                         <button
                             type="button"
                             onClick={() => navegar({ actorId: null })}
@@ -192,7 +203,7 @@ export function RegistroAuditoria({ persona }: Props) {
                                             </time>
                                         </p>
                                         <p className="mt-1">
-                                            <DescripcionEvento evento={evento} persona={persona} />
+                                            <DescripcionEvento evento={evento} />
                                         </p>
                                         <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                                             {evento.ip ? (
