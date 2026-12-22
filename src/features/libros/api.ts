@@ -2,6 +2,7 @@ import { pedir } from '@/shared/api/cliente';
 import { query } from '@/shared/api/nucleo';
 import type {
     FiltroLibros,
+    Genero,
     LibroDetalle,
     LibroEntrada,
     PaginaAutores,
@@ -14,6 +15,16 @@ import type {
  */
 export function listarLibrosCliente(filtro: FiltroLibros): Promise<PaginaLibros> {
     return pedir<PaginaLibros>(`/libros${query(filtro)}`);
+}
+
+/** El listado no trae `descripcion` ni el resumen de reseñas: el detalle sí. */
+export function obtenerLibroCliente(id: number): Promise<LibroDetalle> {
+    return pedir<LibroDetalle>(`/libros/${id}`);
+}
+
+/** Lista cerrada de géneros (sin paginar, ordenada por nombre). */
+export function listarGenerosCliente(): Promise<{ data: Genero[] }> {
+    return pedir<{ data: Genero[] }>('/generos');
 }
 
 export function crearLibro(datos: LibroEntrada): Promise<LibroDetalle> {

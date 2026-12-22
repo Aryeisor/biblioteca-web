@@ -16,6 +16,8 @@ export const esquemaLibro = z.object({
     isbn: z.string().trim().max(20, { error: 'Usa máximo 20 caracteres.' }),
     autorId: z.number({ error: 'Elige un autor.' }).int().min(1, { error: 'Elige un autor.' }),
     stock: reglaStock,
+    descripcion: z.string().trim().max(2000, { error: 'Usa máximo 2000 caracteres.' }),
+    generoIds: z.array(z.number().int().min(1)).max(10, { error: 'Elige máximo 10 géneros.' }),
 });
 export type DatosLibro = z.infer<typeof esquemaLibro>;
 

@@ -9,14 +9,19 @@ import {
     crearLibro,
     eliminarLibro,
     listarAutoresParaSelector,
+    listarGenerosCliente,
     listarLibrosCliente,
+    obtenerLibroCliente,
 } from './api';
 
 export const clavesLibros = {
     todos: ['libros'] as const,
     disponibles: (q: string) => ['libros', 'disponibles', q] as const,
     gestion: (f: FiltrosBusqueda) => ['libros', 'gestion', f] as const,
+    detalle: (id: number) => ['libros', 'detalle', id] as const,
 };
+
+export const clavesGeneros = { todos: ['generos'] as const };
 
 /** Libros con ejemplares que coinciden con el texto (mostrador). */
 export function useBuscarLibrosDisponibles(q: string) {
@@ -44,6 +49,30 @@ export function useAutoresParaSelector(habilitado: boolean) {
         queryFn: listarAutoresParaSelector,
         enabled: habilitado,
         staleTime: 60_000,
+    });
+}
+
+/**
+ * El libro completo para el formulario de edición. La lista no trae `descripcion`: editar sobre
+ * la fila la dejaría vacía y al guardar se borraría. Sin copia en caché (`gcTime: 0`) ni refetch
+ * al volver a la ventana: el formulario siempre parte de un dato fresco y no cambia mientras se escribe.
+ */
+export function useLibroParaEditar(id: number | null) {
+    return useQuery({
+        queryKey: clavesLibros.detalle(id ?? 0),
+        queryFn: () => obtenerLibroCliente(id ?? 0),
+        enabled: id !== null,
+        gcTime: 0,
+        refetchOnWindowFocus: false,
+    });
+}
+
+/** Géneros para las casillas del formulario. Casi nunca cambian: una hora en caché. */
+export function useGeneros() {
+    return useQuery({
+        queryKey: clavesGeneros.todos,
+        queryFn: listarGenerosCliente,
+        staleTime: 60 * 60_000,
     });
 }
 
