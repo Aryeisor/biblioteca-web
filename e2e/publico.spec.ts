@@ -20,6 +20,27 @@ test.describe('sin sesión', () => {
         await expect(page.getByRole('article').filter({ hasText: 'Agotado' })).toHaveCount(0);
     });
 
+    test('el filtro de género queda en la URL y un género inexistente no rompe la página', async ({
+        page,
+    }) => {
+        await page.goto('/');
+        await page.getByRole('combobox', { name: 'Género' }).click();
+        // La primera opción es "Todos los géneros": se elige la siguiente.
+        await page.getByRole('option').nth(1).click();
+        await expect(page).toHaveURL(/[?&]genero=\d+/);
+        await expect(page.getByRole('combobox', { name: 'Género' })).not.toHaveText(
+            'Todos los géneros',
+        );
+
+        await page.goto('/?genero=999999');
+        await expect(page.getByRole('combobox', { name: 'Género' })).toHaveText(
+            'Todos los géneros',
+        );
+        await expect(
+            page.getByRole('heading', { name: 'No encontramos libros con esa búsqueda' }),
+        ).toBeVisible();
+    });
+
     test('el detalle de un libro invita a iniciar sesión para pedirlo', async ({ page }) => {
         await page.goto('/?disponible=true');
         const enlace = page.getByRole('article').first().getByRole('link');

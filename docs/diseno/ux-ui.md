@@ -149,7 +149,7 @@ La tarjeta (`bg-card`, borde `border`, radio `rounded-lg`, sin sombra):
 
 Aunque la interfaz sepa estas cosas, la API sigue siendo la autoridad: cada `409` se maneja igual (sección 8).
 
-- **Filtros y orden:** barra con campo de búsqueda (`q`), selector "Disponibilidad" (Todos, Solo disponibles), selector de autor (con búsqueda: `GET /autores?q=`) y "Ordenar por" (Título, Autor, Ejemplares) con dirección. Todo en la URL; al cambiar un filtro se vuelve a la página 1.
+- **Filtros y orden:** barra con campo de búsqueda (`q`), selector "Disponibilidad" (Todos, Solo disponibles), selector "Género" (`GET /generos`, lista cerrada; se oculta si la API no responde; las tarjetas muestran sus géneros como texto), selector de autor (con búsqueda: `GET /autores?q=`) y "Ordenar por" (Título, Autor, Ejemplares) con dirección. Todo en la URL; al cambiar un filtro se vuelve a la página 1.
 - **Búsqueda:** espera ~300 ms sin escribir antes de pedir, y cancela la petición anterior. La búsqueda ignora tildes: la interfaz no normaliza el texto.
 - **Paginación por página** (catálogo, autores, usuarios): "Anterior · Página 2 de 7 · Siguiente" y el total ("132 libros"). Una página inexistente muestra el vacío, no un error.
 - **Paginación por cursor** (préstamos, auditoría): botón **Cargar más** al final; sin total ni página anterior. Al cambiar un filtro se descarta el cursor.
