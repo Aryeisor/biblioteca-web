@@ -7,6 +7,7 @@ import {
 } from '@/features/libros/components/detalle-libro';
 import { refrescarLibros } from '@/features/libros/acciones';
 import { AccionPrestamo } from '@/features/prestamos/components/accion-prestamo';
+import { MiResena } from '@/features/resenas/components/mi-resena';
 import { ResenasLibro } from '@/features/resenas/components/resenas-libro';
 import { Esqueleto } from '@/shared/ui/esqueleto';
 
@@ -53,7 +54,9 @@ export default function PaginaLibro({ params, searchParams }: PageProps<'/libros
                                 </div>
                             }
                         >
-                            <ResenasLibro libroId={libro.id} searchParams={searchParams} />
+                            <ResenasLibro libroId={libro.id} searchParams={searchParams}>
+                                <MiResena libroId={libro.id} alCambiar={refrescarLibros} />
+                            </ResenasLibro>
                         </Suspense>
                     )}
                 />
