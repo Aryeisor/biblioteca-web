@@ -184,13 +184,14 @@ Toda eliminación abre un diálogo **antes** de actuar (nunca "eliminar al hacer
 - Botones: **Cancelar** (secundario, con el foco inicial) y **Eliminar libro** (destructivo, con el verbo concreto, no "Aceptar").
 - Escape y clic fuera cierran sin actuar.
 
-| Acción                           | Cuerpo del diálogo                                                        | Si la API responde `409 REGISTRO_RELACIONADO`                                             |
-| -------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Eliminar libro                   | Esta acción no se puede deshacer.                                         | No se puede eliminar «{título}» porque tiene préstamos registrados, incluso ya devueltos. |
-| Eliminar autor                   | Esta acción no se puede deshacer.                                         | No se puede eliminar a {nombre} porque tiene libros en el catálogo.                       |
-| Eliminar usuario (administrador) | Se eliminarán la cuenta y sus sesiones. Esta acción no se puede deshacer. | No se puede eliminar a {nombre} porque tiene préstamos registrados.                       |
-| Eliminar mi cuenta               | Se cerrará tu sesión y no podrás recuperar la cuenta.                     | No puedes eliminar tu cuenta porque tienes préstamos registrados.                         |
-| Cambiar rol                      | {Nombre} pasará de {rol} a {rol nuevo}.                                   | (aviso) Los permisos nuevos se aplican por completo en unos minutos como máximo.          |
+| Acción                           | Cuerpo del diálogo                                                                                | Si la API responde `409 REGISTRO_RELACIONADO`                                             |
+| -------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Eliminar libro                   | Esta acción no se puede deshacer.                                                                 | No se puede eliminar «{título}» porque tiene préstamos registrados, incluso ya devueltos. |
+| Eliminar autor                   | Esta acción no se puede deshacer.                                                                 | No se puede eliminar a {nombre} porque tiene libros en el catálogo.                       |
+| Eliminar usuario (administrador) | Se eliminarán la cuenta y sus sesiones. Esta acción no se puede deshacer.                         | No se puede eliminar a {nombre} porque tiene préstamos registrados.                       |
+| Eliminar mi cuenta               | Se cerrará tu sesión y no podrás recuperar la cuenta.                                             | No puedes eliminar tu cuenta porque tienes préstamos registrados.                         |
+| Cambiar rol                      | {Nombre} pasará de {rol} a {rol nuevo}.                                                           | (aviso) Los permisos nuevos se aplican por completo en unos minutos como máximo.          |
+| Borrar reseña ajena (admin)      | Se quitan su puntuación y su comentario. No se puede deshacer y queda registrado en la auditoría. | (no aplica; un `404` cuenta como éxito: ya estaba borrada)                                |
 
 Cerrar sesión **no** pide confirmación. "Cerrar sesión en todos los dispositivos" sí, con una línea que aclara que los accesos ya abiertos pueden seguir funcionando unos minutos.
 
@@ -237,13 +238,14 @@ Un único módulo (`shared/api/errores.ts`) traduce `ErrorApi` a estos textos, p
 
 ## 9. Feedback tras una acción
 
-| Acción                      | Respuesta de la interfaz                                                                                                                                       |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pedir prestado              | Aviso de éxito: **Pediste «{título}». Devuélvelo antes del {fecha}.** y refresco del libro, del catálogo y de "Mis préstamos". El botón pasa a "Ya lo tienes". |
-| Devolver (mostrador)        | **«{título}» devuelto.** La fila pasa a "Devuelto" y suben los ejemplares del libro.                                                                           |
-| Crear o editar libro, autor | **Libro guardado.** y vuelve al listado. Los errores quedan en el formulario.                                                                                  |
-| Cambiar rol                 | **{Nombre} ahora es {rol}.** con la nota del retraso de hasta unos minutos.                                                                                    |
-| Cambiar contraseña          | **Contraseña actualizada. Cerramos tus otras sesiones.**                                                                                                       |
+| Acción                      | Respuesta de la interfaz                                                                                                                                                                                                                                                     |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pedir prestado              | Aviso de éxito: **Pediste «{título}». Devuélvelo antes del {fecha}.** y refresco del libro, del catálogo y de "Mis préstamos". El botón pasa a "Ya lo tienes".                                                                                                               |
+| Devolver (mostrador)        | **«{título}» devuelto.** La fila pasa a "Devuelto" y suben los ejemplares del libro.                                                                                                                                                                                         |
+| Crear o editar libro, autor | **Libro guardado.** y vuelve al listado. Los errores quedan en el formulario.                                                                                                                                                                                                |
+| Cambiar rol                 | **{Nombre} ahora es {rol}.** con la nota del retraso de hasta unos minutos.                                                                                                                                                                                                  |
+| Cambiar contraseña          | **Contraseña actualizada. Cerramos tus otras sesiones.**                                                                                                                                                                                                                     |
+| Borrar reseña ajena (admin) | **Borraste la reseña de {nombre}.** El aviso vive fuera de las tarjetas (la borrada desaparece) y recibe el foco. Si era la última de la página, sale «Esta página de reseñas no existe» con enlace. El límite de 20 por minuto responde `429` con el aviso de espera común. |
 
 - **Avisos (toasts):** abajo a la derecha en escritorio y abajo al centro en móvil; el éxito dura ~5 s y se puede cerrar; los errores **no desaparecen solos**. Un aviso nunca contiene la única vía para recuperarse de un error: ese camino vive en la página.
 - **Sin actualización optimista** en préstamos, devoluciones y cambios de rol (el servidor decide). Sí se usa la **invalidación de consultas** para refrescar lo afectado.
