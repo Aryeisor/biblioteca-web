@@ -14,6 +14,7 @@ const PERMISOS = {
     ver_usuarios: ['bibliotecario', 'admin'],
     cambiar_rol: ['admin'],
     ver_auditoria: ['admin'],
+    moderar_resenas: ['admin'],
 } as const satisfies Record<string, readonly Rol[]>;
 
 export type Accion = keyof typeof PERMISOS;
