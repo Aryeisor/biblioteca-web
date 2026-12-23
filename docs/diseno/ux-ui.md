@@ -100,18 +100,19 @@ Mientras la sesión se está resolviendo (`cargando`), el encabezado muestra esq
 
 ### Textos de los estados vacíos
 
-| Pantalla                           | Título                                     | Cuerpo                                          | Acción                                             |
-| ---------------------------------- | ------------------------------------------ | ----------------------------------------------- | -------------------------------------------------- |
-| Catálogo (búsqueda sin resultados) | No encontramos libros con esa búsqueda     | Prueba con otras palabras o quita algún filtro. | Limpiar filtros                                    |
-| Catálogo (sin libros)              | Aún no hay libros en el catálogo           | Vuelve pronto.                                  | (Bibliotecario y administrador: **Agregar libro**) |
-| Mis préstamos                      | No tienes préstamos activos                | Explora el catálogo y pide tu próximo libro.    | Ver catálogo                                       |
-| Mis préstamos (vencidos)           | No tienes préstamos vencidos               | Todo al día.                                    | (ninguna)                                          |
-| Mostrador (sin usuario elegido)    | Busca a un lector para empezar             | Escribe su nombre o correo.                     | (campo de búsqueda)                                |
-| Mostrador (lector sin préstamos)   | {Nombre} no tiene préstamos activos        | Busca un libro para prestarle uno.              | (campo de búsqueda)                                |
-| Autores                            | No encontramos autores con esa búsqueda    | Revisa el nombre o prueba con una parte.        | Limpiar búsqueda                                   |
-| Usuarios                           | No hay usuarios con esa búsqueda           | Prueba con otro nombre o correo.                | Limpiar filtros                                    |
-| Auditoría                          | Aún no hay actividad registrada            | Los eventos aparecerán aquí.                    | (ninguna)                                          |
-| Detalle de libro (reseñas)         | Todavía nadie ha escrito sobre este libro. | (texto en la sección, sin título aparte)        | (ninguna)                                          |
+| Pantalla                                   | Título                                                              | Cuerpo                                          | Acción                                             |
+| ------------------------------------------ | ------------------------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------- |
+| Catálogo (búsqueda sin resultados)         | No encontramos libros con esa búsqueda                              | Prueba con otras palabras o quita algún filtro. | Limpiar filtros                                    |
+| Catálogo (sin libros)                      | Aún no hay libros en el catálogo                                    | Vuelve pronto.                                  | (Bibliotecario y administrador: **Agregar libro**) |
+| Mis préstamos                              | No tienes préstamos activos                                         | Explora el catálogo y pide tu próximo libro.    | Ver catálogo                                       |
+| Mis préstamos (vencidos)                   | No tienes préstamos vencidos                                        | Todo al día.                                    | (ninguna)                                          |
+| Mostrador (sin usuario elegido)            | Busca a un lector para empezar                                      | Escribe su nombre o correo.                     | (campo de búsqueda)                                |
+| Mostrador (lector sin préstamos)           | {Nombre} no tiene préstamos activos                                 | Busca un libro para prestarle uno.              | (campo de búsqueda)                                |
+| Autores                                    | No encontramos autores con esa búsqueda                             | Revisa el nombre o prueba con una parte.        | Limpiar búsqueda                                   |
+| Usuarios                                   | No hay usuarios con esa búsqueda                                    | Prueba con otro nombre o correo.                | Limpiar filtros                                    |
+| Auditoría                                  | Aún no hay actividad registrada                                     | Los eventos aparecerán aquí.                    | (ninguna)                                          |
+| Detalle de libro (mi reseña, sin préstamo) | Podrás escribir una reseña cuando hayas tenido este libro prestado. | (Aviso informativo, sin título aparte)          | (ninguna)                                          |
+| Detalle de libro (reseñas)                 | Todavía nadie ha escrito sobre este libro.                          | (Aviso informativo en la sección)               | (ninguna)                                          |
 
 ### Textos de error de carga
 
@@ -205,6 +206,7 @@ Cerrar sesión **no** pide confirmación. "Cerrar sesión en todos los dispositi
 | `401 SESION_INVALIDA` / `TOKEN_INVALIDO`                   | Tu sesión terminó. Inicia sesión de nuevo.                                                                                | Aviso en la página de acceso               | Limpia sesión y caché; lleva a `/login?volverA=…`                                                                       |
 | `401` sin `code` (login)                                   | El correo o la contraseña no coinciden.                                                                                   | Aviso general del formulario               | —                                                                                                                       |
 | `400 PASSWORD_ACTUAL_INCORRECTA`                           | La contraseña actual no es correcta.                                                                                      | Junto al campo `passwordActual`            | **No** cierra la sesión                                                                                                 |
+| `403 RESENA_REQUIERE_PRESTAMO`                             | Solo puedes reseñar un libro que hayas tenido prestado.                                                                   | Aviso dentro del formulario de reseña      | Nada más (la interfaz ya oculta el formulario si no hubo préstamo)                                                      |
 | `403 PERMISO_DENEGADO` (acción)                            | No tienes permiso para hacer esto.                                                                                        | Aviso (toast)                              | Nada más; no es un error de sesión                                                                                      |
 | `404` sin `code`                                           | No encontramos lo que buscas.                                                                                             | Página o aviso según el contexto           | Ofrece volver                                                                                                           |
 | `409 REGISTRO_DUPLICADO`                                   | Ese correo ya está registrado. / Ya existe un libro con ese ISBN.                                                         | Junto al campo (`email` o `isbn`)          | —                                                                                                                       |

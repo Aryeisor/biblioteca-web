@@ -54,6 +54,12 @@ describe('mensajeError', () => {
         );
     });
 
+    it('explica el 403 de reseñar sin haber tenido el libro', () => {
+        expect(mensajeError(error(403, { code: 'RESENA_REQUIERE_PRESTAMO' }, 'Forbidden'))).toBe(
+            'Solo puedes reseñar un libro que hayas tenido prestado.',
+        );
+    });
+
     it('deja pasar los mensajes de la API pensados para la persona (4xx)', () => {
         expect(mensajeError(error(409, {}, 'No hay ejemplares disponibles'))).toBe(
             'No hay ejemplares disponibles',

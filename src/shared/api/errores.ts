@@ -78,6 +78,9 @@ export function mensajeError(error: unknown): string {
             ? `Algo salió mal de nuestro lado. Inténtalo de nuevo. Si sigue pasando, comparte este código: ${error.requestId}`
             : 'Algo salió mal de nuestro lado. Inténtalo de nuevo.';
     }
+    if (error.code === 'RESENA_REQUIERE_PRESTAMO') {
+        return 'Solo puedes reseñar un libro que hayas tenido prestado.';
+    }
     if (error.code === 'PERMISO_DENEGADO') {
         return 'No tienes permiso para hacer esto.';
     }

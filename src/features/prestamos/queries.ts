@@ -3,7 +3,11 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { crearPrestamo, devolverPrestamo, listarPrestamos } from './api';
 
-/** Fábrica de claves: invalidar ['prestamos'] refresca cualquier lista de préstamos. */
+/**
+ * Fábrica de claves: invalidar ['prestamos'] refresca cualquier lista de préstamos.
+ * Contrato: features/resenas/queries.ts guarda su "¿ya tuve este libro?" bajo ['prestamos', …]
+ * (sin importar esta feature) para que pedir un libro lo invalide.
+ */
 export const clavesPrestamos = {
     todos: ['prestamos'] as const,
     activosDe: (usuarioId: number) => ['prestamos', 'activos', usuarioId] as const,

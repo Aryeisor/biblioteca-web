@@ -45,6 +45,29 @@ test('registro → pedir un libro → mis préstamos → devolución en el mostr
         ).toBeVisible();
     });
 
+    await test.step('escribe, edita y borra su reseña', async () => {
+        await page.getByRole('radio', { name: /4 estrellas/ }).check({ force: true });
+        await page.getByLabel('Comentario (opcional)').fill('Muy buen libro');
+        await page.getByRole('button', { name: 'Publicar reseña' }).click();
+        await expect(
+            page.getByRole('status').filter({ hasText: 'Reseña guardada.' }),
+        ).toBeVisible();
+        await expect(page.getByRole('heading', { level: 3, name: 'Tu reseña' })).toBeVisible();
+
+        await page.getByRole('radio', { name: /5 estrellas/ }).check({ force: true });
+        await page.getByRole('button', { name: 'Actualizar reseña' }).click();
+        await expect(
+            page.getByRole('status').filter({ hasText: 'Reseña guardada.' }),
+        ).toBeVisible();
+
+        await page.getByRole('button', { name: 'Borrar mi reseña' }).click();
+        await page.getByRole('button', { name: 'Borrar reseña' }).click();
+        await expect(page.getByRole('status').filter({ hasText: 'Reseña borrada.' })).toBeVisible();
+        await expect(
+            page.getByRole('heading', { level: 3, name: 'Escribe tu reseña' }),
+        ).toBeVisible();
+    });
+
     await test.step('lo ve en "Mis préstamos"', async () => {
         await page.goto('/mis-prestamos');
         await expect(page.getByRole('heading', { level: 2, name: titulo })).toBeVisible();
