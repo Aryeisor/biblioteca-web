@@ -54,7 +54,11 @@ export default function PaginaLibro({ params, searchParams }: PageProps<'/libros
                                 </div>
                             }
                         >
-                            <ResenasLibro libroId={libro.id} searchParams={searchParams}>
+                            <ResenasLibro
+                                libroId={libro.id}
+                                searchParams={searchParams}
+                                alCambiar={refrescarLibros}
+                            >
                                 <MiResena libroId={libro.id} alCambiar={refrescarLibros} />
                             </ResenasLibro>
                         </Suspense>

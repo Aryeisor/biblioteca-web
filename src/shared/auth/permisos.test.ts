@@ -13,6 +13,7 @@ const MATRIZ: Record<Accion, Record<Rol, boolean>> = {
     ver_usuarios: { lector: false, bibliotecario: true, admin: true },
     cambiar_rol: { lector: false, bibliotecario: false, admin: true },
     ver_auditoria: { lector: false, bibliotecario: false, admin: true },
+    moderar_resenas: { lector: false, bibliotecario: false, admin: true },
 };
 
 describe('puede', () => {

@@ -35,4 +35,16 @@ describe('ListaResenas', () => {
 
         expect(screen.getAllByRole('listitem')).toHaveLength(2);
     });
+
+    it('pinta las acciones de cada reseña dentro de su tarjeta', () => {
+        render(
+            <ListaResenas
+                resenas={[resena, { ...resena, id: 2, autor_nombre: 'Pedro' }]}
+                acciones={(r) => <button>Borrar a {r.autor_nombre}</button>}
+            />,
+        );
+
+        expect(screen.getByRole('button', { name: 'Borrar a Lorena' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Borrar a Pedro' })).toBeInTheDocument();
+    });
 });
