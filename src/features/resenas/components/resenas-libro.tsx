@@ -6,18 +6,22 @@ import { Aviso } from '@/shared/ui/aviso';
 import { Paginacion } from '@/shared/ui/paginacion';
 import { listarResenas } from '../api.servidor';
 import { paginaDeResenas } from '../pagina';
+import { BorrarResenaAdmin } from './borrar-resena-admin';
 import { ListaResenas } from './lista-resenas';
 import { MarcaTuResena } from './marca-tu-resena';
+import { ZonaModeracion } from './zona-moderacion';
 
 interface Props {
     libroId: number;
     searchParams: Promise<Record<string, string | string[] | undefined>>;
     /** Lo que va sobre la lista (mi reseña, que depende de la sesión). */
     children?: ReactNode;
+    /** Vacía la caché del servidor tras moderar (la pasa la página). */
+    alCambiar: () => Promise<void>;
 }
 
 /** Reseñas públicas del libro, paginadas con `?resenas=`. Si fallan, el libro se sigue viendo. */
-export async function ResenasLibro({ libroId, searchParams, children }: Props) {
+export async function ResenasLibro({ libroId, searchParams, children, alCambiar }: Props) {
     const pagina = paginaDeResenas((await searchParams).resenas);
 
     let respuesta: PaginaResenas | null = null;
@@ -37,30 +41,41 @@ export async function ResenasLibro({ libroId, searchParams, children }: Props) {
                 Reseñas
             </h2>
             {children}
-            {respuesta === null ? (
-                <Aviso tipo="error">{mensajeError(fallo)}</Aviso>
-            ) : respuesta.paginacion.total === 0 ? (
-                <Aviso tipo="info" className="w-fit max-w-full">
-                    Todavía nadie ha escrito sobre este libro.
-                </Aviso>
-            ) : respuesta.data.length === 0 ? (
-                <Aviso tipo="info" className="w-fit max-w-full">
-                    Esta página de reseñas no existe.{' '}
-                    <Link href={hrefPagina(1)}>Ver las primeras reseñas</Link>
-                </Aviso>
-            ) : (
-                <>
-                    <ListaResenas
-                        resenas={respuesta.data}
-                        marca={(r) => <MarcaTuResena libroId={libroId} resenaId={r.id} />}
-                    />
-                    <Paginacion
-                        pagina={pagina}
-                        totalPaginas={respuesta.paginacion.totalPaginas}
-                        hrefPagina={hrefPagina}
-                    />
-                </>
-            )}
+            {/* Envuelve también el estado vacío: al borrar la última reseña el aviso sigue. */}
+            <ZonaModeracion>
+                {respuesta === null ? (
+                    <Aviso tipo="error">{mensajeError(fallo)}</Aviso>
+                ) : respuesta.paginacion.total === 0 ? (
+                    <Aviso tipo="info" className="w-fit max-w-full">
+                        Todavía nadie ha escrito sobre este libro.
+                    </Aviso>
+                ) : respuesta.data.length === 0 ? (
+                    <Aviso tipo="info" className="w-fit max-w-full">
+                        Esta página de reseñas no existe.{' '}
+                        <Link href={hrefPagina(1)}>Ver las primeras reseñas</Link>
+                    </Aviso>
+                ) : (
+                    <>
+                        <ListaResenas
+                            resenas={respuesta.data}
+                            marca={(r) => <MarcaTuResena libroId={libroId} resenaId={r.id} />}
+                            acciones={(r) => (
+                                <BorrarResenaAdmin
+                                    libroId={libroId}
+                                    resenaId={r.id}
+                                    autor={r.autor_nombre}
+                                    alCambiar={alCambiar}
+                                />
+                            )}
+                        />
+                        <Paginacion
+                            pagina={pagina}
+                            totalPaginas={respuesta.paginacion.totalPaginas}
+                            hrefPagina={hrefPagina}
+                        />
+                    </>
+                )}
+            </ZonaModeracion>
         </section>
     );
 }

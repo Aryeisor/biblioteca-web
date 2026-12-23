@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ErrorApi } from '@/shared/api/errores';
 import type { ResenaEntrada } from '@/shared/api/tipos';
 import { eliminarResena, guardarMiResena, haTenidoElLibro, obtenerMiResena } from './api';
 
@@ -41,5 +42,18 @@ export function useEliminarResena(libroId: number, usuarioId: number) {
     return useMutation({
         mutationFn: eliminarResena,
         onSuccess: () => cliente.setQueryData(claveMia(libroId, usuarioId), null),
+    });
+}
+
+/** Borrar una reseña ajena. Un 404 significa que ya no está: el resultado es el que se quería. */
+export function useModerarResena() {
+    return useMutation({
+        mutationFn: async (id: number) => {
+            try {
+                await eliminarResena(id);
+            } catch (error) {
+                if (!(error instanceof ErrorApi && error.status === 404)) throw error;
+            }
+        },
     });
 }

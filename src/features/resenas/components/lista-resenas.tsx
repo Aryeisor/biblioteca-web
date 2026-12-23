@@ -11,9 +11,11 @@ interface Props {
     resenas: ResenaPublica[];
     /** Algo extra sobre cada tarjeta (la marca "Tu reseña", que depende de la sesión). */
     marca?: (resena: ResenaPublica) => ReactNode;
+    /** Botones bajo cada tarjeta (moderación). */
+    acciones?: (resena: ResenaPublica) => ReactNode;
 }
 
-export function ListaResenas({ resenas, marca }: Props) {
+export function ListaResenas({ resenas, marca, acciones }: Props) {
     return (
         <ul className="flex flex-col gap-4">
             {resenas.map((resena) => (
@@ -48,6 +50,7 @@ export function ListaResenas({ resenas, marca }: Props) {
                                 {resena.texto}
                             </p>
                         ) : null}
+                        {acciones?.(resena)}
                     </article>
                 </li>
             ))}
