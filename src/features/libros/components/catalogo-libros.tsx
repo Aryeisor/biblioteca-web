@@ -5,7 +5,7 @@ import { pluralizar } from '@/shared/lib/plural';
 import { EstadoVacio } from '@/shared/ui/estado-vacio';
 import { Paginacion } from '@/shared/ui/paginacion';
 import { listarLibros } from '../api.servidor';
-import { aConsultaApi, hayFiltros, hrefCatalogo, leerFiltros } from '../filtros-catalogo';
+import { aConsultaApi, esInicio, hayFiltros, hrefCatalogo, leerFiltros } from '../filtros-catalogo';
 import { ListaLibros } from './lista-libros';
 
 interface Props {
@@ -44,8 +44,11 @@ export async function CatalogoLibros({ searchParams, accion }: Props) {
     }
 
     const primero = libros[0];
+    // En el inicio hay filas encima: el catálogo necesita su propio título.
+    const conTitulo = esInicio(filtros);
     return (
         <>
+            {conTitulo ? <h2 className="mb-2 text-2xl font-semibold">Todos los libros</h2> : null}
             {/* role="status": el lector de pantalla anuncia el total cuando cambian los filtros. */}
             <p role="status" className="mb-4">
                 {conFiltros
@@ -53,7 +56,7 @@ export async function CatalogoLibros({ searchParams, accion }: Props) {
                     : pluralizar(paginacion.total, 'libro', 'libros')}
                 {filtros.autorId && primero ? ` de ${primero.autor}` : null}
             </p>
-            <ListaLibros libros={libros} accion={accion} />
+            <ListaLibros libros={libros} accion={accion} nivel={conTitulo ? 'h3' : 'h2'} />
             <Paginacion
                 pagina={paginacion.pagina}
                 totalPaginas={paginacion.totalPaginas}

@@ -13,6 +13,26 @@ test.describe('sin sesión', () => {
         await expect(page).toHaveURL(/[?&]q=a/);
     });
 
+    test('el inicio muestra filas y al filtrar deja solo los resultados', async ({ page }) => {
+        await page.goto('/');
+        const masLeidos = page.getByRole('region', { name: 'Más leídos' });
+        await expect(masLeidos.getByRole('article').first()).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Todos los libros' })).toBeVisible();
+        const verGenero = page.getByRole('link', { name: /^Ver todos los libros de/ }).first();
+        await expect(verGenero).toBeVisible();
+
+        // La página nunca se desplaza de lado (WCAG 1.4.10).
+        const sobra = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(sobra).toBe(0);
+
+        await verGenero.click();
+        await expect(page).toHaveURL(/[?&]genero=\d+/);
+        await expect(masLeidos).toBeHidden();
+        await expect(page.getByRole('article').first()).toBeVisible();
+    });
+
     test('un enlace con filtros abre la página ya filtrada', async ({ page }) => {
         await page.goto('/?disponible=true');
         await expect(page.getByRole('article').first()).toBeVisible();

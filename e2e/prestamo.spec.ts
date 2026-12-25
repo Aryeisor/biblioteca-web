@@ -29,7 +29,8 @@ test('registro → pedir un libro → mis préstamos → devolución en el mostr
     });
 
     await test.step('marca un favorito, sigue ahí al recargar y lo quita en «Favoritos»', async () => {
-        await page.goto('/');
+        // Con filtro no hay filas: la primera tarjeta es siempre la misma.
+        await page.goto('/?disponible=true');
         const corazon = page
             .getByRole('article')
             .first()
@@ -44,6 +45,10 @@ test('registro → pedir un libro → mis préstamos → devolución en el mostr
 
         await page.reload();
         await expect(corazon).toHaveAttribute('aria-pressed', 'true');
+
+        await page.goto('/');
+        const recientes = page.getByRole('region', { name: 'Tus favoritos' });
+        await expect(recientes.getByRole('article')).toHaveCount(1);
 
         await page.goto('/favoritos');
         await expect(page.getByText('1 libro guardado', { exact: true })).toBeVisible();

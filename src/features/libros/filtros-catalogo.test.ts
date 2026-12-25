@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
     aConsultaApi,
+    esInicio,
     hayFiltros,
     hrefCatalogo,
     leerFiltros,
@@ -113,5 +114,15 @@ describe('hayFiltros', () => {
         expect(hayFiltros({ ...base, orden: 'titulo-asc', pagina: 3 })).toBe(false);
         expect(hayFiltros({ ...base, autorId: 2 })).toBe(true);
         expect(hayFiltros({ ...base, genero: 2 })).toBe(true);
+    });
+});
+
+describe('esInicio', () => {
+    it('solo es inicio sin filtros, en la página 1 y con el orden normal', () => {
+        expect(esInicio(base)).toBe(true);
+        expect(esInicio({ ...base, q: 'rayuela' })).toBe(false);
+        expect(esInicio({ ...base, genero: 2 })).toBe(false);
+        expect(esInicio({ ...base, pagina: 2 })).toBe(false);
+        expect(esInicio({ ...base, orden: 'titulo-asc' })).toBe(false);
     });
 });

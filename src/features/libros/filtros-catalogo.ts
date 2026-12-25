@@ -96,6 +96,16 @@ export function hayFiltros(filtros: FiltrosCatalogo): boolean {
     );
 }
 
+/** El catálogo tal como se abre: sin filtros, en la primera página y en el orden normal. */
+export function esInicio(filtros: FiltrosCatalogo): boolean {
+    return !hayFiltros(filtros) && filtros.pagina === 1 && filtros.orden === POR_DEFECTO.orden;
+}
+
+/** El catálogo con un solo género. */
+export function hrefGenero(genero: number): string {
+    return hrefCatalogo(POR_DEFECTO, { genero });
+}
+
 /**
  * URL del catálogo con algunos filtros cambiados. Cambiar cualquier cosa que no sea la página
  * vuelve a la página 1 (ux-ui.md, sección 5). Los valores por defecto no se escriben en la URL.
