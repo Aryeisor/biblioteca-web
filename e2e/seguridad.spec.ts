@@ -37,7 +37,7 @@ test.describe('cabeceras de seguridad', () => {
 
         await page.goto('/');
         await expect(page.getByRole('article').first()).toBeVisible();
-        await page.getByRole('article').first().getByRole('link').click();
+        await page.getByRole('article').first().getByRole('heading').getByRole('link').click();
         // Se espera la URL del libro (una condición), no "que el título cambie": así el fallo,
         // si lo hay, dice exactamente qué no pasó.
         await expect(page).toHaveURL(/\/libros\/\d+$/);

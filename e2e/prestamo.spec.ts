@@ -28,11 +28,31 @@ test('registro → pedir un libro → mis préstamos → devolución en el mostr
         await iniciarSesion(page, lector.email, lector.password, '');
     });
 
+    await test.step('marca un favorito, sigue ahí al recargar y lo quita', async () => {
+        await page.goto('/');
+        const corazon = page
+            .getByRole('article')
+            .first()
+            .getByRole('button', { name: /^Favorito/ });
+        // El corazón cambia antes de que la API responda: se espera la respuesta para recargar.
+        const guardado = page.waitForResponse(
+            (r) => r.request().method() === 'PUT' && r.url().includes('/favoritos/'),
+        );
+        await corazon.click();
+        await expect(corazon).toHaveAttribute('aria-pressed', 'true');
+        expect((await guardado).status()).toBe(204);
+
+        await page.reload();
+        await expect(corazon).toHaveAttribute('aria-pressed', 'true');
+        await corazon.click();
+        await expect(corazon).toHaveAttribute('aria-pressed', 'false');
+    });
+
     await test.step('pide un libro disponible', async () => {
         await page.goto('/?disponible=true');
         // El título se lee del enlace ANTES de navegar. Leer el <h1> justo después del clic es una
         // carrera: la navegación es del lado del cliente y el <h1> todavía puede ser "Catálogo".
-        const enlace = page.getByRole('article').first().getByRole('link');
+        const enlace = page.getByRole('article').first().getByRole('heading').getByRole('link');
         titulo = (await enlace.textContent())?.trim() ?? '';
         expect(titulo).not.toBe('');
         await enlace.click();

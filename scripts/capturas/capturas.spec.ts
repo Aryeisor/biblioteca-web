@@ -41,7 +41,7 @@ test.describe('escritorio, tema claro', () => {
     test('lector: detalle de libro y mis préstamos', async ({ page }) => {
         await iniciarSesion(page, CUENTAS.lector.email, CUENTAS.lector.password);
         await page.goto('/?disponible=true');
-        await page.getByRole('article').first().getByRole('link').click();
+        await page.getByRole('article').first().getByRole('heading').getByRole('link').click();
         await expect(page).toHaveURL(/\/libros\/\d+$/);
         await capturar(page, '02-detalle-libro');
 
