@@ -3,7 +3,14 @@ import { ETIQUETAS_CACHE } from '@/shared/api/etiquetas-cache';
 import { ErrorApi } from '@/shared/api/errores';
 import { query } from '@/shared/api/nucleo';
 import { obtener } from '@/shared/api/servidor';
-import type { FiltroLibros, Genero, LibroDetalle, PaginaLibros } from '@/shared/api/tipos';
+import type {
+    FiltroLibros,
+    Genero,
+    Libro,
+    LibroDetalle,
+    LibroPopular,
+    PaginaLibros,
+} from '@/shared/api/tipos';
 
 /**
  * Lista pública de libros, leída desde el servidor.
@@ -16,6 +23,30 @@ export async function listarLibros(filtro: FiltroLibros): Promise<PaginaLibros> 
     cacheTag(ETIQUETAS_CACHE.libros);
 
     return obtener<PaginaLibros>(`/libros${query(filtro)}`);
+}
+
+/**
+ * Los más prestados en los últimos 30 días, de más a menos. La API ya los guarda unos minutos, así
+ * que su `stock` puede ir atrasado: no se debe mostrar.
+ */
+export async function listarPopulares(): Promise<LibroPopular[]> {
+    'use cache';
+    cacheLife('minutes');
+    cacheTag(ETIQUETAS_CACHE.libros);
+
+    return (await obtener<{ data: LibroPopular[] }>('/libros/populares')).data;
+}
+
+/**
+ * Los libros de una fila de género del inicio. Caché de minutos y no de segundos, como listarLibros:
+ * la fila no muestra `stock`, y así cada visita al inicio no suma peticiones a la API.
+ */
+export async function listarLibrosDeGenero(genero: number, limite: number): Promise<Libro[]> {
+    'use cache';
+    cacheLife('minutes');
+    cacheTag(ETIQUETAS_CACHE.libros);
+
+    return (await obtener<PaginaLibros>(`/libros${query({ genero, limite })}`)).data;
 }
 
 /**
