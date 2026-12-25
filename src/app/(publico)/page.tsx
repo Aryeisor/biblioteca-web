@@ -5,6 +5,7 @@ import { CatalogoLibros } from '@/features/libros/components/catalogo-libros';
 import { EsqueletoListaLibros } from '@/features/libros/components/esqueleto-lista-libros';
 import { FilasInicio } from '@/features/libros/components/filas-inicio';
 import { FiltrosConGeneros } from '@/features/libros/components/filtros-con-generos';
+import { AvisoPrestamos } from '@/features/prestamos/components/aviso-prestamos';
 import type { Libro } from '@/shared/api/tipos';
 import { Esqueleto } from '@/shared/ui/esqueleto';
 import { FilaFavoritos } from './fila-favoritos';
@@ -26,7 +27,12 @@ export default function PaginaCatalogo({ searchParams }: PageProps<'/'>) {
             {/* Filas y catálogo aparecen juntos: hasta leer la URL no se sabe si hay filas, y si el
                 catálogo se dibujara antes, las filas lo empujarían hacia abajo. */}
             <Suspense fallback={<EsqueletoListaLibros />}>
-                <FilasInicio searchParams={searchParams} accion={corazon} idCatalogo={ID_CATALOGO}>
+                <FilasInicio
+                    searchParams={searchParams}
+                    accion={corazon}
+                    idCatalogo={ID_CATALOGO}
+                    aviso={<AvisoPrestamos />}
+                >
                     <FilaFavoritos />
                 </FilasInicio>
                 <div id={ID_CATALOGO} className="scroll-mt-4">
