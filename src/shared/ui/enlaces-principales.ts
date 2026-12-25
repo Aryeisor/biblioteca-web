@@ -3,6 +3,7 @@ export const ENLACES_PRINCIPALES = [
     { href: '/', etiqueta: 'Catálogo', requiereSesion: false },
     { href: '/autores', etiqueta: 'Autores', requiereSesion: false },
     { href: '/mis-prestamos', etiqueta: 'Mis préstamos', requiereSesion: true },
+    { href: '/favoritos', etiqueta: 'Favoritos', requiereSesion: true },
 ] as const;
 
 /** Enlaces visibles según haya sesión (mientras se comprueba, solo los públicos). */

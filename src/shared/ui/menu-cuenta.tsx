@@ -22,7 +22,7 @@ export function MenuCuenta({ usuario }: { usuario: Usuario }) {
     return (
         <DropdownMenu.Root>
             <DropdownMenu.Trigger className={estilosBoton({ variante: 'secundario' })}>
-                <span className="max-w-40 truncate">{usuario.nombre}</span>
+                <span className="max-w-28 truncate lg:max-w-40">{usuario.nombre}</span>
                 <ChevronDown aria-hidden className="size-4" />
             </DropdownMenu.Trigger>
             <DropdownMenu.Portal>
