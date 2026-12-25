@@ -5,8 +5,11 @@ import type { IdsFavoritos, PaginaLibros } from '@/shared/api/tipos';
 const FAVORITOS_POR_PAGINA = 24;
 
 /** Mis libros favoritos, el más reciente primero. Misma forma que el catálogo. */
-export function listarFavoritos(pagina: number): Promise<PaginaLibros> {
-    return pedir<PaginaLibros>(`/favoritos${query({ pagina, limite: FAVORITOS_POR_PAGINA })}`);
+export function listarFavoritos(
+    pagina: number,
+    limite = FAVORITOS_POR_PAGINA,
+): Promise<PaginaLibros> {
+    return pedir<PaginaLibros>(`/favoritos${query({ pagina, limite })}`);
 }
 
 /** Ids de mis favoritos. Una sola petición pinta todos los corazones (máximo 1000, sin paginar). */

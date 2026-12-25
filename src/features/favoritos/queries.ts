@@ -7,6 +7,7 @@ import { desmarcarFavorito, listarFavoritos, listarIdsFavoritos, marcarFavorito 
 const clavesFavoritos = {
     todos: ['favoritos'] as const,
     ids: (usuarioId: number) => ['favoritos', 'ids', usuarioId] as const,
+    recientes: (usuarioId: number) => ['favoritos', 'recientes', usuarioId] as const,
     listas: (usuarioId: number) => ['favoritos', 'lista', usuarioId] as const,
     lista: (usuarioId: number, pagina: number) =>
         ['favoritos', 'lista', usuarioId, pagina] as const,
@@ -26,6 +27,20 @@ export function useMisFavoritos(usuarioId: number, pagina: number) {
         refetchOnReconnect: false,
         // Al cambiar de página, la paginación no se desmonta y el teclado no pierde el foco.
         placeholderData: keepPreviousData,
+    });
+}
+
+/**
+ * Los últimos 3 (una línea de la rejilla), para el inicio. Con clave propia, fuera de `listas`: marcar un corazón del
+ * catálogo no la relee, porque la fila está encima y movería la página bajo el mouse.
+ */
+export function useFavoritosRecientes(usuarioId: number) {
+    return useQuery({
+        queryKey: clavesFavoritos.recientes(usuarioId),
+        queryFn: () => listarFavoritos(1, 3),
+        staleTime: 0,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
     });
 }
 
