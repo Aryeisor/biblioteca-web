@@ -20,6 +20,11 @@ for (const tema of ['light', 'dark'] as const) {
             test(`${nombre} cumple WCAG 2.2 AA (reglas automáticas)`, async ({ page }) => {
                 await page.goto(ruta);
                 await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+                // Sin esto, axe podría revisar la página a medio cargar.
+                await expect(page.getByText('Cargando libros')).toHaveCount(0);
+                if (ruta === '/') {
+                    await expect(page.getByRole('region', { name: 'Más leídos' })).toBeVisible();
+                }
 
                 const resultado = await new AxeBuilder({ page })
                     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
