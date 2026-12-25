@@ -11,6 +11,10 @@ interface Props {
     libro: Libro;
     /** Botón bajo la portada (el corazón). Lo compone la página: es de otra feature. */
     accion: ReactNode;
+    /** h3 cuando la tarjeta está dentro de una sección con su propio h2. */
+    nivel?: 'h2' | 'h3';
+    /** Para las filas del inicio: sin ISBN ni disponibilidad. */
+    compacta?: boolean;
 }
 
 /**
@@ -20,21 +24,21 @@ interface Props {
  * Rejilla: portada y acción en la primera columna, texto en la segunda. La fila de la acción mide
  * al menos 2.75rem (un botón) aunque esté vacía: al aparecer el corazón nada se mueve.
  */
-export function TarjetaLibro({ libro, accion }: Props) {
+export function TarjetaLibro({ libro, accion, nivel: Titulo = 'h2', compacta = false }: Props) {
     return (
         <article className="relative grid h-full grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_minmax(2.75rem,1fr)] gap-x-4 rounded-lg border border-border bg-card p-4 text-card-foreground transition-colors duration-150 hover:border-border-strong has-[a:focus-visible]:border-ring sm:p-5">
             <PortadaLibro id={libro.id} titulo={libro.titulo} className="w-20 sm:w-24" />
             <div className="row-span-2 flex min-w-0 flex-col gap-1">
-                <h2 className="line-clamp-2 text-xl font-semibold">
+                <Titulo className="line-clamp-2 text-xl font-semibold">
                     <Link
                         href={`/libros/${libro.id}`}
                         className="text-card-foreground after:absolute after:inset-0 after:rounded-lg focus-visible:shadow-none"
                     >
                         {libro.titulo}
                     </Link>
-                </h2>
+                </Titulo>
                 <p className="text-muted-foreground">{libro.autor}</p>
-                {libro.isbn ? (
+                {libro.isbn && !compacta ? (
                     <p className="font-mono text-sm text-muted-foreground">ISBN {libro.isbn}</p>
                 ) : null}
                 {libro.generos.length > 0 ? (
@@ -71,9 +75,11 @@ export function TarjetaLibro({ libro, accion }: Props) {
                         ) : null}
                     </p>
                 ) : null}
-                <div className="mt-auto pt-2">
-                    <DisponibilidadLibro stock={libro.stock} />
-                </div>
+                {compacta ? null : (
+                    <div className="mt-auto pt-2">
+                        <DisponibilidadLibro stock={libro.stock} />
+                    </div>
+                )}
             </div>
             {accion}
         </article>
