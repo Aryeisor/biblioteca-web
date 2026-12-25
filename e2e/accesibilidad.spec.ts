@@ -6,6 +6,7 @@ import { expect, test } from '@playwright/test';
 // encuentra cerca de un tercio de los problemas, los que se pueden detectar con código.
 const PAGINAS = [
     { nombre: 'catálogo', ruta: '/' },
+    { nombre: 'recién agregados', ruta: '/recientes' },
     { nombre: 'autores', ruta: '/autores' },
     { nombre: 'login', ruta: '/login' },
     { nombre: 'registro', ruta: '/registro' },

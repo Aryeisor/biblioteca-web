@@ -33,6 +33,51 @@ test.describe('sin sesión', () => {
         await expect(page.getByRole('article').first()).toBeVisible();
     });
 
+    test('«Recién agregados» lleva a su página, con lo último primero y un tope', async ({
+        page,
+    }) => {
+        await page.goto('/');
+        const recientes = page.getByRole('region', { name: 'Recién agregados' });
+        const primero = recientes.getByRole('article').first().getByRole('heading');
+        await expect(primero).toBeVisible();
+        const titulo = (await primero.textContent())?.trim() ?? '';
+
+        await recientes.getByRole('link', { name: 'Ver más libros recién agregados' }).click();
+        await expect(page).toHaveURL('/recientes');
+        await expect(
+            page.getByRole('heading', { level: 1, name: 'Recién agregados' }),
+        ).toBeVisible();
+        await expect(page.getByRole('article').first().getByRole('heading')).toHaveText(titulo);
+        expect(await page.getByRole('article').count()).toBeLessThanOrEqual(9);
+    });
+
+    test('compartir desde una tarjeta copia el enlace del libro sin abrirlo', async ({ page }) => {
+        // En móvil Playwright no puede cerrar el menú del sistema: se quita y queda la copia.
+        await page.addInitScript(() => {
+            Reflect.deleteProperty(Navigator.prototype, 'share');
+            Object.defineProperty(navigator, 'clipboard', {
+                value: {
+                    writeText: async (texto: string) => {
+                        document.documentElement.dataset.copiado = texto;
+                    },
+                },
+            });
+        });
+        await page.goto('/?disponible=true');
+        const tarjeta = page.getByRole('article').first();
+        const href = await tarjeta.getByRole('heading').getByRole('link').getAttribute('href');
+        // El botón ya se ve antes de que React lo active: se repite hasta que responda.
+        await expect(async () => {
+            await tarjeta.getByRole('button', { name: /^Compartir/ }).click();
+            await expect(tarjeta.getByText('Enlace copiado')).toBeVisible({ timeout: 1000 });
+        }).toPass();
+        await expect(page.locator('html')).toHaveAttribute(
+            'data-copiado',
+            `http://localhost:3001${href}`,
+        );
+        await expect(page).toHaveURL('/?disponible=true');
+    });
+
     test('un enlace con filtros abre la página ya filtrada', async ({ page }) => {
         await page.goto('/?disponible=true');
         await expect(page.getByRole('article').first()).toBeVisible();

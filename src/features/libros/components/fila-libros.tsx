@@ -8,8 +8,8 @@ interface Props {
     titulo: string;
     libros: Libro[];
     accion: (libro: Libro) => ReactNode;
-    /** Adónde lleva "Ver todos". Su nombre completo lo oye el lector de pantalla. */
-    verTodos?: { href: string; nombre: string };
+    /** Adónde lleva "Ver todos". `nombre` es lo que oye el lector de pantalla: empieza por el texto. */
+    verTodos?: { href: string; nombre: string; texto?: string };
 }
 
 /** Sección del inicio: un título y sus libros, con la misma rejilla que el catálogo. */
@@ -27,7 +27,7 @@ export function FilaLibros({ titulo, libros, accion, verTodos }: Props) {
                         aria-label={verTodos.nombre}
                         className="inline-flex min-h-11 shrink-0 items-center"
                     >
-                        Ver todos
+                        {verTodos.texto ?? 'Ver todos'}
                     </Link>
                 ) : null}
             </div>
@@ -46,7 +46,7 @@ export function EsqueletoFila() {
             <Esqueleto className="mt-1.5 mb-3.5 h-8 w-48" />
             <div className={REJILLA_LIBROS}>
                 {Array.from({ length: 3 }, (_, i) => (
-                    <Esqueleto key={i} className="h-46 sm:h-54" />
+                    <Esqueleto key={i} className="h-49 sm:h-54" />
                 ))}
             </div>
         </div>

@@ -1,7 +1,12 @@
 import { ArrowDown } from 'lucide-react';
 import { Suspense, type ReactNode } from 'react';
 import type { Libro } from '@/shared/api/tipos';
-import { listarGeneros, listarLibrosDeGenero, listarPopulares } from '../api.servidor';
+import {
+    listarGeneros,
+    listarLibrosDeGenero,
+    listarPopulares,
+    listarRecientes,
+} from '../api.servidor';
 import { esInicio, hrefGenero, leerFiltros } from '../filtros-catalogo';
 import { generosDestacados, repartirSinRepetir } from '../generos-destacados';
 import { EsqueletoFila, FilaLibros } from './fila-libros';
@@ -28,7 +33,7 @@ interface Props {
 
 /**
  * Filas del inicio. Solo sin filtros: quien busca quiere resultados, no sugerencias.
- * «Más leídos» y los géneros tienen su propio Suspense y son opcionales: si una fila falla o está
+ * «Más leídos», «Recién agregados» y los géneros tienen su propio Suspense y son opcionales: si una fila falla o está
  * vacía no se muestra, y el catálogo sigue abajo.
  */
 export async function FilasInicio({ searchParams, accion, idCatalogo, children }: Props) {
@@ -45,6 +50,9 @@ export async function FilasInicio({ searchParams, accion, idCatalogo, children }
             </a>
             <Suspense fallback={<EsqueletoFila />}>
                 <FilaPopulares accion={accion} />
+            </Suspense>
+            <Suspense fallback={<EsqueletoFila />}>
+                <FilaRecientes accion={accion} />
             </Suspense>
             {/* Un esqueleto por género: con uno solo, lo de abajo saltaría al conocerlos. */}
             <Suspense
@@ -63,6 +71,24 @@ async function FilaPopulares({ accion }: { accion: Accion }) {
     const libros = (await leerPopulares()).slice(0, LIBROS_POR_FILA);
     if (libros.length === 0) return null;
     return <FilaLibros titulo="Más leídos" libros={libros} accion={accion} />;
+}
+
+/** Puede repetir libros de otras filas: siempre dice cuáles son los últimos de verdad. */
+async function FilaRecientes({ accion }: { accion: Accion }) {
+    const libros = await listarRecientes(LIBROS_POR_FILA).catch(() => []);
+    if (libros.length === 0) return null;
+    return (
+        <FilaLibros
+            titulo="Recién agregados"
+            libros={libros}
+            accion={accion}
+            verTodos={{
+                href: '/recientes',
+                texto: 'Ver más',
+                nombre: 'Ver más libros recién agregados',
+            }}
+        />
+    );
 }
 
 /** Los géneros se leen a la vez y se dibujan juntos: cada uno depende de los libros del anterior. */

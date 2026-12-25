@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Fragment, type ReactNode } from 'react';
 import type { Libro } from '@/shared/api/tipos';
+import { BotonCompartir } from './boton-compartir';
 import { DisponibilidadLibro } from './disponibilidad-libro';
 import { PortadaLibro } from '@/shared/ui/portada-libro';
 
@@ -21,13 +22,13 @@ interface Props {
  * Toda la tarjeta lleva al detalle, pero el enlace real es solo el título (patrón "enlace
  * estirado"): el lector de pantalla anuncia un enlace con nombre claro, no una tarjeta entera.
  *
- * Rejilla: portada y acción en la primera columna, texto en la segunda. La fila de la acción mide
- * al menos 2.75rem (un botón) aunque esté vacía: al aparecer el corazón nada se mueve.
+ * Rejilla: portada y botones (acción y Compartir) en la primera columna, texto en la segunda. En
+ * móvil la portada mide lo que los dos botones juntos: w-22.
  */
 export function TarjetaLibro({ libro, accion, nivel: Titulo = 'h2', compacta = false }: Props) {
     return (
         <article className="relative grid h-full grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_minmax(2.75rem,1fr)] gap-x-4 rounded-lg border border-border bg-card p-4 text-card-foreground transition-colors duration-150 hover:border-border-strong has-[a:focus-visible]:border-ring sm:p-5">
-            <PortadaLibro id={libro.id} titulo={libro.titulo} className="w-20 sm:w-24" />
+            <PortadaLibro id={libro.id} titulo={libro.titulo} className="w-22 sm:w-24" />
             <div className="row-span-2 flex min-w-0 flex-col gap-1">
                 <Titulo className="line-clamp-2 text-xl font-semibold">
                     <Link
@@ -82,6 +83,7 @@ export function TarjetaLibro({ libro, accion, nivel: Titulo = 'h2', compacta = f
                 )}
             </div>
             {accion}
+            <BotonCompartir libroId={libro.id} titulo={libro.titulo} />
         </article>
     );
 }
