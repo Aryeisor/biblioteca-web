@@ -12,6 +12,7 @@ import {
 import { refrescarSesion } from '@/shared/api/cliente';
 import { huboSesion } from '@/shared/api/marca-sesion';
 import type { LoginEntrada, Usuario } from '@/shared/api/tipos';
+import { useHidratado } from '@/shared/lib/use-hidratado';
 import { cerrarSesion, iniciarSesion, obtenerUsuarioActual } from './api-sesion';
 
 export type EstadoSesion =
@@ -82,8 +83,14 @@ export function SesionProvider({ children }: { children: ReactNode }) {
     return <Contexto value={valor}>{children}</Contexto>;
 }
 
+/**
+ * Mientras un bloque se hidrata responde "cargando", lo mismo que dibujó el servidor. Un bloque que
+ * llega tarde por un <Suspense> puede hidratarse cuando ya se sabe quién es la persona: sin esto,
+ * su primer render no coincidiría con el HTML (error #418 de React).
+ */
 export function useSesion(): ContextoSesion {
     const contexto = useContext(Contexto);
+    const hidratado = useHidratado();
     if (!contexto) throw new Error('useSesion debe usarse dentro de <SesionProvider>');
-    return contexto;
+    return hidratado ? contexto : { ...contexto, sesion: { estado: 'cargando' } };
 }

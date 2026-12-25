@@ -10,7 +10,6 @@ import { useSesion } from '@/shared/auth/sesion';
 import { Aviso } from '@/shared/ui/aviso';
 import { Boton } from '@/shared/ui/boton';
 import { DialogoConfirmacion } from '@/shared/ui/dialogo-confirmacion';
-import { useHidratado } from '@/shared/lib/use-hidratado';
 import { Esqueleto } from '@/shared/ui/esqueleto';
 import { useEliminarResena, useGuardarResena, useHaTenido, useMiResena } from '../queries';
 import { FormularioResena } from './formulario-resena';
@@ -23,9 +22,8 @@ interface Props {
 
 export function MiResena({ libroId, alCambiar }: Props) {
     const { sesion } = useSesion();
-    const hidratado = useHidratado();
 
-    if (!hidratado || sesion.estado === 'cargando') return <Esqueleto className="h-24 w-full" />;
+    if (sesion.estado === 'cargando') return <Esqueleto className="h-24 w-full" />;
 
     if (sesion.estado === 'anonimo') {
         const volverA = encodeURIComponent(`/libros/${libroId}#resenas`);
