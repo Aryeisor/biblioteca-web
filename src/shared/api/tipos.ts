@@ -35,6 +35,8 @@ export type PaginaLibros = Esquemas['PaginaLibros'];
 export type PaginaUsuarios = Esquemas['PaginaUsuarios'];
 export type PaginaPrestamos = Esquemas['PaginaPrestamos'];
 export type PaginaAuditoria = Esquemas['PaginaAuditoria'];
+export type IdsFavoritos =
+    paths['/favoritos/ids']['get']['responses'][200]['content']['application/json'];
 
 // Los filtros salen de los parámetros de la operación: si la API agrega uno, aparece aquí solo.
 export type FiltroLibros = NonNullable<paths['/libros']['get']['parameters']['query']>;

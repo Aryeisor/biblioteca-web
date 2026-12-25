@@ -81,6 +81,9 @@ export function mensajeError(error: unknown): string {
     if (error.code === 'RESENA_REQUIERE_PRESTAMO') {
         return 'Solo puedes reseñar un libro que hayas tenido prestado.';
     }
+    if (error.code === 'LIMITE_FAVORITOS') {
+        return 'Llegaste al máximo de favoritos. Quita alguno para guardar otro.';
+    }
     if (error.code === 'PERMISO_DENEGADO') {
         return 'No tienes permiso para hacer esto.';
     }
