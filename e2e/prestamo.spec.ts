@@ -131,6 +131,16 @@ test('registro → pedir un libro → mis préstamos → devolución en el mostr
         await expect(page.getByRole('heading', { level: 2, name: titulo })).toBeVisible();
     });
 
+    await test.step('el inicio avisa cuándo vence y al filtrar no', async () => {
+        const franja = page.getByRole('status').filter({ hasText: 'Tienes 1 préstamo.' });
+        await page.goto('/');
+        await expect(franja).toContainText(`«${titulo}»`);
+        await page.goto('/?disponible=true');
+        // El corazón aparece cuando ya se conoce la sesión: antes, la franja faltaría igual.
+        await expect(page.getByRole('button', { name: /^Favorito/ }).first()).toBeVisible();
+        await expect(franja).toHaveCount(0);
+    });
+
     await test.step('el bibliotecario lo recibe en el mostrador', async () => {
         // Otra persona, en otro navegador: contexto nuevo, sin las cookies del lector.
         const contexto = await browser.newContext();
@@ -154,5 +164,13 @@ test('registro → pedir un libro → mis préstamos → devolución en el mostr
             mostrador.getByRole('status').filter({ hasText: `«${titulo}» devuelto.` }),
         ).toBeVisible();
         await contexto.close();
+    });
+
+    await test.step('el inicio ya no avisa', async () => {
+        const respuesta = page.waitForResponse((r) => r.url().includes('/prestamos?'));
+        await page.goto('/');
+        await respuesta;
+        await expect(page.getByRole('button', { name: /^Favorito/ }).first()).toBeVisible();
+        await expect(page.getByRole('link', { name: 'Ver mis préstamos' })).toHaveCount(0);
     });
 });
