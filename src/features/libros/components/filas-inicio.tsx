@@ -27,6 +27,8 @@ interface Props {
     accion: Accion;
     /** Id del catálogo, para saltarse las filas (son muchas paradas de Tab). */
     idCatalogo: string;
+    /** Lo primero que se ve (mis préstamos). Lo compone la página: es de otra feature. */
+    aviso: ReactNode;
     /** Filas de otras features (Tus favoritos). Las compone la página. */
     children: ReactNode;
 }
@@ -36,11 +38,12 @@ interface Props {
  * «Más leídos», «Recién agregados» y los géneros tienen su propio Suspense y son opcionales: si una fila falla o está
  * vacía no se muestra, y el catálogo sigue abajo.
  */
-export async function FilasInicio({ searchParams, accion, idCatalogo, children }: Props) {
+export async function FilasInicio({ searchParams, accion, idCatalogo, aviso, children }: Props) {
     if (!esInicio(leerFiltros(await searchParams))) return null;
 
     return (
         <div className="mb-10 flex flex-col gap-8">
+            {aviso}
             <a
                 href={`#${idCatalogo}`}
                 className="-mb-6 inline-flex min-h-11 items-center gap-1.5 self-start"
