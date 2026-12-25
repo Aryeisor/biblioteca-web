@@ -4,7 +4,7 @@ Principios, patrones y textos de la interfaz de `biblioteca-web`. Se apoya en `p
 
 ## 1. Principios
 
-1. **La interfaz dice la verdad.** Nunca se muestra un éxito que el servidor no confirmó. Prestar y devolver no usan actualización optimista: el servidor decide (stock, límite, duplicados) y la pantalla se refresca con su respuesta.
+1. **La interfaz dice la verdad.** Nunca se muestra un éxito que el servidor no confirmó. Prestar y devolver no usan actualización optimista: el servidor decide (stock, límite, duplicados) y la pantalla se refresca con su respuesta. Única excepción: el corazón de favoritos, que es personal y reversible; cambia al instante y, si la API falla, vuelve atrás y lo explica.
 2. **Una acción principal por vista.** Un solo botón primario; lo demás es secundario. Quien llega a una pantalla sabe qué se espera de él.
 3. **Los errores explican y ofrecen salida.** Cada mensaje dice qué pasó y qué hacer, sin códigos ni jerga. Lo técnico (`requestId`) se muestra aparte, solo cuando sirve para pedir ayuda.
 4. **Cuatro estados siempre.** Toda lista o vista se diseña con cargando, vacío, error y datos. Un estado olvidado es un bug de UX.
@@ -151,6 +151,7 @@ La tarjeta (`bg-card`, borde `border`, radio `rounded-lg`, sin sombra):
 
 Aunque la interfaz sepa estas cosas, la API sigue siendo la autoridad: cada `409` se maneja igual (sección 8).
 
+- **Corazón de favoritos:** solo el icono, debajo de la portada, igual en la tarjeta y en el detalle (escritorio y móvil). Así no le quita ancho al título ni compite con «Pedir prestado», la acción principal. Su hueco se reserva siempre y nada se mueve al aparecer. El área táctil es de 44 × 44 px, el nombre accesible incluye el título del libro y `title` muestra la acción al pasar el mouse. Relleno es favorito, contorno no lo es, y `aria-pressed` lo dice al lector de pantalla (el nombre no cambia). Sin sesión es un enlace a `/login?volverA=/libros/{id}`. Si no se pudo leer la lista no se muestra: un corazón vacío diría «no es favorito».
 - **Filtros y orden:** barra con campo de búsqueda (`q`), selector "Disponibilidad" (Todos, Solo disponibles), selector "Género" (`GET /generos`, lista cerrada; se oculta si la API no responde; las tarjetas muestran sus géneros como texto), selector de autor (con búsqueda: `GET /autores?q=`) y "Ordenar por" (Título, Autor, Ejemplares) con dirección. Todo en la URL; al cambiar un filtro se vuelve a la página 1.
 - **Búsqueda:** espera ~300 ms sin escribir antes de pedir, y cancela la petición anterior. La búsqueda ignora tildes: la interfaz no normaliza el texto.
 - **Paginación por página** (catálogo, autores, usuarios): "Anterior · Página 2 de 7 · Siguiente" y el total ("132 libros"). Una página inexistente muestra el vacío, no un error.
@@ -214,6 +215,7 @@ Cerrar sesión **no** pide confirmación. "Cerrar sesión en todos los dispositi
 | `409 REGISTRO_RELACIONADO`                                 | Ver sección 7 (depende del recurso)                                                                                       | Aviso dentro del diálogo                   | Deja el diálogo abierto con el motivo                                                                                   |
 | `409 PRESTAMO_DUPLICADO`                                   | Ya tienes este libro prestado. _(si lo presta el personal:)_ {Nombre} ya tiene este libro prestado.                       | Aviso informativo, no de error             | Refresca préstamos y libro. El texto de la API dice "Ya tienes" aunque lo cree el personal: la interfaz escribe el suyo |
 | `409 LIMITE_PRESTAMOS`                                     | Llegaste al máximo de {n} préstamos. Devuelve uno para pedir otro. _(personal:)_ {Nombre} ya tiene {n} préstamos activos. | Aviso                                      | Refresca la lista de préstamos                                                                                          |
+| `409 LIMITE_FAVORITOS`                                     | Llegaste al máximo de favoritos. Quita alguno para guardar otro.                                                          | Aviso de advertencia bajo el corazón       | El corazón vuelve a su estado anterior                                                                                  |
 | `409` sin `code` en `POST /prestamos`                      | Ya no quedan ejemplares disponibles.                                                                                      | Aviso                                      | Refresca el libro (pasa a "Agotado")                                                                                    |
 | `409` sin `code` en `PATCH …/devolver`                     | Este préstamo ya estaba devuelto.                                                                                         | Aviso informativo                          | Refresca el préstamo                                                                                                    |
 | `429 DEMASIADAS_PETICIONES`, `DEMASIADOS_REFRESCOS`        | Demasiados intentos. Vuelve a intentarlo en {N} s.                                                                        | Aviso con cuenta regresiva (`Retry-After`) | Botón en espera hasta que termine                                                                                       |
@@ -248,7 +250,7 @@ Un único módulo (`shared/api/errores.ts`) traduce `ErrorApi` a estos textos, p
 | Borrar reseña ajena (admin) | **Borraste la reseña de {nombre}.** El aviso vive fuera de las tarjetas (la borrada desaparece) y recibe el foco. Si era la última de la página, sale «Esta página de reseñas no existe» con enlace. El límite de 20 por minuto responde `429` con el aviso de espera común. |
 
 - **Avisos (toasts):** abajo a la derecha en escritorio y abajo al centro en móvil; el éxito dura ~5 s y se puede cerrar; los errores **no desaparecen solos**. Un aviso nunca contiene la única vía para recuperarse de un error: ese camino vive en la página.
-- **Sin actualización optimista** en préstamos, devoluciones y cambios de rol (el servidor decide). Sí se usa la **invalidación de consultas** para refrescar lo afectado.
+- **Sin actualización optimista** en préstamos, devoluciones y cambios de rol (el servidor decide). Sí se usa la **invalidación de consultas** para refrescar lo afectado. **Favoritos sí es optimista** (sección 1): no hay stock ni reglas en juego, y `PUT` y `DELETE` son idempotentes.
 - **Doble clic:** mientras una acción está en curso, el botón pasa a "cargando" y se ignoran los clics siguientes. La garantía real contra duplicados es el índice único de la API.
 
 ## 10. Pantallas clave
