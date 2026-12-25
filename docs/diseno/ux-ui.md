@@ -98,6 +98,8 @@ Mientras la sesión se está resolviendo (`cargando`), el encabezado muestra esq
 | **Error**    | Qué pasó y qué hacer, con botón "Reintentar". Si es un 500, se añade el código de referencia (`requestId`). **Nunca se muestra un error como si fuera un vacío.**                               |
 | **Datos**    | El contenido. Con filtros activos, una línea con el total ("12 libros") y un botón "Limpiar filtros".                                                                                           |
 
+**Excepción, las filas del inicio:** «Más leídos» y los géneros son sugerencias. Si fallan o vienen vacías no se muestran, y el catálogo sigue debajo. «Tus favoritos» sí avisa y ofrece "Reintentar": ocultarla parecería que no tienes favoritos.
+
 ### Textos de los estados vacíos
 
 | Pantalla                                   | Título                                                              | Cuerpo                                           | Acción                                             |
@@ -153,6 +155,12 @@ La tarjeta (`bg-card`, borde `border`, radio `rounded-lg`, sin sombra):
 Aunque la interfaz sepa estas cosas, la API sigue siendo la autoridad: cada `409` se maneja igual (sección 8).
 
 - **Corazón de favoritos:** solo el icono, debajo de la portada, igual en la tarjeta y en el detalle (escritorio y móvil). Así no le quita ancho al título ni compite con «Pedir prestado», la acción principal. Su hueco se reserva siempre y nada se mueve al aparecer. El área táctil es de 44 × 44 px, el nombre accesible incluye el título del libro y `title` muestra la acción al pasar el mouse. Relleno es favorito, contorno no lo es, y `aria-pressed` lo dice al lector de pantalla (el nombre no cambia). Sin sesión es un enlace a `/login?volverA=/libros/{id}`. Si no se pudo leer la lista no se muestra: un corazón vacío diría «no es favorito».
+- **Filas del inicio:** entre el buscador y «Todos los libros» van «Más leídos», hasta tres géneros y, con sesión, «Tus favoritos». Solo se ven sin filtros, en la página 1 y con el orden normal: quien busca quiere resultados. El buscador va antes para que no salte al escribir.
+  - Cada fila muestra 3 libros con la misma rejilla del catálogo (3 columnas en escritorio, 2 en tableta, 1 en móvil), sin desplazamiento lateral. «Ver todos» lleva al resto.
+  - Un libro no se repite entre «Más leídos» y los géneros: queda en la primera fila que lo tiene. «Tus favoritos» sí puede repetirlos, porque muestra lo que la persona guardó.
+  - Un género necesita al menos 2 libros que no estén ya en otra fila; si no, no se muestra.
+  - Las tarjetas no muestran ISBN ni disponibilidad: «Más leídos» puede ir unos minutos atrasado y contradecir al catálogo de abajo. El detalle muestra el dato fresco.
+  - «Ir a todos los libros» salta las filas: con teclado son muchas paradas de Tab, y en móvil mucho desplazamiento.
 - **Filtros y orden:** barra con campo de búsqueda (`q`), selector "Disponibilidad" (Todos, Solo disponibles), selector "Género" (`GET /generos`, lista cerrada; se oculta si la API no responde; las tarjetas muestran sus géneros como texto), selector de autor (con búsqueda: `GET /autores?q=`) y "Ordenar por" (Título, Autor, Ejemplares) con dirección. Todo en la URL; al cambiar un filtro se vuelve a la página 1.
 - **Búsqueda:** espera ~300 ms sin escribir antes de pedir, y cancela la petición anterior. La búsqueda ignora tildes: la interfaz no normaliza el texto.
 - **Paginación por página** (catálogo, favoritos, autores, usuarios): "Anterior · Página 2 de 7 · Siguiente" y el total ("132 libros"). Una página inexistente muestra el vacío, no un error.
@@ -258,7 +266,7 @@ Un único módulo (`shared/api/errores.ts`) traduce `ErrorApi` a estos textos, p
 
 | Pantalla                    | Propósito               | Contenido                                                                                                                                                                                                                                | Acción principal     |
 | --------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| Catálogo (`/`)              | Encontrar un libro      | Búsqueda, filtros, cuadrícula de tarjetas, paginación                                                                                                                                                                                    | Pedir prestado       |
+| Catálogo (`/`)              | Encontrar un libro      | Búsqueda, filtros, filas (sección 5), cuadrícula de tarjetas, paginación                                                                                                                                                                 | Pedir prestado       |
 | Detalle de libro            | Decidir y pedir         | Portada, título, autor, ISBN, ejemplares, estado, préstamo (con fecha de devolución si ya lo tiene)                                                                                                                                      | Pedir prestado       |
 | Autores                     | Explorar por autor      | Búsqueda y lista con «N libros» por autor; cada autor lleva al catálogo filtrado (`/?autorId=`)                                                                                                                                          | Ver libros del autor |
 | Mis préstamos               | Saber qué tengo         | Lista con filtros "Todos / Activos / Vencidos"; cada fila: libro, "Vence el…" y estado (`vencido` lo calcula la API); resumen "Te quedan {n} de {max}"                                                                                   | (informativa)        |
