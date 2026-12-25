@@ -43,7 +43,7 @@ test.describe('sin sesión', () => {
 
     test('el detalle de un libro invita a iniciar sesión para pedirlo', async ({ page }) => {
         await page.goto('/?disponible=true');
-        const enlace = page.getByRole('article').first().getByRole('link');
+        const enlace = page.getByRole('article').first().getByRole('heading').getByRole('link');
         const titulo = (await enlace.textContent())?.trim() ?? '';
         await enlace.click();
 
@@ -52,6 +52,16 @@ test.describe('sin sesión', () => {
         await expect(page.getByRole('heading', { level: 2, name: 'Reseñas' })).toBeVisible();
         await expect(page.getByRole('button', { name: 'Pedir prestado' })).toHaveCount(0);
         await expect(page.getByRole('link', { name: /iniciar sesión/i }).last()).toBeVisible();
+    });
+
+    test('el corazón de una tarjeta lleva al login y recuerda el libro', async ({ page }) => {
+        await page.goto('/');
+        await page
+            .getByRole('article')
+            .first()
+            .getByRole('link', { name: /^Favorito: inicia sesión/ })
+            .click();
+        await expect(page).toHaveURL(/\/login\?volverA=%2Flibros%2F\d+$/);
     });
 
     test('un libro que no existe muestra su propia página de "no encontrado"', async ({ page }) => {

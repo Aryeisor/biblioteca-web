@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { BotonFavorito } from '@/features/favoritos/components/boton-favorito';
 import { CatalogoLibros } from '@/features/libros/components/catalogo-libros';
 import { EsqueletoListaLibros } from '@/features/libros/components/esqueleto-lista-libros';
 import { FiltrosConGeneros } from '@/features/libros/components/filtros-con-generos';
@@ -16,7 +17,10 @@ export default function PaginaCatalogo({ searchParams }: PageProps<'/'>) {
                 <FiltrosConGeneros />
             </Suspense>
             <Suspense fallback={<EsqueletoListaLibros />}>
-                <CatalogoLibros searchParams={searchParams} />
+                <CatalogoLibros
+                    searchParams={searchParams}
+                    accion={(libro) => <BotonFavorito libroId={libro.id} titulo={libro.titulo} />}
+                />
             </Suspense>
         </>
     );

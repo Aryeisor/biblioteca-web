@@ -60,6 +60,12 @@ describe('mensajeError', () => {
         );
     });
 
+    it('explica el 409 del límite de favoritos', () => {
+        expect(mensajeError(error(409, { code: 'LIMITE_FAVORITOS' }))).toBe(
+            'Llegaste al máximo de favoritos. Quita alguno para guardar otro.',
+        );
+    });
+
     it('deja pasar los mensajes de la API pensados para la persona (4xx)', () => {
         expect(mensajeError(error(409, {}, 'No hay ejemplares disponibles'))).toBe(
             'No hay ejemplares disponibles',

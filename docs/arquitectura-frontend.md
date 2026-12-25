@@ -51,7 +51,7 @@ biblioteca-web/
     │   │   ├── queries.ts         hooks de TanStack Query + fábrica de query keys
     │   │   ├── schemas.ts         Zod de los formularios
     │   │   └── components/
-    │   ├── autores/  prestamos/  usuarios/  auth/  auditoria/  configuracion/
+    │   ├── autores/  prestamos/  favoritos/  usuarios/  auth/  auditoria/  configuracion/
     ├── shared/
     │   ├── api/                   núcleo HTTP, cliente del navegador, errores, query(), tipos generados
     │   ├── auth/                  SesionProvider, useSesion, permisos
@@ -80,6 +80,7 @@ biblioteca-web/
 | Mostrador, gestión, admin | Client                                        | TanStack Query                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 - Los géneros del filtro se leen con `connection()` antes de `listarGeneros()`: sin ella Next los pediría al compilar y, sin API (CI), guardaría la lista vacía en la página.
+- Favoritos (`features/favoritos`): una sola petición a `GET /favoritos/ids` (tope de 1000 en la API) pinta todos los corazones; cada tarjeta lee su valor con `select`. La página pasa el corazón a la tarjeta con la prop `accion`. El cambio es optimista porque es barato y reversible: si falla se deshace solo ese libro y, tras el último cambio en curso, se vuelve a leer la lista. Los clics rápidos van en fila por libro (`scope`) en vez de deshabilitar el botón, como sugería la guía de la API: así no se ignora a quien se arrepiente en una red lenta. `networkMode: 'always'`: sin conexión falla y se deshace; por defecto TanStack Query dejaría el cambio en pausa, con el corazón marcado y sin aviso.
 - Reseñas: `refrescarLibros` invalida toda la etiqueta `libros` por una reseña. Deuda conocida: si el catálogo crece, añadir una etiqueta por libro (`libro-{id}`) además de `libros`.
 - `'use client'` va en las hojas (el formulario, el botón), no en el layout ni en la página entera.
 - Caché del catálogo: `autores` con `cacheLife('hours')` y también `cacheTag('libros')`, porque cada autor trae `libros_count` (quien edita lo ve al instante; el resto, hasta que venza el caché); `libros` con `cacheLife('seconds')`, porque muestra `stock`. Aun así la interfaz maneja el `409` sin stock. Se mide y se ajusta en F4.
