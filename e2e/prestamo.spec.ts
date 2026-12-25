@@ -28,6 +28,26 @@ test('registro → pedir un libro → mis préstamos → devolución en el mostr
         await iniciarSesion(page, lector.email, lector.password, '');
     });
 
+    await test.step('recarga un libro con sesión sin errores de hidratación', async () => {
+        const errores: string[] = [];
+        // #418 en el build de producción (el del CI); el texto largo, en desarrollo.
+        const anotar = (texto: string) => {
+            if (/#418|hydrat/i.test(texto)) errores.push(texto);
+        };
+        page.on('console', (mensaje) => anotar(mensaje.text()));
+        page.on('pageerror', (error) => anotar(error.message));
+
+        await page.goto('/?disponible=true');
+        await page.getByRole('article').first().getByRole('heading').getByRole('link').click();
+        await expect(page).toHaveURL(/\/libros\/\d+$/);
+        // Varias veces: depende de si el bloque llega antes o después que la sesión.
+        for (let i = 0; i < 5; i++) {
+            await page.reload();
+            await expect(page.getByRole('button', { name: 'Pedir prestado' })).toBeVisible();
+        }
+        expect(errores).toEqual([]);
+    });
+
     await test.step('marca un favorito, sigue ahí al recargar y lo quita en «Favoritos»', async () => {
         // Con filtro no hay filas: la primera tarjeta es siempre la misma.
         await page.goto('/?disponible=true');

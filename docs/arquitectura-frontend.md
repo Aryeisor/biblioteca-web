@@ -118,6 +118,7 @@ type EstadoSesion =
 3. **Logout, `SESION_INVALIDA` o `404` en `/auth/me`:** borrar el token, limpiar la caché de TanStack Query → `anonimo`.
 4. **Cambio de rol detectado** en `/auth/me`: llamar a `/auth/refresh` para que el token lleve el rol nuevo.
 5. **Rutas protegidas:** el layout de `(cuenta)`, `(personal)` y `(admin)` muestra un esqueleto mientras `cargando`, manda a `/login?volverA=<ruta>` si `anonimo` y muestra "No tienes permiso" si el rol no alcanza. **Es UX: la seguridad real es el `401`/`403` de la API.**
+6. **Hidratación:** el servidor siempre dibuja `cargando`. Un bloque que llega tarde por un `<Suspense>` (el menú y la acción de préstamo en `/libros/[id]`) puede hidratarse cuando ya se sabe quién es la persona, y su primer render no coincidiría con el HTML (error #418 de React). Por eso `useSesion` responde `cargando` mientras el bloque se hidrata (`useHidratado`), y los componentes no tienen que protegerse uno a uno.
 
 ## 7. Permisos (`shared/auth/permisos.ts`)
 

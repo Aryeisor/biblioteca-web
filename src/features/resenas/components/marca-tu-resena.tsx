@@ -2,7 +2,6 @@
 
 import { UserRound } from 'lucide-react';
 import { useSesion } from '@/shared/auth/sesion';
-import { useHidratado } from '@/shared/lib/use-hidratado';
 import { Pildora } from '@/shared/ui/pildora';
 import { useMiResena } from '../queries';
 
@@ -11,9 +10,8 @@ export function MarcaTuResena({ libroId, resenaId }: { libroId: number; resenaId
     const { sesion } = useSesion();
     const usuarioId = sesion.estado === 'autenticado' ? sesion.usuario.id : null;
     const mia = useMiResena(libroId, usuarioId);
-    const hidratado = useHidratado();
 
-    if (!hidratado || mia.data?.id !== resenaId) return null;
+    if (mia.data?.id !== resenaId) return null;
     return (
         <Pildora tono="info" icono={UserRound} className="self-start">
             Tu reseña

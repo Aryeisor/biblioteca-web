@@ -4,7 +4,6 @@ import { Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { puede } from '@/shared/auth/permisos';
 import { useSesion } from '@/shared/auth/sesion';
-import { useHidratado } from '@/shared/lib/use-hidratado';
 import { Boton } from '@/shared/ui/boton';
 import { DialogoConfirmacion } from '@/shared/ui/dialogo-confirmacion';
 import { useMiResena, useModerarResena } from '../queries';
@@ -21,10 +20,9 @@ interface Props {
 /** Moderación: solo para quien puede moderar y solo sobre reseñas ajenas. La API vuelve a validar. */
 export function BorrarResenaAdmin({ libroId, resenaId, autor, alCambiar }: Props) {
     const { sesion } = useSesion();
-    const hidratado = useHidratado();
     const router = useRouter();
     const usuario = sesion.estado === 'autenticado' ? sesion.usuario : null;
-    const modera = hidratado && puede(usuario?.rol, 'moderar_resenas');
+    const modera = puede(usuario?.rol, 'moderar_resenas');
     // La lista pública no trae el id del autor: se sabe cuál es la mía por mi propia reseña.
     const mia = useMiResena(libroId, modera && usuario ? usuario.id : null);
     const borrar = useModerarResena();

@@ -6,7 +6,6 @@ import { useLayoutEffect } from 'react';
 import { ErrorApi, mensajeError } from '@/shared/api/errores';
 import { useSesion } from '@/shared/auth/sesion';
 import { cn } from '@/shared/lib/cn';
-import { useHidratado } from '@/shared/lib/use-hidratado';
 import { Aviso } from '@/shared/ui/aviso';
 import { Boton, estilosBoton } from '@/shared/ui/boton';
 import { useCambiarFavorito, useEsFavorito } from '../queries';
@@ -28,9 +27,8 @@ const CLASES = 'relative z-10 col-start-1 row-start-2 -translate-x-1/2 justify-s
  */
 export function BotonFavorito(props: Props) {
     const { sesion } = useSesion();
-    const hidratado = useHidratado();
 
-    if (!hidratado || sesion.estado === 'cargando') return null;
+    if (sesion.estado === 'cargando') return null;
     if (sesion.estado === 'anonimo') return <EnlaceIniciarSesion {...props} />;
     return <Corazon {...props} usuarioId={sesion.usuario.id} />;
 }

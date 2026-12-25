@@ -4,7 +4,6 @@ import type { ReactNode } from 'react';
 import { mensajeError } from '@/shared/api/errores';
 import type { Libro } from '@/shared/api/tipos';
 import { useUsuarioActual } from '@/shared/auth/requiere-sesion';
-import { useHidratado } from '@/shared/lib/use-hidratado';
 import { Aviso } from '@/shared/ui/aviso';
 import { Boton } from '@/shared/ui/boton';
 import { useFavoritosRecientes } from '../queries';
@@ -18,8 +17,7 @@ interface Props {
 /** Mis últimos favoritos, para el inicio. Sin sesión o sin favoritos no ocupa lugar. */
 export function FavoritosRecientes(props: Props) {
     const usuario = useUsuarioActual();
-    const hidratado = useHidratado();
-    if (!hidratado || !usuario) return null;
+    if (!usuario) return null;
     return <Recientes {...props} usuarioId={usuario.id} />;
 }
 
