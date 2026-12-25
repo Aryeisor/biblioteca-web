@@ -38,6 +38,19 @@ export async function listarPopulares(): Promise<LibroPopular[]> {
 }
 
 /**
+ * Los últimos libros agregados. Se ordena por id, que crece con cada libro nuevo: la API no expone
+ * la fecha. Caché de minutos, como los géneros; crear un libro la refresca por la etiqueta.
+ */
+export async function listarRecientes(limite: number): Promise<Libro[]> {
+    'use cache';
+    cacheLife('minutes');
+    cacheTag(ETIQUETAS_CACHE.libros);
+
+    const consulta = query({ ordenar: 'id', direccion: 'desc', limite });
+    return (await obtener<PaginaLibros>(`/libros${consulta}`)).data;
+}
+
+/**
  * Los libros de una fila de género del inicio. Caché de minutos y no de segundos, como listarLibros:
  * la fila no muestra `stock`, y así cada visita al inicio no suma peticiones a la API.
  */
