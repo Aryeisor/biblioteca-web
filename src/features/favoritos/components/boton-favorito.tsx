@@ -17,9 +17,10 @@ interface Props {
 }
 
 const ESTILO = { variante: 'fantasma', tamano: 'icono' } as const;
-// Bajo la portada, en la primera columna de la rejilla (tarjeta y detalle).
+// Bajo la portada, en la primera columna de la rejilla (tarjeta y detalle). Comparte la celda con el
+// botón Compartir: cada uno se corre media anchura, así aparecer tarde (o no aparecer) no mueve al otro.
 // z-10: por encima del enlace estirado de la tarjeta; si no, el clic abriría el libro.
-const CLASES = 'relative z-10 col-start-1 justify-self-center';
+const CLASES = 'relative z-10 col-start-1 row-start-2 -translate-x-1/2 justify-self-center';
 
 /**
  * Solo el icono: el nombre va en aria-label y la ayuda al pasar el mouse en title. Mientras no se

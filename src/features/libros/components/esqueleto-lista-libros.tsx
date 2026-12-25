@@ -13,7 +13,7 @@ export function EsqueletoListaLibros() {
                         key={i}
                         className="flex gap-4 rounded-lg border border-border bg-card p-4 sm:p-5"
                     >
-                        <Esqueleto className="aspect-[3/4] w-20 shrink-0 sm:w-24" />
+                        <Esqueleto className="aspect-[3/4] w-22 shrink-0 sm:w-24" />
                         <div className="flex flex-1 flex-col gap-2 pt-1">
                             <Esqueleto className="h-6 w-4/5" />
                             <Esqueleto className="h-4 w-3/5" />

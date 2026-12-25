@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import type { Libro, LibroDetalle } from '@/shared/api/tipos';
 import { obtenerLibro } from '../api.servidor';
+import { BotonCompartir } from './boton-compartir';
 import { DisponibilidadLibro } from './disponibilidad-libro';
 import { Pildora } from '@/shared/ui/pildora';
 import { PortadaLibro } from '@/shared/ui/portada-libro';
@@ -38,8 +39,8 @@ export async function DetalleLibro({ params, bajoPortada, accion, resenas }: Pro
 
     return (
         <article className="flex flex-col gap-8 sm:flex-row sm:items-start">
-            {/* La segunda fila se reserva: al aparecer el corazón nada se mueve. La segunda columna
-                deja que su aviso use todo el ancho en móvil, y no solo el de la portada. */}
+            {/* La segunda columna deja que los avisos de los botones usen todo el ancho en móvil, y no
+                solo el de la portada. */}
             <div className="grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_minmax(2.75rem,auto)] gap-y-2 sm:w-56 sm:shrink-0">
                 <PortadaLibro
                     id={libro.id}
@@ -47,6 +48,7 @@ export async function DetalleLibro({ params, bajoPortada, accion, resenas }: Pro
                     className="w-40 text-6xl sm:w-56 sm:text-7xl"
                 />
                 {bajoPortada(libro)}
+                <BotonCompartir libroId={libro.id} titulo={libro.titulo} />
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-6">
                 <h1 className="text-[2rem] font-semibold sm:text-[2.5rem]">{libro.titulo}</h1>
