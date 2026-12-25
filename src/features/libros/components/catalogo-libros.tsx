@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
+import type { Libro } from '@/shared/api/tipos';
 import { pluralizar } from '@/shared/lib/plural';
 import { EstadoVacio } from '@/shared/ui/estado-vacio';
 import { Paginacion } from '@/shared/ui/paginacion';
@@ -8,9 +10,11 @@ import { ListaLibros } from './lista-libros';
 
 interface Props {
     searchParams: Promise<Record<string, string | string[] | undefined>>;
+    /** Lo que depende de la sesión en cada tarjeta (el corazón). Lo compone la página. */
+    accion: (libro: Libro) => ReactNode;
 }
 
-export async function CatalogoLibros({ searchParams }: Props) {
+export async function CatalogoLibros({ searchParams, accion }: Props) {
     // searchParams es un dato de la petición: por eso este componente va dentro de <Suspense>
     // y la página se pide a la API al recibir la petición (no al compilar).
     const filtros = leerFiltros(await searchParams);
@@ -49,7 +53,7 @@ export async function CatalogoLibros({ searchParams }: Props) {
                     : pluralizar(paginacion.total, 'libro', 'libros')}
                 {filtros.autorId && primero ? ` de ${primero.autor}` : null}
             </p>
-            <ListaLibros libros={libros} />
+            <ListaLibros libros={libros} accion={accion} />
             <Paginacion
                 pagina={paginacion.pagina}
                 totalPaginas={paginacion.totalPaginas}

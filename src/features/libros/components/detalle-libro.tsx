@@ -24,23 +24,30 @@ export async function cargarLibro(valor: string): Promise<LibroDetalle | null> {
 
 interface Props {
     params: Promise<{ id: string }>;
+    /** El botón bajo la portada (el corazón). Lo compone la página: es de otra feature. */
+    bajoPortada: (libro: Libro) => ReactNode;
     /** Lo que va debajo de la disponibilidad (la acción de préstamo). La compone la página. */
     accion: (libro: Libro) => ReactNode;
     /** Las reseñas, debajo del resumen de valoración. La compone la página (no hay feature a feature). */
     resenas: (libro: Libro) => ReactNode;
 }
 
-export async function DetalleLibro({ params, accion, resenas }: Props) {
+export async function DetalleLibro({ params, bajoPortada, accion, resenas }: Props) {
     const libro = await cargarLibro((await params).id);
     if (!libro) notFound();
 
     return (
         <article className="flex flex-col gap-8 sm:flex-row sm:items-start">
-            <PortadaLibro
-                id={libro.id}
-                titulo={libro.titulo}
-                className="w-40 text-6xl sm:w-56 sm:text-7xl"
-            />
+            {/* La segunda fila se reserva: al aparecer el corazón nada se mueve. La segunda columna
+                deja que su aviso use todo el ancho en móvil, y no solo el de la portada. */}
+            <div className="grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_minmax(2.75rem,auto)] gap-y-2 sm:w-56 sm:shrink-0">
+                <PortadaLibro
+                    id={libro.id}
+                    titulo={libro.titulo}
+                    className="w-40 text-6xl sm:w-56 sm:text-7xl"
+                />
+                {bajoPortada(libro)}
+            </div>
             <div className="flex min-w-0 flex-1 flex-col gap-6">
                 <h1 className="text-[2rem] font-semibold sm:text-[2.5rem]">{libro.titulo}</h1>
                 {/* Lista de descripción: cada dato con su nombre, también para el lector de pantalla. */}

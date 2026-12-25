@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Fragment } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import type { Libro } from '@/shared/api/tipos';
 import { DisponibilidadLibro } from './disponibilidad-libro';
 import { PortadaLibro } from '@/shared/ui/portada-libro';
@@ -7,15 +7,24 @@ import { PortadaLibro } from '@/shared/ui/portada-libro';
 /** Géneros a la vista; el resto se resume en "+N" (el lector de pantalla los oye todos). */
 const GENEROS_VISIBLES = 3;
 
+interface Props {
+    libro: Libro;
+    /** Botón bajo la portada (el corazón). Lo compone la página: es de otra feature. */
+    accion: ReactNode;
+}
+
 /**
  * Toda la tarjeta lleva al detalle, pero el enlace real es solo el título (patrón "enlace
  * estirado"): el lector de pantalla anuncia un enlace con nombre claro, no una tarjeta entera.
+ *
+ * Rejilla: portada y acción en la primera columna, texto en la segunda. La fila de la acción mide
+ * al menos 2.75rem (un botón) aunque esté vacía: al aparecer el corazón nada se mueve.
  */
-export function TarjetaLibro({ libro }: { libro: Libro }) {
+export function TarjetaLibro({ libro, accion }: Props) {
     return (
-        <article className="relative flex h-full gap-4 rounded-lg border border-border bg-card p-4 text-card-foreground transition-colors duration-150 hover:border-border-strong has-[a:focus-visible]:border-ring sm:p-5">
+        <article className="relative grid h-full grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_minmax(2.75rem,1fr)] gap-x-4 rounded-lg border border-border bg-card p-4 text-card-foreground transition-colors duration-150 hover:border-border-strong has-[a:focus-visible]:border-ring sm:p-5">
             <PortadaLibro id={libro.id} titulo={libro.titulo} className="w-20 sm:w-24" />
-            <div className="flex min-w-0 flex-col gap-1">
+            <div className="row-span-2 flex min-w-0 flex-col gap-1">
                 <h2 className="line-clamp-2 text-xl font-semibold">
                     <Link
                         href={`/libros/${libro.id}`}
@@ -66,6 +75,7 @@ export function TarjetaLibro({ libro }: { libro: Libro }) {
                     <DisponibilidadLibro stock={libro.stock} />
                 </div>
             </div>
+            {accion}
         </article>
     );
 }
