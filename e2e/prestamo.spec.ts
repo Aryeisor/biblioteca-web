@@ -28,7 +28,7 @@ test('registro → pedir un libro → mis préstamos → devolución en el mostr
         await iniciarSesion(page, lector.email, lector.password, '');
     });
 
-    await test.step('marca un favorito, sigue ahí al recargar y lo quita', async () => {
+    await test.step('marca un favorito, sigue ahí al recargar y lo quita en «Favoritos»', async () => {
         await page.goto('/');
         const corazon = page
             .getByRole('article')
@@ -44,8 +44,21 @@ test('registro → pedir un libro → mis préstamos → devolución en el mostr
 
         await page.reload();
         await expect(corazon).toHaveAttribute('aria-pressed', 'true');
+
+        await page.goto('/favoritos');
+        await expect(page.getByText('1 libro guardado', { exact: true })).toBeVisible();
+        await expect(page.getByRole('article')).toHaveCount(1);
+        const quitado = page.waitForResponse(
+            (r) => r.request().method() === 'DELETE' && r.url().includes('/favoritos/'),
+        );
         await corazon.click();
+        expect((await quitado).status()).toBe(204);
+        // La tarjeta se queda, para poder arrepentirse, hasta volver a entrar.
+        await expect(page.getByText('0 libros guardados', { exact: true })).toBeVisible();
         await expect(corazon).toHaveAttribute('aria-pressed', 'false');
+
+        await page.reload();
+        await expect(page.getByRole('heading', { name: 'Aún no tienes favoritos' })).toBeVisible();
     });
 
     await test.step('pide un libro disponible', async () => {
