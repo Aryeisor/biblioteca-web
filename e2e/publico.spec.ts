@@ -113,8 +113,9 @@ test.describe('sin sesión', () => {
         await enlace.click();
 
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(titulo);
-        await expect(page.getByRole('heading', { level: 2, name: 'Valoración' })).toBeVisible();
-        await expect(page.getByRole('heading', { level: 2, name: 'Reseñas' })).toBeVisible();
+        for (const name of ['Préstamo', 'Tu reseña', 'Reseñas']) {
+            await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
+        }
         await expect(page.getByRole('button', { name: 'Pedir prestado' })).toHaveCount(0);
         await expect(page.getByRole('link', { name: /iniciar sesión/i }).last()).toBeVisible();
     });
