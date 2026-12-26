@@ -61,7 +61,7 @@ Plurales con `Intl.PluralRules('es')`: "1 ejemplar disponible", "4 ejemplares di
 └──────────────────────────────────────────────────────────┘
 ```
 
-- **Encabezado:** logo (texto en Fraunces), navegación, selector de tema (claro, oscuro, sistema) y menú de cuenta. En móvil, la navegación se abre en un panel lateral desde un botón con el texto "Menú".
+- **Encabezado:** logo (símbolo y nombre en Fraunces; por debajo de 360 px, solo el nombre), navegación, selector de tema (claro, oscuro, sistema) y menú de cuenta. En móvil, la navegación se abre en un panel lateral desde un botón con el texto "Menú".
 - **Contenido:** ancho máximo `max-w-6xl`; el texto corrido, ~70 caracteres. Un solo `h1` por página.
 - **Enlace "Saltar al contenido"** como primer elemento enfocable (detalles en `accesibilidad.md`).
 
