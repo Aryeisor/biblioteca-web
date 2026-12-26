@@ -161,7 +161,7 @@ Bloque listo para `src/app/globals.css` (F2):
 
 ### Portadas generadas
 
-La API no tiene imágenes: la tarjeta muestra una portada 3:4 con la inicial del título, con uno de cuatro tonos elegido por `id % 4`. Es decorativa (`alt=""`), pero la inicial cumple contraste de texto igualmente.
+Un libro sin imagen, o cuya imagen no carga, muestra una portada 2:3 con la inicial del título, con uno de cuatro tonos elegido por `id % 4`. Es decorativa (`alt=""`), pero la inicial cumple contraste de texto igualmente.
 
 | Token       | Claro: fondo / inicial                            | Oscuro: fondo / inicial                           | Contraste claro / oscuro |
 | ----------- | ------------------------------------------------- | ------------------------------------------------- | ------------------------ |

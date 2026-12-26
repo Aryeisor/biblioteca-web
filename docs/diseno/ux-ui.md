@@ -134,14 +134,16 @@ La tarjeta (`bg-card`, borde `border`, radio `rounded-lg`, sin sombra):
 ```
 ┌────────────┐
 │  portada   │   Cien años de soledad          ← título, Fraunces, 2 líneas máx.
-│  (3:4)     │   Gabriel García Márquez        ← autor, enlace a /autores
+│  (2:3)     │   Gabriel García Márquez        ← autor, enlace a /autores
 │            │   ISBN 9780307474728            ← Geist Mono, texto pequeño
 └────────────┘   ✓ 4 ejemplares disponibles     ← píldora suave de estado
                  [ Pedir prestado ]            ← una sola acción
 ```
 
-- **Portada generada (decidido):** la API no maneja imágenes, así que la portada es un rectángulo 3:4 con un color tomado de cuatro tonos fijos de la paleta (`bosque`, `terracota`, `papel` y `azul`, en sus pasos suaves) elegido por `id % 4`, con la inicial del título en Fraunces. Es decorativa (`alt=""`) y vive en un único componente (`PortadaLibro`), con una prop opcional `urlImagen`: si algún día el backend entrega portadas, solo cambia ese componente y la tarjeta no se toca.
-  - **Pendiente de backend (fuera de F1 a F6):** subir y servir imágenes requiere un campo nuevo en `libros`, un endpoint de carga (validar tipo y tamaño) y almacenamiento. Se documenta como mejora futura de la API; el frontend queda preparado.
+- **Portada:** vive en un único componente (`PortadaLibro`), con proporción 2:3 en todas las pantallas. Es decorativa: el título está al lado.
+  - **Generada:** un color tomado de cuatro tonos fijos de la paleta (`bosque`, `terracota`, `papel` y `azul`, en sus pasos suaves) elegido por `id % 4`, con la inicial del título en Fraunces. La llevan todos los libros.
+  - **Imagen:** si el libro tiene, tapa a la generada al cargar. Tarjetas, listas y préstamos usan `mini` (300 px); el detalle, `grande` (hasta 600 px). Si no carga, se quita y queda la inicial: nunca un icono de imagen rota ni un hueco.
+  - Lleva un contorno tenue: una portada blanca se confundiría con la tarjeta.
 - **La acción según quién mira y el estado del libro:**
 
 | Situación                            | Se muestra                                                                  |

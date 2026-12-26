@@ -55,7 +55,7 @@ Política base:
 default-src 'self';
 script-src 'self' 'unsafe-inline';
 style-src 'self' 'unsafe-inline';
-img-src 'self' blob: data:;
+img-src 'self' blob: data: <NEXT_PUBLIC_ARCHIVOS_URL, o la API si no está>;
 font-src 'self';
 connect-src 'self' <NEXT_PUBLIC_API_URL>;
 object-src 'none';
