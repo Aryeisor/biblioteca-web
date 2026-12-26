@@ -208,12 +208,42 @@ export interface paths {
         };
         /**
          * Lista los géneros (ordenados por nombre)
-         * @description Pública. Lista cerrada sembrada por migración, sin paginación y sin CRUD.
+         * @description Pública y sin paginación. `libros_count` es el número de libros con ese género.
          */
         get: operations["listarGeneros"];
         put?: never;
-        post?: never;
+        /**
+         * Crea un género
+         * @description Requiere bibliotecario o admin. Un nombre repetido (sin distinguir mayúsculas, tildes ni espacios repetidos) da 409 REGISTRO_DUPLICADO.
+         */
+        post: operations["crearGenero"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/generos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Renombra un género
+         * @description Requiere bibliotecario o admin. El cambio se ve en todos los libros que lo tienen.
+         */
+        put: operations["actualizarGenero"];
+        post?: never;
+        /**
+         * Elimina un género
+         * @description Solo admin. Un género con libros no se puede borrar (409 REGISTRO_RELACIONADO).
+         */
+        delete: operations["eliminarGenero"];
         options?: never;
         head?: never;
         patch?: never;
@@ -315,6 +345,35 @@ export interface paths {
          * @description Requiere bibliotecario o admin. El stock es obligatorio aquí.
          */
         patch: operations["actualizarStockLibro"];
+        trace?: never;
+    };
+    "/libros/{id}/portada": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Pone o cambia la portada de un libro
+         * @description Requiere bibliotecario o admin. El cuerpo es el archivo tal cual (no un formulario): JPEG, PNG o WebP de
+         *     hasta 5 MB, de 300 x 450 px como mínimo y 40 megapíxeles como máximo. Se recorta por el centro a 2:3.
+         *     Cada portada estrena direcciones; las anteriores dejan de existir. Límite de 30 por minuto por usuario,
+         *     junto con el DELETE.
+         */
+        put: operations["guardarPortadaLibro"];
+        post?: never;
+        /**
+         * Quita la portada de un libro
+         * @description Requiere bibliotecario o admin. Responde 204 también si el libro no tenía portada.
+         */
+        delete: operations["quitarPortadaLibro"];
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/libros/{id}/resenas": {
@@ -751,6 +810,24 @@ export interface components {
             id: number;
             nombre: string;
         };
+        GeneroConLibros: components["schemas"]["Genero"] & {
+            /** @description Cuántos libros tienen este género */
+            libros_count: number;
+        };
+        GeneroEntrada: {
+            nombre: string;
+        };
+        /**
+         * @description Direcciones completas de la imagen, en WebP y proporción 2:3. null si el libro no tiene portada.
+         *     Una respuesta guardada en caché puede traer una dirección ya borrada: si la imagen falla al cargar,
+         *     hay que mostrar lo mismo que con null.
+         */
+        Portada: {
+            /** @description 300 x 450 px, para tarjetas */
+            mini: string;
+            /** @description Hasta 600 x 900 px, para el detalle (menos si la imagen original era más pequeña) */
+            grande: string;
+        } | null;
         Libro: {
             id: number;
             titulo: string;
@@ -761,6 +838,7 @@ export interface components {
             autor: string;
             /** @description Géneros del libro, ordenados por nombre. Siempre un arreglo (`[]` si no tiene). */
             generos: components["schemas"]["Genero"][];
+            portada: components["schemas"]["Portada"];
         };
         LibroPopular: components["schemas"]["Libro"] & {
             /** @description Préstamos hechos en los últimos 30 días */
@@ -825,6 +903,7 @@ export interface components {
             libro_id: number;
             /** @description Título del libro */
             libro: string;
+            portada: components["schemas"]["Portada"];
             usuario_id: number;
             /** @description Nombre del usuario */
             usuario: string;
@@ -1447,10 +1526,94 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["Genero"][];
+                        data: components["schemas"]["GeneroConLibros"][];
                     };
                 };
             };
+        };
+    };
+    crearGenero: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GeneroEntrada"];
+            };
+        };
+        responses: {
+            /** @description Género creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Genero"];
+                };
+            };
+            400: components["responses"]["Validacion"];
+            401: components["responses"]["NoAutenticado"];
+            403: components["responses"]["Prohibido"];
+            409: components["responses"]["Conflicto"];
+        };
+    };
+    actualizarGenero: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GeneroEntrada"];
+            };
+        };
+        responses: {
+            /** @description Género actualizado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Genero"];
+                };
+            };
+            400: components["responses"]["Validacion"];
+            401: components["responses"]["NoAutenticado"];
+            403: components["responses"]["Prohibido"];
+            404: components["responses"]["NoEncontrado"];
+            409: components["responses"]["Conflicto"];
+        };
+    };
+    eliminarGenero: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Género eliminado */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Validacion"];
+            401: components["responses"]["NoAutenticado"];
+            403: components["responses"]["Prohibido"];
+            404: components["responses"]["NoEncontrado"];
+            409: components["responses"]["Conflicto"];
         };
     };
     listarLibros: {
@@ -1657,6 +1820,93 @@ export interface operations {
             401: components["responses"]["NoAutenticado"];
             403: components["responses"]["Prohibido"];
             404: components["responses"]["NoEncontrado"];
+        };
+    };
+    guardarPortadaLibro: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/jpeg": string;
+                "image/png": string;
+                "image/webp": string;
+            };
+        };
+        responses: {
+            /** @description El libro con su portada nueva */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibroDetalle"];
+                };
+            };
+            /**
+             * @description No es una imagen válida o falta (`PORTADA_INVALIDA`), mide menos de 300 x 450 (`PORTADA_PEQUENA`) o
+             *     pasa de 40 megapíxeles (`PORTADA_DEMASIADO_GRANDE`)
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            401: components["responses"]["NoAutenticado"];
+            403: components["responses"]["Prohibido"];
+            404: components["responses"]["NoEncontrado"];
+            /** @description Pesa más de 5 MB (`CUERPO_DEMASIADO_GRANDE`) */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description El `Content-Type` no es JPEG, PNG ni WebP (`TIPO_NO_SOPORTADO`) */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            429: components["responses"]["DemasiadasPeticiones"];
+        };
+    };
+    quitarPortadaLibro: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description El libro quedó sin portada */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Validacion"];
+            401: components["responses"]["NoAutenticado"];
+            403: components["responses"]["Prohibido"];
+            404: components["responses"]["NoEncontrado"];
+            429: components["responses"]["DemasiadasPeticiones"];
         };
     };
     listarResenasLibro: {

@@ -11,6 +11,7 @@ export type LibroDetalle = Esquemas['LibroDetalle'];
 export type LibroPopular = Esquemas['LibroPopular'];
 export type ResumenResenas = Esquemas['ResumenResenas'];
 export type Genero = Esquemas['Genero'];
+export type GeneroConLibros = Esquemas['GeneroConLibros'];
 export type AutorConLibros = Esquemas['AutorConLibros'];
 export type Resena = Esquemas['Resena'];
 export type ResenaPublica = Esquemas['ResenaPublica'];
