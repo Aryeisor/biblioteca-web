@@ -166,7 +166,7 @@ Aunque la interfaz sepa estas cosas, la API sigue siendo la autoridad: cada `409
   - Un género necesita al menos 2 libros que no estén ya en otra fila; si no, no se muestra.
   - Las tarjetas no muestran ISBN ni disponibilidad: «Más leídos» puede ir unos minutos atrasado y contradecir al catálogo de abajo. El detalle muestra el dato fresco.
   - «Ir a todos los libros» salta las filas: con teclado son muchas paradas de Tab, y en móvil mucho desplazamiento.
-- **Filtros y orden:** barra con campo de búsqueda (`q`), selector "Disponibilidad" (Todos, Solo disponibles), selector "Género" (`GET /generos`, lista cerrada; se oculta si la API no responde; las tarjetas muestran sus géneros como texto), selector de autor (con búsqueda: `GET /autores?q=`) y "Ordenar por" (Título, Autor, Ejemplares) con dirección. Todo en la URL; al cambiar un filtro se vuelve a la página 1.
+- **Filtros y orden:** barra con campo de búsqueda (`q`), selector "Disponibilidad" (Todos, Solo disponibles), selector "Género" (`GET /generos`, lista cerrada; se oculta si la API no responde; las tarjetas muestran sus géneros como texto) y "Ordenar por" (Título, Autor, Ejemplares) con dirección. Todo en la URL; al cambiar un filtro se vuelve a la página 1. Por autor se filtra desde la página «Autores» (`/?autorId=`); falta un selector de autor con búsqueda en esta barra.
 - **Búsqueda:** espera ~300 ms sin escribir antes de pedir, y cancela la petición anterior. La búsqueda ignora tildes: la interfaz no normaliza el texto.
 - **Paginación por página** (catálogo, favoritos, autores, usuarios): "Anterior · Página 2 de 7 · Siguiente" y el total ("132 libros"). Una página inexistente muestra el vacío, no un error.
 - **Paginación por cursor** (préstamos, auditoría): botón **Cargar más** al final; sin total ni página anterior. Al cambiar un filtro se descarta el cursor.
@@ -180,6 +180,10 @@ Aunque la interfaz sepa estas cosas, la API sigue siendo la autoridad: cada `409
 - **Botón de envío:** primario, con el verbo del formulario ("Crear cuenta", "Guardar cambios"), en estado "cargando" mientras responde ("Guardando…").
 - **Contraseña:** botón "Mostrar" para verla, y los requisitos visibles **antes** de equivocarse ("Mínimo 8 caracteres"). El límite real es de 72 **bytes**: si el servidor la rechaza, se muestra su mensaje. `autocomplete="current-password"` y `"new-password"` para los gestores de contraseñas.
 - **Editar un libro:** el formulario siempre envía todos los campos, porque `PUT` reemplaza todo. El cambio de solo el stock tiene su propio control ("Actualizar ejemplares", `PATCH`).
+- **Autor de un libro:** se busca por nombre en la caja «Buscar autor», que no muestra nada hasta escribir. Cada resultado es un botón con el nombre y sus libros («3 libros»), que distingue a dos autores con el mismo nombre.
+  - Con un autor elegido se ve su nombre y «Cambiar autor». Mientras se busca otro, «Autor actual: Julio Cortázar» sigue a la vista con «Cancelar»: si se guarda sin elegir, queda ese. El texto escrito nunca se guarda como autor.
+  - Se muestran 20 como máximo: «Mostramos 20 de 34 autores. Escribe más para acotar.»
+  - El foco pasa a la caja al pulsar «Cambiar autor» y vuelve a ese botón al elegir o cancelar.
 - **Salir con cambios sin guardar:** aviso de confirmación solo en formularios largos (gestión de libros).
 
 ### Pantallas de acceso
