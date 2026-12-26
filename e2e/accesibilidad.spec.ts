@@ -50,7 +50,11 @@ for (const tema of ['light', 'dark'] as const) {
         // Aparte: los ids cambian según la base, así que se entra desde el catálogo.
         test('detalle de un libro cumple WCAG 2.2 AA (reglas automáticas)', async ({ page }) => {
             await page.goto('/?disponible=true');
-            await page.getByRole('article').first().getByRole('heading').getByRole('link').click();
+            const enlace = page.getByRole('article').first().getByRole('heading').getByRole('link');
+            const titulo = await enlace.innerText();
+            await enlace.click();
+            // Al navegar, Next envía el <title> aparte y puede llegar después del contenido.
+            await expect(page).toHaveTitle(`${titulo} · Nexo Literario`);
             await expect(page.getByRole('region', { name: 'Reseñas', exact: true })).toBeVisible();
             await expect(
                 page.getByRole('region', { name: 'Préstamo' }).getByRole('link', {
