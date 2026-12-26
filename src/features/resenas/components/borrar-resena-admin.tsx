@@ -37,7 +37,7 @@ export function BorrarResenaAdmin({ libroId, resenaId, autor, alCambiar }: Props
                 <Boton
                     variante="secundario"
                     className="self-start text-danger-strong"
-                    // Varias tarjetas tienen el mismo botón: el nombre dice de quién es.
+                    // Varias reseñas tienen el mismo botón: el nombre dice de quién es.
                     aria-label={`Borrar reseña de ${autor}`}
                 >
                     <Trash2 aria-hidden className="size-4" />

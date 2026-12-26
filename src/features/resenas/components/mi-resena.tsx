@@ -20,13 +20,14 @@ interface Props {
     alCambiar: () => Promise<void>;
 }
 
+/** Contenido de la tarjeta «Tu reseña»: el título lo pone la página. */
 export function MiResena({ libroId, alCambiar }: Props) {
     const { sesion } = useSesion();
 
     if (sesion.estado === 'cargando') return <Esqueleto className="h-24 w-full" />;
 
     if (sesion.estado === 'anonimo') {
-        const volverA = encodeURIComponent(`/libros/${libroId}#resenas`);
+        const volverA = encodeURIComponent(`/libros/${libroId}#mi-resena`);
         return (
             <Aviso tipo="info" className="w-fit max-w-full">
                 <Link
@@ -99,7 +100,6 @@ function ResenaPropia({ libroId, usuarioId, alCambiar }: Props & { usuarioId: nu
 
     return (
         <div className="flex w-full flex-col gap-3">
-            <h3 className="font-semibold">{resena ? 'Tu reseña' : 'Escribe tu reseña'}</h3>
             {exito ? <Aviso tipo="exito">{exito}</Aviso> : null}
             {/* key: al crear o borrar, el formulario empieza de cero. */}
             <FormularioResena

@@ -20,7 +20,10 @@ export function Paginacion({ pagina, totalPaginas, hrefPagina }: Props) {
     const inactivo = 'pointer-events-none opacity-50';
 
     return (
-        <nav aria-label="Paginación" className="mt-8 flex items-center justify-between gap-4">
+        <nav
+            aria-label="Paginación"
+            className="mt-8 flex flex-wrap items-center justify-between gap-2 sm:gap-4"
+        >
             {hayAnterior ? (
                 <Link href={hrefPagina(pagina - 1)} className={estilos}>
                     <ChevronLeft aria-hidden className="size-4" />
@@ -33,7 +36,8 @@ export function Paginacion({ pagina, totalPaginas, hrefPagina }: Props) {
                 </span>
             )}
 
-            <p className="text-sm text-muted-foreground">
+            {/* En móvil va en su propia línea: junto a los botones no cabe a 320 px. */}
+            <p className="text-sm text-muted-foreground max-sm:order-first max-sm:w-full max-sm:text-center">
                 Página {Math.min(pagina, totalPaginas)} de {totalPaginas}
             </p>
 

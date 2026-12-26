@@ -20,7 +20,7 @@ export function useAvisarModeracion() {
 }
 
 /**
- * Guarda la confirmación FUERA de las tarjetas: al borrar una reseña su tarjeta desaparece,
+ * Guarda la confirmación FUERA de la lista: al borrar una reseña su fila desaparece,
  * y un aviso guardado dentro se iría con ella. También recibe el foco: el botón que lo tenía
  * ya no existe y no debe caer al <body> (accesibilidad.md, sección 3).
  */

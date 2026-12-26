@@ -1,9 +1,9 @@
 import Link from 'next/link';
-import type { ReactNode } from 'react';
 import type { PaginaResenas } from '@/shared/api/tipos';
 import { mensajeError } from '@/shared/api/errores';
 import { Aviso } from '@/shared/ui/aviso';
 import { Paginacion } from '@/shared/ui/paginacion';
+import { SeccionTarjeta } from '@/shared/ui/seccion-tarjeta';
 import { listarResenas } from '../api.servidor';
 import { paginaDeResenas } from '../pagina';
 import { BorrarResenaAdmin } from './borrar-resena-admin';
@@ -14,14 +14,12 @@ import { ZonaModeracion } from './zona-moderacion';
 interface Props {
     libroId: number;
     searchParams: Promise<Record<string, string | string[] | undefined>>;
-    /** Lo que va sobre la lista (mi reseña, que depende de la sesión). */
-    children?: ReactNode;
     /** Vacía la caché del servidor tras moderar (la pasa la página). */
     alCambiar: () => Promise<void>;
 }
 
 /** Reseñas públicas del libro, paginadas con `?resenas=`. Si fallan, el libro se sigue viendo. */
-export async function ResenasLibro({ libroId, searchParams, children, alCambiar }: Props) {
+export async function ResenasLibro({ libroId, searchParams, alCambiar }: Props) {
     const pagina = paginaDeResenas((await searchParams).resenas);
 
     let respuesta: PaginaResenas | null = null;
@@ -36,11 +34,7 @@ export async function ResenasLibro({ libroId, searchParams, children, alCambiar 
         n === 1 ? `/libros/${libroId}#resenas` : `/libros/${libroId}?resenas=${n}#resenas`;
 
     return (
-        <section id="resenas" aria-labelledby="titulo-resenas" className="flex flex-col gap-4">
-            <h2 id="titulo-resenas" className="text-2xl font-semibold sm:text-3xl">
-                Reseñas
-            </h2>
-            {children}
+        <SeccionTarjeta id="resenas" titulo="Reseñas">
             {/* Envuelve también el estado vacío: al borrar la última reseña el aviso sigue. */}
             <ZonaModeracion>
                 {respuesta === null ? (
@@ -76,6 +70,6 @@ export async function ResenasLibro({ libroId, searchParams, children, alCambiar 
                     </>
                 )}
             </ZonaModeracion>
-        </section>
+        </SeccionTarjeta>
     );
 }
