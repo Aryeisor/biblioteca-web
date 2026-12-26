@@ -43,12 +43,13 @@ export function useLibrosGestion(filtros: FiltrosBusqueda, habilitado: boolean) 
     });
 }
 
-export function useAutoresParaSelector(habilitado: boolean) {
+/** Autores que coinciden con el texto (formulario de libro). */
+export function useAutoresParaSelector(q: string) {
     return useQuery({
-        queryKey: ['autores', 'selector'],
-        queryFn: listarAutoresParaSelector,
-        enabled: habilitado,
-        staleTime: 60_000,
+        queryKey: ['autores', 'selector', q],
+        queryFn: () => listarAutoresParaSelector(q),
+        enabled: q.length > 0,
+        placeholderData: keepPreviousData,
     });
 }
 

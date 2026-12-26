@@ -1,24 +1,22 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { ErrorApi, mensajeError } from '@/shared/api/errores';
 import type { LibroDetalle, LibroEntrada } from '@/shared/api/tipos';
 import { CampoArea } from '@/shared/forms/campo-area';
 import { CampoTexto } from '@/shared/forms/campo-texto';
 import { aplicarErroresApi } from '@/shared/forms/errores-api';
-import { Selector } from '@/shared/forms/selector';
 import { Aviso } from '@/shared/ui/aviso';
 import { Boton } from '@/shared/ui/boton';
-import type { useAutoresParaSelector } from '../queries';
 import { esquemaLibro, type DatosLibro } from '../schemas';
+import { CampoAutor } from './campo-autor';
 import { CasillasGeneros } from './casillas-generos';
 
 interface Props {
     /** null = crear; un libro COMPLETO = editar (la fila de la lista no trae la descripción). */
     libro: LibroDetalle | null;
-    autores: ReturnType<typeof useAutoresParaSelector>;
     guardar: (datos: LibroEntrada) => Promise<LibroDetalle>;
     alTerminar: (guardado: LibroDetalle) => Promise<void>;
 }
@@ -39,9 +37,8 @@ function valoresDe(libro: LibroDetalle | null): DatosLibro {
  * completo y no hace falta `reset`. PUT envía siempre `descripcion` y `generoIds`: el resultado no
  * depende de lo que la API haga con un campo ausente.
  */
-export function CamposLibro({ libro, autores, guardar, alTerminar }: Props) {
+export function CamposLibro({ libro, guardar, alTerminar }: Props) {
     const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
-    const id = useId();
 
     const {
         register,
@@ -89,11 +86,6 @@ export function CamposLibro({ libro, autores, guardar, alTerminar }: Props) {
         }
     }
 
-    const opcionesAutores = (autores.data?.data ?? []).map((a) => ({
-        valor: String(a.id),
-        etiqueta: a.nombre,
-    }));
-
     return (
         <form noValidate onSubmit={handleSubmit(alEnviar)} className="flex flex-col gap-5">
             {errorGeneral ? <Aviso tipo="error">{errorGeneral}</Aviso> : null}
@@ -104,39 +96,18 @@ export function CamposLibro({ libro, autores, guardar, alTerminar }: Props) {
                 {...register('titulo')}
             />
 
-            <div className="flex flex-col gap-1.5">
-                <label htmlFor={`${id}-autor`} className="font-medium">
-                    Autor
-                </label>
-                {autores.isError ? (
-                    <Aviso tipo="error">
-                        No pudimos cargar los autores. {mensajeError(autores.error)}
-                    </Aviso>
-                ) : (
-                    <Controller
-                        control={control}
-                        name="autorId"
-                        render={({ field }) => (
-                            <Selector
-                                id={`${id}-autor`}
-                                valor={field.value ? String(field.value) : ''}
-                                opciones={opcionesAutores}
-                                alCambiar={(valor) => field.onChange(Number(valor))}
-                                placeholder={
-                                    autores.isPending ? 'Cargando autores…' : 'Elige un autor'
-                                }
-                                aria-invalid={errors.autorId ? true : undefined}
-                                aria-describedby={errors.autorId ? `${id}-autor-error` : undefined}
-                            />
-                        )}
+            <Controller
+                control={control}
+                name="autorId"
+                render={({ field }) => (
+                    <CampoAutor
+                        inicial={libro ? { id: libro.autor_id, nombre: libro.autor } : null}
+                        alCambiar={field.onChange}
+                        error={errors.autorId?.message}
+                        ref={field.ref}
                     />
                 )}
-                {errors.autorId ? (
-                    <p id={`${id}-autor-error`} className="text-sm text-destructive">
-                        {errors.autorId.message}
-                    </p>
-                ) : null}
-            </div>
+            />
 
             <CampoTexto
                 etiqueta="ISBN (opcional)"

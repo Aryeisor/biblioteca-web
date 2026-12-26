@@ -49,9 +49,10 @@ export function eliminarLibro(id: number): Promise<void> {
 }
 
 /**
- * Autores para el selector del formulario (hasta 100, el máximo de la API). Libros pide su propia
- * lista en lugar de importar la feature de autores (regla de dependencias).
+ * Autores que coinciden con el texto, para el formulario. Libros pide su propia lista en lugar de
+ * importar la feature de autores (regla de dependencias).
+ * shortcut: solo los 20 primeros; si un nombre completo coincide con más de 20, agregar «Ver más».
  */
-export function listarAutoresParaSelector(): Promise<PaginaAutores> {
-    return pedir<PaginaAutores>('/autores?limite=100');
+export function listarAutoresParaSelector(q: string): Promise<PaginaAutores> {
+    return pedir<PaginaAutores>(`/autores${query({ q, limite: 20 })}`);
 }

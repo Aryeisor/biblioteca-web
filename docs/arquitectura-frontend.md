@@ -148,6 +148,8 @@ Query keys con una fábrica por feature (`prestamosKeys.lista(filtros)`), para i
 
 React Hook Form + Zod (desde F3 en login y registro; el resto de formularios en F5). Los esquemas de `features/*/schemas.ts` reproducen las reglas del contrato (longitudes, contraseña de 72 **bytes**). Un helper de `shared/forms/` traslada el `errores[]` de un `400` a `setError` de cada campo; los campos sin input (`body`, `id`) se muestran como error general. La validación del cliente es UX: la API valida siempre.
 
+El autor de un libro (`CampoAutor`) se busca en la API (`GET /autores?q=`) en vez de cargar la lista: la API entrega 100 como máximo y el resto no se podría elegir. Al editar, el nombre sale del propio libro. No es una lista desplegable con búsqueda porque Radix no la trae y no se escriben a mano componentes complejos (`accesibilidad.md`, sección 4): son la caja de búsqueda compartida y botones.
+
 ## 10. Errores y estados de la interfaz
 
 - Se decide por `code` y, si no existe, por el status (tabla de la guía, sección 10). Un solo traductor en `shared/api/errores.ts`.

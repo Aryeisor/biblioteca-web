@@ -6,7 +6,7 @@ import type { Libro, LibroEntrada } from '@/shared/api/tipos';
 import { Aviso } from '@/shared/ui/aviso';
 import { Boton } from '@/shared/ui/boton';
 import { DialogoFormulario } from '@/shared/ui/dialogo-formulario';
-import { useAutoresParaSelector, useGuardarLibro, useLibroParaEditar } from '../queries';
+import { useGuardarLibro, useLibroParaEditar } from '../queries';
 import { CamposLibro } from './campos-libro';
 
 interface Props {
@@ -22,8 +22,6 @@ interface Props {
  */
 export function FormularioLibro({ libro, disparador, alGuardar }: Props) {
     const [abierto, setAbierto] = useState(false);
-    // Autores y libro se piden a la vez al abrir: no esperan el uno al otro.
-    const autores = useAutoresParaSelector(abierto);
     const detalle = useLibroParaEditar(abierto && libro ? libro.id : null);
     const guardar = useGuardarLibro();
 
@@ -40,7 +38,6 @@ export function FormularioLibro({ libro, disparador, alGuardar }: Props) {
             {libro === null || detalle.data ? (
                 <CamposLibro
                     libro={detalle.data ?? null}
-                    autores={autores}
                     guardar={enviar}
                     alTerminar={async (resultado) => {
                         setAbierto(false);
