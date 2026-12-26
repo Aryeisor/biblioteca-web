@@ -110,7 +110,7 @@ test('registro → pedir un libro → mis préstamos → devolución en el mostr
         await expect(
             page.getByRole('status').filter({ hasText: 'Reseña guardada.' }),
         ).toBeVisible();
-        await expect(page.getByRole('heading', { level: 3, name: 'Tu reseña' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Borrar mi reseña' })).toBeVisible();
 
         await page.getByRole('radio', { name: /5 estrellas/ }).check({ force: true });
         await page.getByRole('button', { name: 'Actualizar reseña' }).click();
@@ -121,9 +121,7 @@ test('registro → pedir un libro → mis préstamos → devolución en el mostr
         await page.getByRole('button', { name: 'Borrar mi reseña' }).click();
         await page.getByRole('button', { name: 'Borrar reseña' }).click();
         await expect(page.getByRole('status').filter({ hasText: 'Reseña borrada.' })).toBeVisible();
-        await expect(
-            page.getByRole('heading', { level: 3, name: 'Escribe tu reseña' }),
-        ).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Publicar reseña' })).toBeVisible();
     });
 
     await test.step('lo ve en "Mis préstamos"', async () => {

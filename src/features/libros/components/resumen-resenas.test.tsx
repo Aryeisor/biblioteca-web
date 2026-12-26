@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { ResumenResenas } from './resumen-resenas';
 
 describe('ResumenResenas', () => {
-    it('sin reseñas lo dice y no muestra promedio ni filas', () => {
-        render(
+    it('sin reseñas no se muestra: la tarjeta «Reseñas» ya lo dice', () => {
+        const { container } = render(
             <ResumenResenas
                 resumen={{
                     total: 0,
@@ -14,8 +14,7 @@ describe('ResumenResenas', () => {
                 }}
             />,
         );
-        expect(screen.getByText('Aún no hay reseñas.')).toBeInTheDocument();
-        expect(screen.queryByRole('list')).not.toBeInTheDocument();
+        expect(container).toBeEmptyDOMElement();
     });
 
     it('con reseñas muestra promedio, total y cinco filas', () => {

@@ -42,7 +42,7 @@ describe('MiResena', () => {
         dibujar();
         expect(screen.getByRole('link', { name: 'Inicia sesión' })).toHaveAttribute(
             'href',
-            expect.stringContaining('/login?volverA='),
+            `/login?volverA=${encodeURIComponent('/libros/1#mi-resena')}`,
         );
     });
 
@@ -55,14 +55,13 @@ describe('MiResena', () => {
 
     it('con préstamo y sin reseña muestra el formulario vacío', () => {
         dibujar();
-        expect(screen.getByRole('heading', { name: 'Escribe tu reseña' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Publicar reseña' })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Borrar mi reseña' })).not.toBeInTheDocument();
     });
 
     it('con reseña propia permite editarla y borrarla', () => {
         miResena.mockReturnValue({ isPending: false, isError: false, data: propia });
         dibujar();
-        expect(screen.getByRole('heading', { name: 'Tu reseña' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Actualizar reseña' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Borrar mi reseña' })).toBeInTheDocument();
     });

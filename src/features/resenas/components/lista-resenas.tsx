@@ -9,20 +9,20 @@ const ESTRELLAS = [1, 2, 3, 4, 5] as const;
 /** Reseñas públicas. Todo texto de la persona se muestra como texto, nunca como HTML. */
 interface Props {
     resenas: ResenaPublica[];
-    /** Algo extra sobre cada tarjeta (la marca "Tu reseña", que depende de la sesión). */
+    /** Algo extra sobre cada reseña (la marca "Tu reseña", que depende de la sesión). */
     marca?: (resena: ResenaPublica) => ReactNode;
-    /** Botones bajo cada tarjeta (moderación). */
+    /** Botones bajo cada reseña (moderación). */
     acciones?: (resena: ResenaPublica) => ReactNode;
 }
 
 export function ListaResenas({ resenas, marca, acciones }: Props) {
     return (
-        <ul className="flex flex-col gap-4">
+        <ul className="divide-y divide-border">
             {resenas.map((resena) => (
-                <li key={resena.id}>
-                    <article className="flex flex-col gap-2 rounded-lg border border-border bg-card p-4 text-card-foreground">
+                <li key={resena.id} className="py-4 first:pt-0 last:pb-0">
+                    <article className="flex flex-col gap-2">
                         {marca?.(resena)}
-                        <h3 className="font-semibold break-words">{resena.autor_nombre}</h3>
+                        <h3 className="font-semibold wrap-anywhere">{resena.autor_nombre}</h3>
                         <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                             {/* Decoración: la puntuación ya está en texto. */}
                             <span aria-hidden className="flex shrink-0">
@@ -46,7 +46,7 @@ export function ListaResenas({ resenas, marca, acciones }: Props) {
                             </time>
                         </p>
                         {resena.texto ? (
-                            <p className="max-w-[70ch] break-words whitespace-pre-line">
+                            <p className="max-w-[70ch] wrap-anywhere whitespace-pre-line">
                                 {resena.texto}
                             </p>
                         ) : null}

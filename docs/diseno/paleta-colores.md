@@ -275,6 +275,7 @@ Escala (móvil → escritorio): `h1` 2rem → 2.5rem; `h2` 1.5rem → 1.875rem; 
 
 - Radio base `0.75rem`: tarjetas `rounded-lg`, inputs y botones `rounded-md`, píldoras `rounded-full`.
 - Espaciado: la escala de Tailwind (múltiplos de 4 px). Separación entre secciones ≥ `2rem`; padding de tarjeta `1rem` (móvil) / `1.5rem` (escritorio).
+- **Fondos de apoyo dentro de una tarjeta** (barras, esqueletos): `secondary`, no `muted`. En oscuro, `muted` y `card` son el mismo color y el fondo desaparece.
 - Sombras mínimas: tarjetas planas con borde `border`; sombra solo en elementos flotantes (menús, diálogos).
 
 ## 9. Modo oscuro

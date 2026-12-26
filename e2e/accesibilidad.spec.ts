@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 // axe revisa automáticamente unas 90 reglas de WCAG (contraste, nombres accesibles, etiquetas,
 // jerarquía de encabezados, ARIA válido...). No reemplaza probar con teclado y lector de pantalla:
@@ -12,6 +12,22 @@ const PAGINAS = [
     { nombre: 'registro', ruta: '/registro' },
     { nombre: 'libro no encontrado', ruta: '/libros/999999999' },
 ];
+
+/** Sin violaciones. Si falla, el mensaje lista cada regla rota con los elementos afectados. */
+async function comprobarAxe(page: Page) {
+    const resultado = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+
+    expect(
+        resultado.violations.map((v) => ({
+            regla: v.id,
+            impacto: v.impact,
+            ayuda: v.help,
+            elementos: v.nodes.map((n) => n.target.join(' ')),
+        })),
+    ).toEqual([]);
+}
 
 for (const tema of ['light', 'dark'] as const) {
     test.describe(`accesibilidad (tema ${tema === 'light' ? 'claro' : 'oscuro'})`, () => {
@@ -27,20 +43,25 @@ for (const tema of ['light', 'dark'] as const) {
                     await expect(page.getByRole('region', { name: 'Más leídos' })).toBeVisible();
                 }
 
-                const resultado = await new AxeBuilder({ page })
-                    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-                    .analyze();
-
-                // Si falla, el mensaje lista cada regla rota con los elementos afectados.
-                expect(
-                    resultado.violations.map((v) => ({
-                        regla: v.id,
-                        impacto: v.impact,
-                        ayuda: v.help,
-                        elementos: v.nodes.map((n) => n.target.join(' ')),
-                    })),
-                ).toEqual([]);
+                await comprobarAxe(page);
             });
         }
+
+        // Aparte: los ids cambian según la base, así que se entra desde el catálogo.
+        test('detalle de un libro cumple WCAG 2.2 AA (reglas automáticas)', async ({ page }) => {
+            await page.goto('/?disponible=true');
+            const enlace = page.getByRole('article').first().getByRole('heading').getByRole('link');
+            const titulo = await enlace.innerText();
+            await enlace.click();
+            // Al navegar, Next envía el <title> aparte y puede llegar después del contenido.
+            await expect(page).toHaveTitle(`${titulo} · Nexo Literario`);
+            await expect(page.getByRole('region', { name: 'Reseñas', exact: true })).toBeVisible();
+            await expect(
+                page.getByRole('region', { name: 'Préstamo' }).getByRole('link', {
+                    name: 'Iniciar sesión',
+                }),
+            ).toBeVisible();
+            await comprobarAxe(page);
+        });
     });
 }
