@@ -61,6 +61,25 @@ describe('CampoBusqueda', () => {
         expect(alBuscar).not.toHaveBeenCalled();
     });
 
+    it('se puede enlazar a un mensaje de error', () => {
+        render(
+            <>
+                <CampoBusqueda
+                    id="q"
+                    etiqueta="Buscar"
+                    placeholder=""
+                    valor=""
+                    alBuscar={vi.fn()}
+                    aria-invalid
+                    aria-describedby="error"
+                />
+                <p id="error">Elige un autor.</p>
+            </>,
+        );
+        expect(screen.getByLabelText('Buscar')).toBeInvalid();
+        expect(screen.getByLabelText('Buscar')).toHaveAccessibleDescription('Elige un autor.');
+    });
+
     it('si la URL cambia desde fuera ("Limpiar filtros"), el texto se actualiza', () => {
         const { alBuscar, vista, campo } = preparar('rulfo');
         expect(campo).toHaveValue('rulfo');

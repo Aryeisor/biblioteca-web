@@ -2,7 +2,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ErrorApi } from '@/shared/api/errores';
 import type { Libro, LibroDetalle } from '@/shared/api/tipos';
 import * as api from '../api';
@@ -29,11 +29,15 @@ const DETALLE: LibroDetalle = {
     },
 };
 
+beforeEach(() => {
+    vi.resetAllMocks();
+});
+
 /** Monta el formulario con la API simulada y hace clic en el disparador. */
 async function abrir(libro: Libro | null) {
     vi.mocked(api.listarAutoresParaSelector).mockResolvedValue({
-        data: [],
-        paginacion: { pagina: 1, limite: 100, total: 0, totalPaginas: 0 },
+        data: [{ id: 9, nombre: 'Jorge Luis Borges', libros_count: 3, created_at: '2026-01-01' }],
+        paginacion: { pagina: 1, limite: 20, total: 1, totalPaginas: 1 },
     });
     vi.mocked(api.listarGenerosCliente).mockResolvedValue({ data: LIBRO.generos });
     // Sin reintentos: un error simulado debe verse al instante, no tras tres intentos.
@@ -74,7 +78,51 @@ describe('FormularioLibro al editar', () => {
         await waitFor(() =>
             expect(api.actualizarLibro).toHaveBeenCalledWith(
                 3,
-                expect.objectContaining({ descripcion: DETALLE.descripcion, generoIds: [1] }),
+                expect.objectContaining({
+                    autorId: 1,
+                    descripcion: DETALLE.descripcion,
+                    generoIds: [1],
+                }),
+            ),
+        );
+        // El nombre del autor viene con el libro: no hace falta pedir la lista.
+        expect(api.listarAutoresParaSelector).not.toHaveBeenCalled();
+    });
+
+    it('guarda el autor que se elige en el buscador', async () => {
+        vi.mocked(api.obtenerLibroCliente).mockResolvedValue(DETALLE);
+        vi.mocked(api.actualizarLibro).mockResolvedValue(DETALLE);
+        const usuario = await abrir(LIBRO);
+
+        expect(await screen.findByText('Julio Cortázar')).toBeInTheDocument();
+        await usuario.click(screen.getByRole('button', { name: 'Cambiar autor' }));
+        await usuario.keyboard('borges{Enter}');
+        await usuario.click(await screen.findByRole('button', { name: /^Jorge Luis Borges/ }));
+        await usuario.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+        await waitFor(() =>
+            expect(api.actualizarLibro).toHaveBeenCalledWith(
+                3,
+                expect.objectContaining({ autorId: 9 }),
+            ),
+        );
+    });
+
+    it('si se escribe otro autor pero no se elige, conserva el que tenía', async () => {
+        vi.mocked(api.obtenerLibroCliente).mockResolvedValue(DETALLE);
+        vi.mocked(api.actualizarLibro).mockResolvedValue(DETALLE);
+        const usuario = await abrir(LIBRO);
+
+        await usuario.click(await screen.findByRole('button', { name: 'Cambiar autor' }));
+        await usuario.keyboard('borges{Enter}');
+        // Enter busca: no envía el formulario.
+        expect(api.actualizarLibro).not.toHaveBeenCalled();
+        await usuario.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+        await waitFor(() =>
+            expect(api.actualizarLibro).toHaveBeenCalledWith(
+                3,
+                expect.objectContaining({ autorId: 1 }),
             ),
         );
     });
@@ -114,5 +162,17 @@ describe('FormularioLibro al crear', () => {
         expect(screen.getByLabelText('Descripción (opcional)')).toHaveValue('');
         expect(await screen.findByRole('checkbox', { name: 'Novela' })).not.toBeChecked();
         expect(api.obtenerLibroCliente).not.toHaveBeenCalled();
+    });
+
+    it('sin autor no guarda: lo dice y enfoca la búsqueda', async () => {
+        const usuario = await abrir(null);
+        await usuario.type(await screen.findByLabelText('Título'), 'Ficciones');
+        await usuario.click(screen.getByRole('button', { name: 'Agregar libro' }));
+
+        const caja = screen.getByLabelText('Buscar autor');
+        await waitFor(() => expect(caja).toHaveFocus());
+        expect(caja).toBeInvalid();
+        expect(caja).toHaveAccessibleDescription('Elige un autor.');
+        expect(api.crearLibro).not.toHaveBeenCalled();
     });
 });
