@@ -78,7 +78,7 @@ export function BarraFiltrosCatalogo({ generos }: Props) {
         [router, filtros],
     );
 
-    // shortcut: un Selector basta mientras la lista siga cerrada y corta; con decenas, usar combobox con búsqueda.
+    // shortcut: un Selector basta mientras la lista siga corta; con decenas, usar combobox con búsqueda.
     const opcionesGenero = useMemo(
         () => [
             { valor: 'todos', etiqueta: 'Todos los géneros', icono: Library },

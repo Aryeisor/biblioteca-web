@@ -5,7 +5,7 @@ import { query } from '@/shared/api/nucleo';
 import { obtener } from '@/shared/api/servidor';
 import type {
     FiltroLibros,
-    Genero,
+    GeneroConLibros,
     Libro,
     LibroDetalle,
     LibroPopular,
@@ -84,13 +84,15 @@ export async function obtenerLibro(id: number): Promise<LibroDetalle | null> {
 }
 
 /**
- * Lista cerrada de géneros (sembrada por migración, sin CRUD): caché de horas.
+ * Los géneros cambian poco: caché de horas. `libros_count` depende de los libros: por eso también
+ * lleva su etiqueta.
  * Quien la llame debe hacerlo en tiempo de petición (`connection()`), no al compilar.
  */
-export async function listarGeneros(): Promise<Genero[]> {
+export async function listarGeneros(): Promise<GeneroConLibros[]> {
     'use cache';
     cacheLife('hours');
     cacheTag(ETIQUETAS_CACHE.generos);
+    cacheTag(ETIQUETAS_CACHE.libros);
 
-    return (await obtener<{ data: Genero[] }>('/generos')).data;
+    return (await obtener<{ data: GeneroConLibros[] }>('/generos')).data;
 }
