@@ -48,6 +48,8 @@
     --portada-3-foreground: oklch(0.391 0.018 74); /* papel-800 #4b443b */
     --portada-4: oklch(0.949 0.024 248); /* azul-100 #e2f0fe */
     --portada-4-foreground: oklch(0.391 0.11 250); /* azul-800 #01477d */
+    /* Cinta del logo (decorativa) */
+    --logo-acento: oklch(0.555 0.16 42); /* terracota-600 #bc4a10 */
 }
 
 .dark {
@@ -93,6 +95,7 @@
     --portada-3-foreground: oklch(0.948 0.018 75); /* papel-100 #f5ece1 */
     --portada-4: oklch(0.309 0.087 251); /* azul-900 #01315a */
     --portada-4-foreground: oklch(0.9 0.05 251); /* azul-200 #c6e1ff */
+    --logo-acento: oklch(0.83 0.098 42); /* terracota-300 #feb295 */
 }
 
 @theme inline {
@@ -137,6 +140,7 @@
     --color-portada-3-foreground: var(--portada-3-foreground);
     --color-portada-4: var(--portada-4);
     --color-portada-4-foreground: var(--portada-4-foreground);
+    --color-logo-acento: var(--logo-acento);
     --radius-sm: calc(var(--radius) - 4px);
     --radius-md: calc(var(--radius) - 2px);
     --radius-lg: var(--radius);

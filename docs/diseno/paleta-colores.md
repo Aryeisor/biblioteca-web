@@ -172,6 +172,17 @@ La API no tiene imágenes: la tarjeta muestra una portada 3:4 con la inicial del
 
 En oscuro, `portada-3` usa papel-700 y no papel-800: sobre la tarjeta (papel-900) el paso 800 casi no se distinguía (1.38:1; ahora 1.94:1). Los valores OKLCH están en `src/app/globals.css`. `tokens.py` aún no mide estos pares: el contraste de la tabla se calculó aparte con la fórmula WCAG.
 
+### Logo
+
+El símbolo son dos lomos (`primary`) unidos por una cinta (`logo-acento`): forman la N. El token es solo para el logo.
+
+| Token         | Claro                   | Oscuro                  | Contraste con `background` claro / oscuro |
+| ------------- | ----------------------- | ----------------------- | ----------------------------------------- |
+| `logo-acento` | terracota-600 `#bc4a10` | terracota-300 `#feb295` | 4.73 / 9.83                               |
+
+- Son los mismos valores que `ring`, pero en un token propio: un cambio en el anillo de foco no debe cambiar el logo.
+- El dibujo vive en dos sitios: `src/shared/ui/logo.tsx` (colores del tema) y `src/app/icon.svg` (colores fijos sobre fondo bosque-700, para que se vea igual en cualquier pestaña). Si cambia uno, cambia el otro y se regeneran `favicon.ico` (16, 32 y 48 px) y `apple-icon.png` (180 px, sin esquinas redondeadas: iOS las recorta).
+
 ## 4. Contraste medido (WCAG 2.2 AA)
 
 Mínimos: texto normal **4.5:1**; bordes de inputs, anillo de foco y otros componentes **3:1**. Los valores salen del script, no se escribieron a mano.
