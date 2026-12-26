@@ -97,7 +97,7 @@ export function MisPrestamos() {
                                 key={i}
                                 className="flex gap-4 rounded-lg border border-border bg-card p-4"
                             >
-                                <Esqueleto className="aspect-[3/4] w-14 shrink-0" />
+                                <Esqueleto className="aspect-[2/3] w-14 shrink-0 self-start" />
                                 <div className="flex flex-1 flex-col gap-2">
                                     <Esqueleto className="h-5 w-2/3" />
                                     <Esqueleto className="h-4 w-1/3" />
@@ -129,7 +129,8 @@ export function MisPrestamos() {
                                     <PortadaLibro
                                         id={prestamo.libro_id}
                                         titulo={prestamo.libro}
-                                        className="w-14 text-2xl"
+                                        portada={prestamo.portada}
+                                        className="w-14 self-start text-2xl"
                                     />
                                     <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                         <div className="min-w-0">

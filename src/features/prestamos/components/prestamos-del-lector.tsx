@@ -88,6 +88,7 @@ export function PrestamosDelLector({ usuario, alCambiarStock }: Props) {
                             <PortadaLibro
                                 id={prestamo.libro_id}
                                 titulo={prestamo.libro}
+                                portada={prestamo.portada}
                                 className="w-10 shrink-0 text-lg"
                             />
                             {/* El estado va DEBAJO del título y no al lado: en la columna del mostrador

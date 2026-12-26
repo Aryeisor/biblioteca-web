@@ -135,6 +135,7 @@ export function GestionLibros({ alCambiar }: { alCambiar: () => Promise<void> })
                                     <PortadaLibro
                                         id={libro.id}
                                         titulo={libro.titulo}
+                                        portada={libro.portada}
                                         className="w-10 text-lg"
                                     />
                                     <div className="min-w-0">

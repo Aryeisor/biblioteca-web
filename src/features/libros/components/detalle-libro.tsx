@@ -48,6 +48,8 @@ export async function DetalleLibro({ params, bajoPortada, accion, resenas }: Pro
                 <PortadaLibro
                     id={libro.id}
                     titulo={libro.titulo}
+                    portada={libro.portada}
+                    grande
                     className="w-40 text-6xl sm:w-56 sm:text-7xl"
                 />
                 {bajoPortada(libro)}

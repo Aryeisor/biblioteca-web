@@ -3,6 +3,8 @@ import { env } from './src/config/env';
 
 const esDesarrollo = process.env.NODE_ENV === 'development';
 const origenApi = new URL(env.NEXT_PUBLIC_API_URL).origin;
+// Las portadas las sirve la API, salvo que vivan en otro sitio (S3 o un CDN).
+const origenArchivos = new URL(env.NEXT_PUBLIC_ARCHIVOS_URL ?? origenApi).origin;
 
 /**
  * Content Security Policy (seguridad-frontend.md, sección 3). Le dice al navegador de dónde puede
@@ -20,7 +22,7 @@ const politica = [
     // 'unsafe-eval' solo en desarrollo: React lo usa para reconstruir los errores del servidor.
     `script-src 'self' 'unsafe-inline'${esDesarrollo ? " 'unsafe-eval'" : ''}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' blob: data:",
+    `img-src 'self' blob: data: ${origenArchivos}`, // blob: y data: más las portadas
     "font-src 'self'", // next/font descarga las fuentes en el build y las sirve desde aquí
     `connect-src 'self' ${origenApi}`, // fetch solo a esta app y a biblioteca-API
     "object-src 'none'",

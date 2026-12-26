@@ -60,6 +60,7 @@ export function BuscadorLibros({ accion }: Props) {
                             <PortadaLibro
                                 id={libro.id}
                                 titulo={libro.titulo}
+                                portada={libro.portada}
                                 className="w-10 text-lg"
                             />
                             <span className="min-w-0 flex-1">

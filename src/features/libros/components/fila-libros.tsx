@@ -46,7 +46,7 @@ export function EsqueletoFila() {
             <Esqueleto className="mt-1.5 mb-3.5 h-8 w-48" />
             <div className={REJILLA_LIBROS}>
                 {Array.from({ length: 3 }, (_, i) => (
-                    <Esqueleto key={i} className="h-49 sm:h-54" />
+                    <Esqueleto key={i} className="h-52.5 sm:h-57.5" />
                 ))}
             </div>
         </div>
