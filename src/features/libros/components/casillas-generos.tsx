@@ -18,7 +18,7 @@ interface Props {
 
 /**
  * Géneros del libro como casillas.
- * shortcut: la lista es cerrada (10 géneros, sin CRUD); si crece de ~15, pasar a un selector múltiple con búsqueda.
+ * shortcut: casillas mientras sean pocos (hoy 10); si pasan de ~15, un selector múltiple con búsqueda.
  * Si la lista no carga NO se bloquea el guardado: los `generoIds` actuales vienen del libro.
  */
 export function CasillasGeneros({ seleccionados, alCambiar, error }: Props) {

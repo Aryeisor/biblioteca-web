@@ -22,7 +22,7 @@ export function obtenerLibroCliente(id: number): Promise<LibroDetalle> {
     return pedir<LibroDetalle>(`/libros/${id}`);
 }
 
-/** Lista cerrada de géneros (sin paginar, ordenada por nombre). */
+/** Todos los géneros (sin paginar, ordenados por nombre). */
 export function listarGenerosCliente(): Promise<{ data: Genero[] }> {
     return pedir<{ data: Genero[] }>('/generos');
 }

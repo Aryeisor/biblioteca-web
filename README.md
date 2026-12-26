@@ -32,7 +32,7 @@ Frontend de una **biblioteca con préstamos y paneles por rol** (lector, bibliot
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Visitante**     | Catálogo con búsqueda (sin importar tildes), filtro por disponibilidad y autor, orden y paginación. Todo vive en la URL: un filtro se comparte con un enlace. Detalle de libro y autores.         |
 | **Lector**        | Pedir un libro prestado (con el límite de préstamos y la fecha de vencimiento a la vista), "Mis préstamos" con estado vencido o a tiempo, y perfil: datos, contraseña, tema y eliminar la cuenta. |
-| **Bibliotecario** | **Mostrador:** busca a un lector, ve sus préstamos, recibe devoluciones y presta a su nombre. Gestión del catálogo: libros, ejemplares y autores.                                                 |
+| **Bibliotecario** | **Mostrador:** busca a un lector, ve sus préstamos, recibe devoluciones y presta a su nombre. Gestión del catálogo: libros, ejemplares, autores y géneros.                                        |
 | **Administrador** | Todo lo anterior, más cambio de rol de usuarios y **auditoría**: línea de tiempo de quién hizo qué y cuándo, con filtros y carga por cursor.                                                      |
 
 ## Stack

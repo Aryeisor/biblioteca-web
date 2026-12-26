@@ -18,6 +18,7 @@ const LIBRO: Libro = {
     autor_id: 1,
     autor: 'Julio Cortázar',
     generos: [{ id: 1, nombre: 'Novela' }],
+    portada: null,
 };
 const DETALLE: LibroDetalle = {
     ...LIBRO,

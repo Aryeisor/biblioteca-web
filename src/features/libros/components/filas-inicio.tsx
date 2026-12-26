@@ -101,7 +101,7 @@ async function FilasDeGenero({ accion }: { accion: Accion }) {
         leerPopulares(),
         listarGeneros().catch(() => []),
     ]);
-    const generos = generosDestacados(populares, todos, FILAS_DE_GENERO);
+    const generos = generosDestacados(populares, todos, FILAS_DE_GENERO, MINIMO_POR_GENERO);
     const libros = await Promise.all(
         generos.map(({ id }) => listarLibrosDeGenero(id, LIBROS_A_PEDIR).catch(() => [])),
     );

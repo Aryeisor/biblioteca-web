@@ -1,11 +1,19 @@
-import { BookOpen, ClipboardList, PenLine, ScrollText, Users, type LucideIcon } from 'lucide-react';
+import {
+    BookOpen,
+    ClipboardList,
+    PenLine,
+    ScrollText,
+    Tag,
+    Users,
+    type LucideIcon,
+} from 'lucide-react';
 import type { Rol } from '@/shared/api/tipos';
 import { puede, type Accion } from '@/shared/auth/permisos';
 
 /**
  * Secciones del panel de gestión. Cada una declara la acción que exige (permisos.ts): el panel
  * muestra a cada rol solo lo suyo. El administrador ve todas; el bibliotecario, las de personal.
- * Se agregan aquí a medida que se construyen (Mostrador, Libros, Autores, Auditoría).
+ * Se agregan aquí a medida que se construyen (Mostrador, Libros, Autores, Géneros, Auditoría).
  */
 export const SECCIONES_PANEL: readonly {
     href: string;
@@ -33,6 +41,13 @@ export const SECCIONES_PANEL: readonly {
         etiqueta: 'Autores',
         descripcion: 'Agrega y corrige los autores del catálogo.',
         icono: PenLine,
+        accion: 'gestionar_catalogo',
+    },
+    {
+        href: '/panel/generos',
+        etiqueta: 'Géneros',
+        descripcion: 'Agrega y renombra los géneros del catálogo.',
+        icono: Tag,
         accion: 'gestionar_catalogo',
     },
     {

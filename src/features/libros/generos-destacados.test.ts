@@ -1,26 +1,34 @@
 import { describe, expect, it } from 'vitest';
-import type { Genero, Libro } from '@/shared/api/tipos';
+import type { Genero, GeneroConLibros, Libro } from '@/shared/api/tipos';
 import { generosDestacados, repartirSinRepetir } from './generos-destacados';
 
-const cuento: Genero = { id: 1, nombre: 'Cuento' };
-const ensayo: Genero = { id: 2, nombre: 'Ensayo' };
-const novela: Genero = { id: 3, nombre: 'Novela' };
-const poesia: Genero = { id: 4, nombre: 'Poesía' };
+const cuento: GeneroConLibros = { id: 1, nombre: 'Cuento', libros_count: 2 };
+const ensayo: GeneroConLibros = { id: 2, nombre: 'Ensayo', libros_count: 2 };
+const novela: GeneroConLibros = { id: 3, nombre: 'Novela', libros_count: 2 };
+const poesia: GeneroConLibros = { id: 4, nombre: 'Poesía', libros_count: 2 };
 const todos = [cuento, ensayo, novela, poesia];
 const libro = (...generos: Genero[]) => ({ generos }) as Libro;
 
 describe('generosDestacados', () => {
     it('pone primero los que más se repiten entre los más leídos', () => {
         const populares = [libro(novela), libro(novela, poesia), libro(poesia, novela)];
-        expect(generosDestacados(populares, todos, 2)).toEqual([novela, poesia]);
+        expect(generosDestacados(populares, todos, 2, 2)).toEqual([novela, poesia]);
     });
 
     it('sin libros más leídos usa los primeros de la lista', () => {
-        expect(generosDestacados([], todos, 3)).toEqual([cuento, ensayo, novela]);
+        expect(generosDestacados([], todos, 3, 2)).toEqual([cuento, ensayo, novela]);
+    });
+
+    it.each([0, 1])('un género con %i libros no le quita el lugar a otro', (libros_count) => {
+        const nuevo: GeneroConLibros = { id: 5, nombre: 'Aventura', libros_count };
+        expect(generosDestacados([libro(nuevo)], [nuevo, ...todos], 2, 2)).toEqual([
+            cuento,
+            ensayo,
+        ]);
     });
 
     it('no modifica la lista recibida', () => {
-        generosDestacados([libro(poesia)], todos, 1);
+        generosDestacados([libro(poesia)], todos, 1, 2);
         expect(todos[0]).toBe(cuento);
     });
 });

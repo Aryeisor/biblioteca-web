@@ -57,6 +57,8 @@ jobs:
       # Cuentas del seed del backend (db/e2e.ts). Públicas a propósito: solo existen en la base desechable.
       E2E_BIBLIOTECARIO_EMAIL: bibliotecario.e2e@biblioteca.test
       E2E_BIBLIOTECARIO_PASSWORD: bibliotecario-e2e-clave
+      E2E_ADMIN_EMAIL: admin.e2e@biblioteca.test
+      E2E_ADMIN_PASSWORD: admin-e2e-clave
 
     steps:
       - name: Descargar el frontend

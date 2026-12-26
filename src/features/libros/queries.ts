@@ -68,18 +68,20 @@ export function useLibroParaEditar(id: number | null) {
     });
 }
 
-/** Géneros para las casillas del formulario. Casi nunca cambian: una hora en caché. */
+/** Géneros para las casillas del formulario. La clave la vacía también el panel de géneros. */
 export function useGeneros() {
     return useQuery({
         queryKey: clavesGeneros.todos,
         queryFn: listarGenerosCliente,
-        staleTime: 60 * 60_000,
     });
 }
 
 function useInvalidarLibros() {
     const cliente = useQueryClient();
-    return () => void cliente.invalidateQueries({ queryKey: clavesLibros.todos });
+    return () => {
+        void cliente.invalidateQueries({ queryKey: clavesLibros.todos });
+        void cliente.invalidateQueries({ queryKey: clavesGeneros.todos }); // cuentan sus libros
+    };
 }
 
 export function useGuardarLibro() {
