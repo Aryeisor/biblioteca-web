@@ -31,7 +31,9 @@ test('panel de géneros: agregar, nombre repetido, renombrar y eliminar', async 
 
     await test.step('cumple WCAG 2.2 AA en claro y oscuro (reglas automáticas)', async () => {
         for (const colorScheme of ['light', 'dark'] as const) {
-            await page.emulateMedia({ colorScheme });
+            // Al cambiar de tema los colores hacen una transición y axe los mediría a medio camino:
+            // con movimiento reducido, globals.css la deja en 0,01 ms.
+            await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
             const { violations } = await new AxeBuilder({ page })
                 .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
                 .analyze();

@@ -32,7 +32,7 @@ export default defineConfig({
     },
     projects: [
         { name: 'escritorio', use: { ...devices['Desktop Chrome'] } },
-        { name: 'movil', use: { ...devices['Pixel 7'] }, testIgnore: /prestamo|generos/ },
+        { name: 'movil', use: { ...devices['Pixel 7'] }, testIgnore: /prestamo|generos|portadas/ },
     ],
     // En local: reutiliza tu `npm run dev` si está abierto, o lo arranca.
     // En el CI: el build de producción (`npm run build` ya corrió en un paso anterior).
