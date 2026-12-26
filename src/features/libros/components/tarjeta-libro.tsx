@@ -28,7 +28,12 @@ interface Props {
 export function TarjetaLibro({ libro, accion, nivel: Titulo = 'h2', compacta = false }: Props) {
     return (
         <article className="relative grid h-full grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_minmax(2.75rem,1fr)] gap-x-4 rounded-lg border border-border bg-card p-4 text-card-foreground transition-colors duration-150 hover:border-border-strong has-[a:focus-visible]:border-ring sm:p-5">
-            <PortadaLibro id={libro.id} titulo={libro.titulo} className="w-22 sm:w-24" />
+            <PortadaLibro
+                id={libro.id}
+                titulo={libro.titulo}
+                portada={libro.portada}
+                className="w-22 sm:w-24"
+            />
             <div className="row-span-2 flex min-w-0 flex-col gap-1">
                 <Titulo className="line-clamp-2 text-xl font-semibold">
                     <Link

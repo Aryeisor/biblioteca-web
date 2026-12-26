@@ -31,7 +31,7 @@ export default function PaginaLibro({ params, searchParams }: PageProps<'/libros
                     >
                         <span className="sr-only">Cargando el libro</span>
                         {/* mb-13: el hueco del corazón (gap-y-2 + 2.75rem). */}
-                        <Esqueleto className="mb-13 aspect-[3/4] w-40 self-start sm:row-span-2 sm:w-56 lg:row-span-1" />
+                        <Esqueleto className="mb-13 aspect-[2/3] w-40 self-start sm:row-span-2 sm:w-56 lg:row-span-1" />
                         <div className="flex flex-col gap-3">
                             <Esqueleto className="h-10 w-3/4" />
                             <Esqueleto className="h-6 w-1/2" />

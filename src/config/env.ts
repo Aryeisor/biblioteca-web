@@ -11,12 +11,24 @@ const esquema = z.object({
             error: 'usa "localhost" y no "127.0.0.1": la cookie de sesión no viaja entre sitios distintos',
         })
         .transform((valor) => valor.replace(/\/+$/, '')),
+    // Solo si las portadas no las sirve la API (S3 o un CDN): la CSP permite imágenes de ese origen.
+    // Vacía cuenta como ausente: es lo que deja un "NEXT_PUBLIC_ARCHIVOS_URL=" sin valor.
+    NEXT_PUBLIC_ARCHIVOS_URL: z.preprocess(
+        (valor) => valor || undefined,
+        z
+            .url({
+                protocol: /^https?$/,
+                error: 'debe ser una URL válida, por ejemplo https://portadas.ejemplo.com',
+            })
+            .optional(),
+    ),
 });
 
 // Next solo sustituye las variables NEXT_PUBLIC_ cuando se escriben completas
 // (process.env.NEXT_PUBLIC_X), por eso se leen una a una y no con `process.env` entero.
 const resultado = esquema.safeParse({
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
+    NEXT_PUBLIC_ARCHIVOS_URL: process.env.NEXT_PUBLIC_ARCHIVOS_URL,
 });
 
 if (!resultado.success) {

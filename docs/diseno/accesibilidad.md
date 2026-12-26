@@ -103,8 +103,7 @@ Los avisos temporales **no desaparecen antes de poder leerse**: los de error se 
 
 ## 11. Imágenes y medios
 
-- La portada generada es decorativa: `alt=""` (o `aria-hidden`), porque el título y el autor ya están como texto al lado.
-- Si algún día hay portadas reales: `alt` vacío si el título está al lado; si la imagen es el único contenido, `alt` descriptivo.
+- La portada, generada o con imagen, es decorativa (`aria-hidden`, y la imagen con `alt=""`), porque el título ya está como texto al lado. Si algún día una imagen es el único contenido, lleva un `alt` descriptivo.
 - Iconos solos: `aria-label` en el botón que los contiene, no en el SVG.
 - Sin vídeo ni audio por ahora; si llegan, subtítulos y control de reproducción.
 
