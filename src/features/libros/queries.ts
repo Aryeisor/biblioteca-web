@@ -8,10 +8,12 @@ import {
     actualizarStock,
     crearLibro,
     eliminarLibro,
+    guardarPortada,
     listarAutoresParaSelector,
     listarGenerosCliente,
     listarLibrosCliente,
     obtenerLibroCliente,
+    quitarPortada,
 } from './api';
 
 export const clavesLibros = {
@@ -104,4 +106,23 @@ export function useActualizarStock() {
 export function useEliminarLibro() {
     const invalidar = useInvalidarLibros();
     return useMutation({ mutationFn: (id: number) => eliminarLibro(id), onSettled: invalidar });
+}
+
+/**
+ * Poner, cambiar (con archivo) o quitar (null) la portada. Al cambiarla, la API borra la imagen
+ * anterior: toda lista en caché que la muestre apunta a una dirección que ya no existe.
+ */
+export function useCambiarPortada() {
+    const cliente = useQueryClient();
+    return useMutation({
+        mutationFn: async ({ id, archivo }: { id: number; archivo: File | null }) => {
+            if (archivo) await guardarPortada(id, archivo);
+            else await quitarPortada(id);
+        },
+        onSettled: () => {
+            void cliente.invalidateQueries({ queryKey: clavesLibros.todos });
+            void cliente.invalidateQueries({ queryKey: ['prestamos'] });
+            void cliente.invalidateQueries({ queryKey: ['favoritos'] });
+        },
+    });
 }

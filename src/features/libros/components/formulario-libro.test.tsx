@@ -176,4 +176,24 @@ describe('FormularioLibro al crear', () => {
         expect(caja).toHaveAccessibleDescription('Elige un autor.');
         expect(api.crearLibro).not.toHaveBeenCalled();
     });
+
+    it('al agregarlo pasa a la portada, que se puede saltar', async () => {
+        vi.mocked(api.crearLibro).mockResolvedValue({ ...DETALLE, titulo: 'Ficciones' });
+        const usuario = await abrir(null);
+        await usuario.type(await screen.findByLabelText('Título'), 'Ficciones');
+        await usuario.type(screen.getByLabelText('Buscar autor'), 'borges{Enter}');
+        await usuario.click(await screen.findByRole('button', { name: /^Jorge Luis Borges/ }));
+        await usuario.click(screen.getByRole('button', { name: 'Agregar libro' }));
+
+        const paso = await screen.findByRole('dialog', { name: 'Portada de «Ficciones»' });
+        expect(paso).toHaveTextContent('El libro ya está en el catálogo.');
+        await usuario.click(screen.getByRole('button', { name: 'Cerrar' }));
+        expect(api.guardarPortada).not.toHaveBeenCalled();
+
+        // La siguiente vez empieza de cero, no en la portada del anterior.
+        await usuario.click(screen.getByRole('button', { name: 'Abrir' }));
+        expect(screen.getByRole('dialog', { name: 'Agregar libro' })).toBeInTheDocument();
+        expect(await screen.findByLabelText('Título')).toHaveValue('');
+        expect(api.crearLibro).toHaveBeenCalledTimes(1);
+    });
 });
