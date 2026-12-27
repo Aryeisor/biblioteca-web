@@ -23,3 +23,24 @@ export type DatosLibro = z.infer<typeof esquemaLibro>;
 
 export const esquemaStock = z.object({ stock: reglaStock });
 export type DatosStock = z.infer<typeof esquemaStock>;
+
+export const TIPOS_PORTADA = ['image/jpeg', 'image/png', 'image/webp'];
+const MB_PORTADA = 5;
+const ANCHO_PORTADA = 300;
+const ALTO_PORTADA = 450;
+export const AYUDA_PORTADA = `JPEG, PNG o WebP, de ${ANCHO_PORTADA} × ${ALTO_PORTADA} px como mínimo y ${MB_PORTADA} MB como máximo. Se recorta por el centro.`;
+
+/** Lo que se sabe del archivo sin abrirlo. El tipo sale de la extensión: puede mentir. */
+export const esquemaArchivoPortada = z
+    .file()
+    .mime(TIPOS_PORTADA, { error: 'Usa una imagen JPEG, PNG o WebP.' })
+    .max(MB_PORTADA * 1024 * 1024, {
+        error: `La imagen pesa más de ${MB_PORTADA} MB. Elige una más ligera.`,
+    });
+
+/** Lo que solo se sabe al abrirla. Devuelve el motivo del rechazo, o null si sirve. */
+export function revisarMedidasPortada(ancho: number, alto: number): string | null {
+    return ancho < ANCHO_PORTADA || alto < ALTO_PORTADA
+        ? `La imagen mide ${ancho} × ${alto} px. Necesita al menos ${ANCHO_PORTADA} × ${ALTO_PORTADA}.`
+        : null;
+}

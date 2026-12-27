@@ -20,6 +20,7 @@ import { Paginacion } from '@/shared/ui/paginacion';
 import { PortadaLibro } from '@/shared/ui/portada-libro';
 import { SinAcceso } from '@/shared/ui/sin-acceso';
 import { useEliminarLibro, useLibrosGestion } from '../queries';
+import { DialogoPortada } from './dialogo-portada';
 import { DialogoStock } from './dialogo-stock';
 import { DisponibilidadLibro } from './disponibilidad-libro';
 import { FormularioLibro } from './formulario-libro';
@@ -129,7 +130,7 @@ export function GestionLibros({ alCambiar }: { alCambiar: () => Promise<void> })
                         {lista.map((libro: Libro) => (
                             <li
                                 key={libro.id}
-                                className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3 text-card-foreground sm:flex-row sm:items-center"
+                                className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3 text-card-foreground lg:flex-row lg:items-center"
                             >
                                 <div className="flex min-w-0 flex-1 items-center gap-3">
                                     <PortadaLibro
@@ -167,6 +168,7 @@ export function GestionLibros({ alCambiar }: { alCambiar: () => Promise<void> })
                                         }
                                     />
                                     <DialogoStock libro={libro} alGuardar={exito} />
+                                    <DialogoPortada libro={libro} alGuardar={exito} />
                                     {puedeEliminar ? (
                                         <DialogoConfirmacion
                                             disparador={

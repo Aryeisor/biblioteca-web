@@ -61,7 +61,10 @@ export async function pedir<T>(
 ): Promise<T> {
     const headers = new Headers(init.headers);
     headers.set('Accept', 'application/json');
-    if (init.body !== undefined) headers.set('Content-Type', 'application/json');
+    // Casi todo cuerpo es JSON. Quien envía un archivo pone su propio tipo.
+    if (init.body !== undefined && !headers.has('Content-Type')) {
+        headers.set('Content-Type', 'application/json');
+    }
     if (token) headers.set('Authorization', `Bearer ${token}`);
 
     // credentials: 'include' para que viaje la cookie de refresco (solo la usa /auth: Path=/auth).

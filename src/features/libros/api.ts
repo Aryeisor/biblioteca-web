@@ -49,6 +49,22 @@ export function eliminarLibro(id: number): Promise<void> {
 }
 
 /**
+ * Pone o cambia la portada. El cuerpo es el archivo tal cual, no un formulario. Un `File` se puede
+ * leer varias veces: si el token venció, `pedir` repite la subida sin volver a elegirlo.
+ */
+export function guardarPortada(id: number, archivo: File): Promise<LibroDetalle> {
+    return pedir<LibroDetalle>(`/libros/${id}/portada`, {
+        method: 'PUT',
+        headers: { 'Content-Type': archivo.type },
+        body: archivo,
+    });
+}
+
+export function quitarPortada(id: number): Promise<void> {
+    return pedir<void>(`/libros/${id}/portada`, { method: 'DELETE' });
+}
+
+/**
  * Autores que coinciden con el texto, para el formulario. Libros pide su propia lista en lugar de
  * importar la feature de autores (regla de dependencias).
  * shortcut: solo los 20 primeros; si un nombre completo coincide con más de 20, agregar «Ver más».
