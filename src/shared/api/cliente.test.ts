@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { establecerToken, refrescarSesion } from './cliente';
+import { establecerToken, pedir, refrescarSesion } from './cliente';
 import { ErrorApi } from './errores';
 import { huboSesion } from './marca-sesion';
 
@@ -64,5 +64,39 @@ describe('marca "hubo sesión"', () => {
         vi.stubGlobal('fetch', fetch);
         await Promise.all([refrescarSesion(), refrescarSesion(), refrescarSesion()]);
         expect(fetch).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('pedir con un archivo', () => {
+    it('respeta su tipo, y si el token venció lo vuelve a enviar entero', async () => {
+        establecerToken('vencido');
+        const fetchFalso = vi
+            .fn()
+            .mockResolvedValueOnce(respuesta(401, { message: 'x', code: 'TOKEN_EXPIRADO' }))
+            .mockResolvedValueOnce(respuesta(200, { token: 'nuevo' }))
+            .mockResolvedValueOnce(respuesta(200, { id: 1 }));
+        vi.stubGlobal('fetch', fetchFalso);
+        const archivo = new File(['imagen'], 'portada.png', { type: 'image/png' });
+
+        await pedir('/libros/1/portada', {
+            method: 'PUT',
+            headers: { 'Content-Type': archivo.type },
+            body: archivo,
+        });
+
+        const [ruta, init] = fetchFalso.mock.calls[2] as [string, RequestInit];
+        expect(ruta).toMatch(/\/libros\/1\/portada$/);
+        expect(init.body).toBe(archivo);
+        const headers = new Headers(init.headers);
+        expect(headers.get('Content-Type')).toBe('image/png');
+        expect(headers.get('Authorization')).toBe('Bearer nuevo');
+    });
+
+    it('un cuerpo sin tipo sigue siendo JSON', async () => {
+        const fetchFalso = vi.fn().mockResolvedValue(respuesta(200, {}));
+        vi.stubGlobal('fetch', fetchFalso);
+        await pedir('/libros', { method: 'POST', body: '{}' });
+        const [, init] = fetchFalso.mock.calls[0] as [string, RequestInit];
+        expect(new Headers(init.headers).get('Content-Type')).toBe('application/json');
     });
 });
