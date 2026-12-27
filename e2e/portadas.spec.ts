@@ -9,7 +9,12 @@ const BIBLIOTECARIO = {
     password: process.env.E2E_BIBLIOTECARIO_PASSWORD ?? '',
 };
 
-const imagen = (page: Page, src: string) => page.locator(`img[src="${src}"]`);
+/**
+ * La imagen VISIBLE. Next envía el contenido en un bloque oculto y React lo pasa a su sitio: durante
+ * unos milisegundos hay dos copias en el DOM, y sin el filtro el localizador encuentra ambas.
+ */
+const imagen = (page: Page, src: string) =>
+    page.locator(`img[src="${src}"]`).filter({ visible: true });
 
 /** El ancho real de la imagen: 0 si el navegador la bloqueó (CSP, CORP) o no la pudo abrir. */
 const anchoDibujado = (page: Page, src: string) =>
