@@ -14,6 +14,11 @@
   <a href="https://github.com/Aryeisor/biblioteca-web/actions/workflows/e2e.yml"><img src="https://github.com/Aryeisor/biblioteca-web/actions/workflows/e2e.yml/badge.svg" alt="E2E"></a>
 </p>
 
+<p align="center">
+  <strong><a href="https://nexo-literario.vercel.app">Ver la demo</a></strong><br>
+  <sub>Está en planes gratuitos: si nadie la visitó en los últimos minutos, los libros pueden tardar cerca de un minuto en aparecer.</sub>
+</p>
+
 Este repositorio es el frontend. Consume [biblioteca-API](https://github.com/Aryeisor/biblioteca-API), una API REST propia hecha con Express 5, PostgreSQL y Redis.
 
 - **Producto completo, no solo pantallas:** préstamos con límite por persona, vencimiento y stock; reseñas, favoritos y portadas; mostrador para el bibliotecario y auditoría para el administrador.
@@ -224,7 +229,7 @@ La web (por ejemplo, en Vercel) y la API pueden estar en dominios distintos: `/a
 ## Limitaciones conocidas y próximos pasos
 
 - `script-src` lleva `'unsafe-inline'` (ver la decisión de la CSP arriba).
-- Todavía no hay una demo pública.
+- La demo corre en planes gratuitos: la API se duerme tras 15 minutos sin visitas y la primera petición espera a que despierte.
 - No se puede recuperar la contraseña por correo ni reservar un libro agotado: quedó fuera del alcance.
 - La caché de lecturas públicas vive en la memoria de cada instancia de la web: con varias, un cambio de autores o géneros puede tardar en verse en todas.
 - El E2E todavía no es un check obligatorio del merge: lo será cuando lleve unas semanas estable.
