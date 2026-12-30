@@ -31,7 +31,7 @@ export function crearLibro(datos: LibroEntrada): Promise<LibroDetalle> {
     return pedir<LibroDetalle>('/libros', { method: 'POST', body: JSON.stringify(datos) });
 }
 
-/** PUT reemplaza el libro (sin stock quedaría en 0); descripcion y generoIds ausentes se conservan. */
+/** En PUT, stock, descripcion y generoIds ausentes se conservan; un isbn ausente se borra. */
 export function actualizarLibro(id: number, datos: LibroEntrada): Promise<LibroDetalle> {
     return pedir<LibroDetalle>(`/libros/${id}`, { method: 'PUT', body: JSON.stringify(datos) });
 }

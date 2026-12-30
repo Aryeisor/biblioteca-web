@@ -308,10 +308,11 @@ export interface paths {
         /** Obtiene un libro */
         get: operations["obtenerLibro"];
         /**
-         * Reemplaza todos los campos de un libro
-         * @description Requiere bibliotecario o admin. Es un reemplazo completo: un `isbn` ausente queda en `null` y un
-         *     `stock` ausente queda en 0. La excepción es `descripcion`: ausente conserva la que había, y
-         *     `null` o `""` la borra. Para cambiar solo el stock usa `PATCH /libros/{id}/stock`.
+         * Actualiza los datos de un libro
+         * @description Requiere bibliotecario o admin. `titulo` y `autorId` son obligatorios y un `isbn` ausente queda en
+         *     `null`. `stock`, `descripcion` y `generoIds` ausentes conservan lo que había. Un formulario de
+         *     edición no debe enviar `stock`: pisaría los préstamos hechos mientras estaba abierto. Para
+         *     cambiarlo usa `PATCH /libros/{id}/stock`.
          */
         put: operations["actualizarLibro"];
         post?: never;
@@ -878,8 +879,8 @@ export interface components {
              *     Un género que no existe da 404.
              */
             generoIds?: number[];
-            /** @default 0 */
-            stock: number;
+            /** @description Ejemplares disponibles. Ausente: en POST queda en 0 y en PUT conserva los actuales. `null` o `""`: 400. */
+            stock?: number;
         };
         StockEntrada: {
             stock: number;
