@@ -16,10 +16,19 @@ export function query(params: object): string {
     return texto ? `?${texto}` : '';
 }
 
+/**
+ * `/auth` va por la dirección de esta misma app, que lo reenvía a la API (rewrites de next.config.ts).
+ * La cookie de sesión es SameSite=Strict: publicadas en dominios distintos, el navegador no la enviaría
+ * a la API. Solo desde el navegador: en el servidor no hay sesión ni rutas relativas.
+ */
+function direccion(ruta: string): string {
+    return ruta.startsWith('/auth/') ? ruta : `${env.NEXT_PUBLIC_API_URL}${ruta}`;
+}
+
 /** Hace la petición. Si ni siquiera llega a la API lanza ErrorRed; la cancelación se respeta. */
 export async function enviar(ruta: string, init: RequestInit = {}): Promise<Response> {
     try {
-        return await fetch(`${env.NEXT_PUBLIC_API_URL}${ruta}`, init);
+        return await fetch(direccion(ruta), init);
     } catch (causa) {
         if (causa instanceof DOMException && causa.name === 'AbortError') throw causa;
         throw new ErrorRed({ cause: causa });

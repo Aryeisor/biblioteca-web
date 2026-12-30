@@ -100,3 +100,18 @@ describe('pedir con un archivo', () => {
         expect(new Headers(init.headers).get('Content-Type')).toBe('application/json');
     });
 });
+
+describe('a dónde va cada petición', () => {
+    it('/auth va por esta misma app, para que viaje la cookie; el resto, directo a la API', async () => {
+        const fetchFalso = vi.fn(() => Promise.resolve(respuesta(200, { token: 'nuevo' })));
+        vi.stubGlobal('fetch', fetchFalso);
+        await refrescarSesion();
+        await pedir('/auth/me');
+        await pedir('/prestamos');
+        expect(fetchFalso.mock.calls.map(([url]: unknown[]) => url)).toEqual([
+            '/auth/refresh',
+            '/auth/me',
+            'http://localhost:3000/prestamos',
+        ]);
+    });
+});

@@ -26,7 +26,7 @@ Frontend de `biblioteca-API` (Express 5, PostgreSQL, Redis, JWT). Next.js 16 + R
 
 ## Comandos
 
-`npm run dev` (puerto 3001), `build`, `start`, `lint`, `typecheck`, `format`, `format:check`, `test` (Vitest, una pasada) y `test:watch`. `api:tipos` llega en F1.2. Antes de abrir un PR deben pasar `lint`, `format:check`, `typecheck`, `test` y `build`. El servidor de desarrollo usa el puerto **3001** y se abre siempre como `http://localhost:3001` (nunca `127.0.0.1`: las cookies y CORS dependen del nombre).
+`npm run dev` (puerto 3001), `build`, `start`, `lint`, `typecheck`, `format`, `format:check`, `test` (Vitest, una pasada) y `test:watch`. `api:tipos` llega en F1.2. Antes de abrir un PR deben pasar `lint`, `format:check`, `typecheck`, `test` y `build`. El servidor de desarrollo usa el puerto **3001** y se abre siempre como `http://localhost:3001` (nunca `127.0.0.1`: CORS solo admite la dirección exacta).
 
 ## Estructura y dependencias
 
@@ -41,7 +41,7 @@ Frontend de `biblioteca-API` (Express 5, PostgreSQL, Redis, JWT). Next.js 16 + R
 - **Token de acceso solo en memoria.** Nada de `localStorage`, `sessionStorage` ni cookies escritas desde JS para sesión.
 - **Prohibido** `dangerouslySetInnerHTML`, `eval` y `new Function`. Todo texto se muestra como texto. Única excepción: el script constante del tema (`shared/tema/script-tema.tsx`), que no interpola ningún dato.
 - **Redirecciones** (`?volverA=`): solo rutas internas que empiecen por `/` y no por `//` ni `/\`.
-- **Sin Server Actions contra la API** ni proxy `/api`. La cookie de refresco tiene `Path=/auth` y la API se llama directo.
+- **Sin Server Actions contra la API.** Solo `/auth/*` pasa por Next (`rewrites` en `next.config.ts`), para que la cookie de refresco (`SameSite=Strict`, `Path=/auth`) sea del mismo sitio. El resto de la API se llama directo: no se agregan más rewrites ni un proxy `/api`.
 - **Al cerrar sesión** se limpia la caché de TanStack Query y el token en memoria.
 - **Colores solo con tokens semánticos** (`bg-card`, `text-foreground`, `border`…). Nunca valores hex ni escalas primitivas dentro de componentes.
 - **Estados con texto e icono**, nunca solo color. Cuatro estados en toda vista de datos (cargando, vacío, error, datos).

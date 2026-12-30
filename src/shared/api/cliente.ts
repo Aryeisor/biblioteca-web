@@ -67,7 +67,7 @@ export async function pedir<T>(
     }
     if (token) headers.set('Authorization', `Bearer ${token}`);
 
-    // credentials: 'include' para que viaje la cookie de refresco (solo la usa /auth: Path=/auth).
+    // credentials: 'include' por la cookie de refresco. Solo la usa /auth, que va por esta misma app (nucleo.ts).
     const respuesta = await enviar(ruta, { ...init, headers, credentials: 'include' });
 
     try {
