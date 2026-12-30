@@ -5,7 +5,9 @@ import { z } from 'zod';
 const reglaStock = z
     .number({ error: 'Escribe un número.' })
     .int({ error: 'Usa un número entero.' })
-    .min(0, { error: 'No puede ser negativo.' });
+    .min(0, { error: 'No puede ser negativo.' })
+    // El tope de la API (INT de PostgreSQL). Lo supera, por ejemplo, un ISBN escaneado en este campo.
+    .max(2_147_483_647, { error: 'Ese número es demasiado grande.' });
 
 export const esquemaLibro = z.object({
     titulo: z

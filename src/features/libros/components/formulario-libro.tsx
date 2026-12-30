@@ -1,13 +1,12 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { mensajeError } from '@/shared/api/errores';
 import type { Libro, LibroDetalle, LibroEntrada } from '@/shared/api/tipos';
 import { Aviso } from '@/shared/ui/aviso';
-import { Boton } from '@/shared/ui/boton';
 import { DialogoFormulario } from '@/shared/ui/dialogo-formulario';
 import { useCambiarPortada, useGuardarLibro, useLibroParaEditar } from '../queries';
 import { CamposLibro } from './campos-libro';
+import { CargaLibro } from './carga-libro';
 import { EditorPortada } from './editor-portada';
 
 interface Props {
@@ -31,6 +30,22 @@ export function FormularioLibro({ libro, disparador, alGuardar }: Props) {
     const [creado, setCreado] = useState<LibroDetalle | null>(null);
 
     const enviar = (datos: LibroEntrada) => guardar.mutateAsync({ id: libro?.id ?? null, datos });
+
+    const campos = (completo: LibroDetalle | null) => (
+        <CamposLibro
+            libro={completo}
+            guardar={enviar}
+            alTerminar={async (resultado) => {
+                if (libro) setAbierto(false);
+                else setCreado(resultado);
+                await alGuardar(
+                    libro
+                        ? `«${resultado.titulo}» actualizado.`
+                        : `«${resultado.titulo}» agregado al catálogo.`,
+                );
+            }}
+        />
+    );
 
     return (
         <DialogoFormulario
@@ -64,33 +79,10 @@ export function FormularioLibro({ libro, disparador, alGuardar }: Props) {
                         }}
                     />
                 </>
-            ) : libro === null || detalle.data ? (
-                <CamposLibro
-                    libro={detalle.data ?? null}
-                    guardar={enviar}
-                    alTerminar={async (resultado) => {
-                        if (libro) setAbierto(false);
-                        else setCreado(resultado);
-                        await alGuardar(
-                            libro
-                                ? `«${resultado.titulo}» actualizado.`
-                                : `«${resultado.titulo}» agregado al catálogo.`,
-                        );
-                    }}
-                />
-            ) : detalle.isError ? (
-                <div className="flex flex-col items-start gap-3">
-                    <Aviso tipo="error">
-                        No pudimos cargar el libro. {mensajeError(detalle.error)}
-                    </Aviso>
-                    <Boton variante="secundario" onClick={() => void detalle.refetch()}>
-                        Reintentar
-                    </Boton>
-                </div>
+            ) : libro ? (
+                <CargaLibro consulta={detalle}>{campos}</CargaLibro>
             ) : (
-                <p role="status" className="text-muted-foreground">
-                    Cargando el libro…
-                </p>
+                campos(null)
             )}
         </DialogoFormulario>
     );
