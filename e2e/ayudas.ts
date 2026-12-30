@@ -55,6 +55,8 @@ export async function vistaPrevia(page: Page, request: APIRequestContext, ruta: 
     const respuesta = await request.get(ruta, {
         headers: { 'User-Agent': 'WhatsApp/2.23.20.0 A' },
     });
+    // Página limpia: si no, los scripts de la anterior siguen vivos y añaden sus propias etiquetas.
+    await page.goto('about:blank');
     await page.setContent((await respuesta.text()).split('</head>')[0] ?? '');
     return (nombre: string) =>
         page.locator(`meta[property="og:${nombre}"]`).getAttribute('content');
