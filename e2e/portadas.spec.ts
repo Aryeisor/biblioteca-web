@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import type { Libro, LibroDetalle } from '../src/shared/api/tipos';
-import { iniciarSesion } from './ayudas';
+import { iniciarSesion, vistaPrevia } from './ayudas';
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000';
 const BIBLIOTECARIO = {
@@ -110,6 +110,13 @@ test('portada: se pone desde el panel, se ve enseguida en el detalle y se quita'
             await page.goto(detalle);
             await expect(imagen(page, portada.grande)).toBeVisible();
             await expect.poll(() => anchoDibujado(page, portada.grande)).toBe(400);
+        });
+
+        await test.step('al compartir el libro, la vista previa lleva la grande', async () => {
+            const aparte = await page.context().newPage();
+            const meta = await vistaPrevia(aparte, request, detalle);
+            expect(await meta('image')).toBe(portada.grande);
+            await aparte.close();
         });
 
         await test.step('si la imagen no carga queda la inicial, sin icono roto', async () => {

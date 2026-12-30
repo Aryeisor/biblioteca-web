@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { vistaPrevia } from './ayudas';
 
 // Lo que ve cualquier persona sin cuenta. Corre en escritorio y en móvil.
 test.describe('sin sesión', () => {
@@ -135,6 +136,35 @@ test.describe('sin sesión', () => {
         await expect(
             page.getByRole('heading', { level: 1, name: 'No encontramos este libro' }),
         ).toBeVisible();
+    });
+
+    test('una dirección que no existe responde 404 con la página de la app', async ({ page }) => {
+        const respuesta = await page.goto('/esto-no-existe');
+        expect(respuesta?.status()).toBe(404);
+        await expect(page).toHaveTitle('Página no encontrada · Nexo Literario');
+        await expect(
+            page.getByRole('heading', { level: 1, name: 'No encontramos esta página' }),
+        ).toBeVisible();
+        await page.getByRole('link', { name: 'Ir al catálogo' }).click();
+        await expect(page.getByRole('heading', { level: 1, name: 'Catálogo' })).toBeVisible();
+    });
+
+    test('al compartir un libro, WhatsApp recibe su título, su texto y una imagen que abre', async ({
+        page,
+        request,
+    }) => {
+        await page.goto('/');
+        const enlace = page.getByRole('article').first().getByRole('heading').getByRole('link');
+        const titulo = (await enlace.textContent())?.trim() ?? '';
+        const ruta = (await enlace.getAttribute('href')) ?? '';
+
+        const meta = await vistaPrevia(page, request, ruta);
+        expect(await meta('title')).toBe(titulo);
+        expect(await meta('description')).toMatch(/^De /);
+        expect(await meta('url')).toBe(`http://localhost:3001${ruta}`);
+        const imagen = await request.get((await meta('image')) ?? '');
+        expect(imagen.status()).toBe(200);
+        expect(imagen.headers()['content-type']).toMatch(/^image\//);
     });
 
     test('las páginas privadas mandan al login y recuerdan a dónde ibas', async ({ page }) => {

@@ -124,7 +124,8 @@ Mientras la sesión se está resolviendo (`cargando`), el encabezado muestra esq
 | Falla la red (el `fetch` lanza)              | No pudimos conectar                                | Revisa tu conexión e inténtalo de nuevo.                                  | Reintentar                 |
 | Falla una lista                              | No pudimos cargar {los libros / tus préstamos / …} | Inténtalo de nuevo en un momento.                                         | Reintentar                 |
 | `500 ERROR_INTERNO`                          | Algo salió mal de nuestro lado                     | Inténtalo de nuevo. Si sigue pasando, comparte este código: `{requestId}` | Reintentar · Copiar código |
-| `404` de un libro o autor                    | No encontramos esta página                         | Puede que el libro ya no esté en el catálogo.                             | Volver al catálogo         |
+| Un libro que no existe                       | No encontramos este libro                          | Puede que ya no esté en el catálogo.                                      | Volver al catálogo         |
+| Una dirección que no existe                  | No encontramos esta página                         | Puede que el enlace esté incompleto o que la página ya no exista.         | Ir al catálogo             |
 | `403 PERMISO_DENEGADO` al abrir una pantalla | No tienes acceso a esta página                     | Tu rol no incluye esta función.                                           | Ir al inicio               |
 
 ## 5. Catálogo y tarjeta de libro
@@ -158,6 +159,7 @@ Aunque la interfaz sepa estas cosas, la API sigue siendo la autoridad: cada `409
 
 - **Corazón de favoritos:** solo el icono, debajo de la portada, igual en la tarjeta y en el detalle (escritorio y móvil). Así no le quita ancho al título ni compite con «Pedir prestado», la acción principal. Su hueco se reserva siempre y nada se mueve al aparecer. El área táctil es de 44 × 44 px, el nombre accesible incluye el título del libro y `title` muestra la acción al pasar el mouse. Relleno es favorito, contorno no lo es, y `aria-pressed` lo dice al lector de pantalla (el nombre no cambia). Sin sesión es un enlace a `/login?volverA=/libros/{id}`. Si no se pudo leer la lista no se muestra: un corazón vacío diría «no es favorito».
 - **Compartir:** icono a la derecha del corazón, igual en la tarjeta y en el detalle, con o sin sesión. Los dos quedan juntos y centrados bajo la portada, cada uno con su hueco fijo de 44 × 44 px. En pantallas táctiles abre el menú de compartir del sistema (cerrarlo no es un error); en las demás copia el enlace del libro.
+- **Vista previa al compartir:** el enlace de un libro muestra en un chat su portada, su título y «De {autor}.» seguido del comienzo de la descripción, en 160 caracteres como máximo. Un libro sin portada y las demás páginas muestran la imagen general, con el logo y el nombre.
 - **Detalle de un libro:** el título, el autor, el ISBN y los géneros son el encabezado, sin tarjeta. Cada sección va en la suya (`SeccionTarjeta`): Préstamo, Descripción, Valoración, Tu reseña y Reseñas. Dentro no hay otras tarjetas: las reseñas se separan con líneas.
   - «Préstamo» junta la disponibilidad y la acción de la tabla de arriba.
   - Sin reseñas no hay tarjeta «Valoración»: «Reseñas» ya dice que nadie ha escrito.

@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type APIRequestContext, type Page } from '@playwright/test';
 
 export interface Cuenta {
     nombre: string;
@@ -44,4 +44,18 @@ export async function iniciarSesion(page: Page, email: string, password: string,
     await campo(page, 'Contraseña').fill(password);
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
     await expect(page).not.toHaveURL(/\/login/);
+}
+
+/**
+ * Lee las etiquetas og: de una página como las recibe WhatsApp, que no ejecuta JavaScript: solo cuenta
+ * lo que viene en el <head>. A un navegador, Next se las envía más tarde, dentro del <body>: un test con
+ * uno normal pasaría aunque WhatsApp no viera nada. Reemplaza el contenido de `page`.
+ */
+export async function vistaPrevia(page: Page, request: APIRequestContext, ruta: string) {
+    const respuesta = await request.get(ruta, {
+        headers: { 'User-Agent': 'WhatsApp/2.23.20.0 A' },
+    });
+    await page.setContent((await respuesta.text()).split('</head>')[0] ?? '');
+    return (nombre: string) =>
+        page.locator(`meta[property="og:${nombre}"]`).getAttribute('content');
 }

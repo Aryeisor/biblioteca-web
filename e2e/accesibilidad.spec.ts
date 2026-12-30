@@ -11,6 +11,7 @@ const PAGINAS = [
     { nombre: 'login', ruta: '/login' },
     { nombre: 'registro', ruta: '/registro' },
     { nombre: 'libro no encontrado', ruta: '/libros/999999999' },
+    { nombre: 'página no encontrada', ruta: '/esto-no-existe' },
 ];
 
 /** Sin violaciones. Si falla, el mensaje lista cada regla rota con los elementos afectados. */

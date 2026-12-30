@@ -22,6 +22,19 @@ const esquema = z.object({
             })
             .optional(),
     ),
+    // Dónde vive esta app: con ella se arman los enlaces de la vista previa al compartir. Solo se puede
+    // omitir en local: si la API va por HTTPS la app está publicada, y sus enlaces dirían "localhost".
+    NEXT_PUBLIC_SITIO_URL: z.preprocess(
+        (valor) =>
+            valor ||
+            (process.env.NEXT_PUBLIC_API_URL?.startsWith('https://')
+                ? undefined
+                : 'http://localhost:3001'),
+        z.url({
+            protocol: /^https?$/,
+            error: 'debe ser la dirección pública de esta app, por ejemplo https://biblioteca.ejemplo.com',
+        }),
+    ),
 });
 
 // Next solo sustituye las variables NEXT_PUBLIC_ cuando se escriben completas
@@ -29,6 +42,7 @@ const esquema = z.object({
 const resultado = esquema.safeParse({
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
     NEXT_PUBLIC_ARCHIVOS_URL: process.env.NEXT_PUBLIC_ARCHIVOS_URL,
+    NEXT_PUBLIC_SITIO_URL: process.env.NEXT_PUBLIC_SITIO_URL,
 });
 
 if (!resultado.success) {

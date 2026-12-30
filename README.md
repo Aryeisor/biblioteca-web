@@ -19,7 +19,7 @@ Este repositorio es el frontend. Consume [biblioteca-API](https://github.com/Ary
 - **Producto completo, no solo pantallas:** préstamos con límite por persona, vencimiento y stock; reseñas, favoritos y portadas; mostrador para el bibliotecario y auditoría para el administrador.
 - **Accesible:** WCAG 2.2 AA como criterio, con revisión automática de axe en tema claro y oscuro.
 - **Seguro por diseño:** access token solo en memoria, refresh token en cookie `httpOnly`, CSP y permisos por rol que la API vuelve a validar.
-- **Probado en tres niveles:** 285 tests unitarios y de componentes, y 59 de punta a punta contra la API real en GitHub Actions.
+- **Probado en tres niveles:** 295 tests unitarios y de componentes, y 67 de punta a punta contra la API real en GitHub Actions.
 
 **Contenido:** [Capturas](#capturas) · [Funciones por rol](#qué-puede-hacer-cada-rol) · [Stack](#stack) · [Arquitectura](#arquitectura) · [Decisiones técnicas](#decisiones-técnicas-destacadas) · [Calidad](#calidad-lo-que-encontraron-los-tests) · [Accesibilidad](#accesibilidad) · [Cómo correrlo](#cómo-correrlo) · [Documentación](#documentación) · [Próximos pasos](#limitaciones-conocidas-y-próximos-pasos)
 
@@ -176,12 +176,13 @@ npm run dev                    # http://localhost:3001 (usa "localhost", no 127.
 
 La base empieza sin libros y toda cuenta nueva es de lector. Para tener datos y una cuenta de cada rol, usa la base E2E de la API (pasos en [`.env.e2e.example`](.env.e2e.example)).
 
-| Variable                   | Obligatoria | Para qué sirve                                                                                   |
-| -------------------------- | ----------- | ------------------------------------------------------------------------------------------------ |
-| `NEXT_PUBLIC_API_URL`      | Sí          | Dirección de la API, sin `/` final                                                               |
-| `NEXT_PUBLIC_ARCHIVOS_URL` | No          | Origen de las portadas si no las sirve la API (S3 o un CDN). La CSP solo permite imágenes de ahí |
+| Variable                   | Obligatoria | Para qué sirve                                                                                                       |
+| -------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_API_URL`      | Sí          | Dirección de la API, sin `/` final                                                                                   |
+| `NEXT_PUBLIC_ARCHIVOS_URL` | No          | Origen de las portadas si no las sirve la API (S3 o un CDN). La CSP solo permite imágenes de ahí                     |
+| `NEXT_PUBLIC_SITIO_URL`    | Al publicar | Dirección pública de esta app, para la vista previa de los enlaces compartidos. Por defecto, `http://localhost:3001` |
 
-Las dos se fijan al compilar: si las cambias, repite `npm run build`.
+Las tres se fijan al compilar: si las cambias, repite `npm run build`. Con la API en `https://`, el build falla si falta `NEXT_PUBLIC_SITIO_URL`. La portada de la vista previa sale de `ARCHIVOS_URL`, en biblioteca-API: al publicar también debe ser una dirección pública.
 
 | Script                                  | Qué hace                                                                       |
 | --------------------------------------- | ------------------------------------------------------------------------------ |

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, ResolvingMetadata } from 'next';
 import { Suspense } from 'react';
 import { BotonFavorito } from '@/features/favoritos/components/boton-favorito';
 import {
@@ -7,15 +7,22 @@ import {
     VolverAlCatalogo,
 } from '@/features/libros/components/detalle-libro';
 import { refrescarLibros } from '@/features/libros/acciones';
+import { metadatosDeLibro } from '@/features/libros/metadatos';
 import { AccionPrestamo } from '@/features/prestamos/components/accion-prestamo';
 import { MiResena } from '@/features/resenas/components/mi-resena';
 import { ResenasLibro } from '@/features/resenas/components/resenas-libro';
 import { Esqueleto } from '@/shared/ui/esqueleto';
 import { SeccionTarjeta } from '@/shared/ui/seccion-tarjeta';
 
-export async function generateMetadata({ params }: PageProps<'/libros/[id]'>): Promise<Metadata> {
-    const libro = await cargarLibro((await params).id).catch(() => null);
-    return { title: libro ? libro.titulo : 'Libro no encontrado' };
+export async function generateMetadata(
+    { params }: PageProps<'/libros/[id]'>,
+    parent: ResolvingMetadata,
+): Promise<Metadata> {
+    const libro = await cargarLibro((await params).id).catch(() => undefined);
+    // La API falló: queda lo general. «No encontrado» sería falso, y un chat puede guardarlo.
+    if (libro === undefined) return {};
+    if (libro === null) return { title: 'Libro no encontrado' };
+    return metadatosDeLibro(libro, (await parent).openGraph);
 }
 
 export default function PaginaLibro({ params, searchParams }: PageProps<'/libros/[id]'>) {
