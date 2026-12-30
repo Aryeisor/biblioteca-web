@@ -56,7 +56,7 @@ export function useAutoresParaSelector(q: string) {
 }
 
 /**
- * El libro completo para el formulario de edición. La lista no trae `descripcion`: editar sobre
+ * El libro completo y al día, para los diálogos que lo editan (datos y ejemplares). La lista no trae `descripcion`: editar sobre
  * la fila la dejaría vacía y al guardar se borraría. Sin copia en caché (`gcTime: 0`) ni refetch
  * al volver a la ventana: el formulario siempre parte de un dato fresco y no cambia mientras se escribe.
  */

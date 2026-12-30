@@ -34,8 +34,8 @@ function valoresDe(libro: LibroDetalle | null): DatosLibro {
 
 /**
  * Los campos del formulario. Se monta solo cuando el libro ya llegó, así `defaultValues` nace
- * completo y no hace falta `reset`. PUT envía siempre `descripcion` y `generoIds`: el resultado no
- * depende de lo que la API haga con un campo ausente.
+ * completo y no hace falta `reset`. Los ejemplares solo se piden al crear: al editar se cambian en
+ * su propio diálogo, porque un préstamo los mueve mientras este formulario está abierto.
  */
 export function CamposLibro({ libro, guardar, alTerminar }: Props) {
     const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
@@ -58,6 +58,8 @@ export function CamposLibro({ libro, guardar, alTerminar }: Props) {
             const resultado = await guardar({
                 ...datos,
                 isbn: datos.isbn || null,
+                // undefined no viaja en el JSON: la API conserva los ejemplares que haya en ese momento.
+                stock: libro ? undefined : datos.stock,
                 descripcion: datos.descripcion || null,
             });
             await alTerminar(resultado);
@@ -116,14 +118,16 @@ export function CamposLibro({ libro, guardar, alTerminar }: Props) {
                 error={errors.isbn?.message}
                 {...register('isbn')}
             />
-            <CampoTexto
-                etiqueta="Ejemplares disponibles"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                error={errors.stock?.message}
-                {...register('stock', { valueAsNumber: true })}
-            />
+            {libro ? null : (
+                <CampoTexto
+                    etiqueta="Ejemplares disponibles"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    error={errors.stock?.message}
+                    {...register('stock', { valueAsNumber: true })}
+                />
+            )}
             <CampoArea
                 etiqueta="Descripción (opcional)"
                 ayuda="Texto plano, máximo 2000 caracteres."

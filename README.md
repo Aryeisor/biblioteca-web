@@ -19,7 +19,7 @@ Este repositorio es el frontend. Consume [biblioteca-API](https://github.com/Ary
 - **Producto completo, no solo pantallas:** préstamos con límite por persona, vencimiento y stock; reseñas, favoritos y portadas; mostrador para el bibliotecario y auditoría para el administrador.
 - **Accesible:** WCAG 2.2 AA como criterio, con revisión automática de axe en tema claro y oscuro.
 - **Seguro por diseño:** access token solo en memoria, refresh token en cookie `httpOnly`, CSP y permisos por rol que la API vuelve a validar.
-- **Probado en tres niveles:** 280 tests unitarios y de componentes, y 59 de punta a punta contra la API real en GitHub Actions.
+- **Probado en tres niveles:** 285 tests unitarios y de componentes, y 59 de punta a punta contra la API real en GitHub Actions.
 
 **Contenido:** [Capturas](#capturas) · [Funciones por rol](#qué-puede-hacer-cada-rol) · [Stack](#stack) · [Arquitectura](#arquitectura) · [Decisiones técnicas](#decisiones-técnicas-destacadas) · [Calidad](#calidad-lo-que-encontraron-los-tests) · [Accesibilidad](#accesibilidad) · [Cómo correrlo](#cómo-correrlo) · [Documentación](#documentación) · [Próximos pasos](#limitaciones-conocidas-y-próximos-pasos)
 

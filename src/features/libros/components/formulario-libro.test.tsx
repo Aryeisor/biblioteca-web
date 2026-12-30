@@ -90,6 +90,19 @@ describe('FormularioLibro al editar', () => {
         expect(api.listarAutoresParaSelector).not.toHaveBeenCalled();
     });
 
+    it('no muestra ni envía los ejemplares: un préstamo pudo cambiarlos', async () => {
+        vi.mocked(api.obtenerLibroCliente).mockResolvedValue(DETALLE);
+        vi.mocked(api.actualizarLibro).mockResolvedValue(DETALLE);
+        const usuario = await abrir(LIBRO);
+
+        const guardar = await screen.findByRole('button', { name: 'Guardar cambios' });
+        expect(screen.queryByLabelText('Ejemplares disponibles')).not.toBeInTheDocument();
+        await usuario.click(guardar);
+
+        await waitFor(() => expect(api.actualizarLibro).toHaveBeenCalledTimes(1));
+        expect(vi.mocked(api.actualizarLibro).mock.calls[0]?.[1].stock).toBeUndefined();
+    });
+
     it('guarda el autor que se elige en el buscador', async () => {
         vi.mocked(api.obtenerLibroCliente).mockResolvedValue(DETALLE);
         vi.mocked(api.actualizarLibro).mockResolvedValue(DETALLE);
@@ -181,12 +194,15 @@ describe('FormularioLibro al crear', () => {
         vi.mocked(api.crearLibro).mockResolvedValue({ ...DETALLE, titulo: 'Ficciones' });
         const usuario = await abrir(null);
         await usuario.type(await screen.findByLabelText('Título'), 'Ficciones');
+        await usuario.clear(screen.getByLabelText('Ejemplares disponibles'));
+        await usuario.type(screen.getByLabelText('Ejemplares disponibles'), '4');
         await usuario.type(screen.getByLabelText('Buscar autor'), 'borges{Enter}');
         await usuario.click(await screen.findByRole('button', { name: /^Jorge Luis Borges/ }));
         await usuario.click(screen.getByRole('button', { name: 'Agregar libro' }));
 
         const paso = await screen.findByRole('dialog', { name: 'Portada de «Ficciones»' });
         expect(paso).toHaveTextContent('El libro ya está en el catálogo.');
+        expect(api.crearLibro).toHaveBeenCalledWith(expect.objectContaining({ stock: 4 }));
         await usuario.click(screen.getByRole('button', { name: 'Cerrar' }));
         expect(api.guardarPortada).not.toHaveBeenCalled();
 
