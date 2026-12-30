@@ -42,7 +42,7 @@ biblioteca-web/
     │   ├── (publico)/             /, /recientes, /libros/[id], /autores
     │   ├── (auth)/                /login, /registro
     │   ├── (cuenta)/              /mis-prestamos, /favoritos, /perfil  (con sesión)
-    │   └── (panel)/panel/         /panel y sus secciones: mostrador, libros, autores, generos (bibliotecario, admin);
+    │   └── (panel)/panel/         /panel y sus secciones: mostrador, vencidos, libros, autores, generos (bibliotecario, admin);
     │                              usuarios, auditoria (admin)
     ├── features/                  un módulo por dominio de la API
     │   ├── libros/

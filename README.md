@@ -19,7 +19,7 @@ Este repositorio es el frontend. Consume [biblioteca-API](https://github.com/Ary
 - **Producto completo, no solo pantallas:** préstamos con límite por persona, vencimiento y stock; reseñas, favoritos y portadas; mostrador para el bibliotecario y auditoría para el administrador.
 - **Accesible:** WCAG 2.2 AA como criterio, con revisión automática de axe en tema claro y oscuro.
 - **Seguro por diseño:** access token solo en memoria, refresh token en cookie `httpOnly`, CSP y permisos por rol que la API vuelve a validar.
-- **Probado en tres niveles:** 295 tests unitarios y de componentes, y 67 de punta a punta contra la API real en GitHub Actions.
+- **Probado en tres niveles:** 310 tests unitarios y de componentes, y 67 de punta a punta contra la API real en GitHub Actions.
 
 **Contenido:** [Capturas](#capturas) · [Funciones por rol](#qué-puede-hacer-cada-rol) · [Stack](#stack) · [Arquitectura](#arquitectura) · [Decisiones técnicas](#decisiones-técnicas-destacadas) · [Calidad](#calidad-lo-que-encontraron-los-tests) · [Accesibilidad](#accesibilidad) · [Cómo correrlo](#cómo-correrlo) · [Documentación](#documentación) · [Próximos pasos](#limitaciones-conocidas-y-próximos-pasos)
 
@@ -58,7 +58,7 @@ Cada rol suma lo suyo a lo del anterior.
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Visitante**     | **Inicio** con los más leídos, los recién agregados y filas por género. **Catálogo** con búsqueda (sin importar tildes), filtros por disponibilidad, género y autor, orden y paginación, todo en la URL. Detalle del libro con su valoración y sus reseñas, y botón para compartirlo. |
 | **Lector**        | Pedir un libro (con el cupo a la vista), "Mis préstamos" con los vencidos y el historial, y un aviso en el inicio. Favoritos. Escribir, editar y borrar su reseña de los libros que ha tenido prestados. Perfil: datos, contraseña, tema y eliminar la cuenta.                        |
-| **Bibliotecario** | **Mostrador:** busca a un lector, ve sus préstamos, recibe devoluciones y presta a su nombre. **Catálogo:** libros, ejemplares, portadas, autores y géneros.                                                                                                                          |
+| **Bibliotecario** | **Mostrador:** busca a un lector, ve sus préstamos, recibe devoluciones y presta a su nombre. **Vencidos:** quién no ha devuelto a tiempo, el más atrasado primero. **Catálogo:** libros, ejemplares, portadas, autores y géneros.                                                    |
 | **Administrador** | Eliminar libros, autores y géneros, moderar reseñas y cambiar el rol de los usuarios. **Auditoría:** línea de tiempo de quién hizo qué y cuándo, con filtros y carga por cursor.                                                                                                      |
 
 ## Stack
