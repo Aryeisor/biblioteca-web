@@ -1,6 +1,7 @@
 'use client';
 
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { Prestamo } from '@/shared/api/tipos';
 import { crearPrestamo, devolverPrestamo, listarPrestamos } from './api';
 
 /**
@@ -13,6 +14,7 @@ export const clavesPrestamos = {
     activosDe: (usuarioId: number) => ['prestamos', 'activos', usuarioId] as const,
     mios: (usuarioId: number, estado: EstadoFiltroPrestamos) =>
         ['prestamos', 'mios', usuarioId, estado] as const,
+    vencidos: ['prestamos', 'vencidos'] as const,
 };
 
 export type EstadoFiltroPrestamos = 'activos' | 'vencidos' | 'todos';
@@ -57,6 +59,37 @@ export function useMisPrestamos(usuarioId: number | null, estado: EstadoFiltroPr
         initialPageParam: undefined as string | undefined,
         getNextPageParam: (ultima) => ultima.paginacion.siguienteCursor ?? undefined,
         enabled: usuarioId !== null,
+    });
+}
+
+/** Del que vence antes al que vence después. Las fechas ISO en UTC se ordenan como texto. */
+export function porVencimiento(a: Prestamo, b: Prestamo): number {
+    if (a.fecha_vencimiento === b.fecha_vencimiento) return 0;
+    return a.fecha_vencimiento < b.fecha_vencimiento ? -1 : 1;
+}
+
+/**
+ * La API entrega primero el préstamo más reciente, así que el más atrasado viene en la última página:
+ * hay que leerlas todas antes de ordenar.
+ * shortcut: una petición por cada 100 vencidos; con miles, el orden debe darlo la API.
+ */
+async function listarVencidos(): Promise<Prestamo[]> {
+    const vencidos: Prestamo[] = [];
+    let cursor: string | undefined;
+    do {
+        const pagina = await listarPrestamos({ vencidos: 'true', limite: 100, cursor });
+        vencidos.push(...pagina.data);
+        cursor = pagina.paginacion.siguienteCursor ?? undefined;
+    } while (cursor);
+    return vencidos.sort(porVencimiento);
+}
+
+/** Préstamos vencidos de todos los lectores (solo personal), del más atrasado al más reciente. */
+export function useVencidos(habilitado: boolean) {
+    return useQuery({
+        queryKey: clavesPrestamos.vencidos,
+        queryFn: listarVencidos,
+        enabled: habilitado,
     });
 }
 

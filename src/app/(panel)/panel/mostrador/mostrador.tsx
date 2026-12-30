@@ -2,7 +2,7 @@
 
 import { ArrowLeftRight } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { refrescarLibros } from '@/features/libros/acciones';
 import { BuscadorLibros } from '@/features/libros/components/buscador-libros';
 import { BotonPrestarA } from '@/features/prestamos/components/boton-prestar-a';
@@ -39,6 +39,9 @@ export function Mostrador() {
         tipo: TipoAviso;
         texto: string;
     } | null>(null);
+
+    // La página puede quedar oculta (<Activity>) y volver con otra persona: el aviso era de la anterior.
+    useLayoutEffect(() => () => setAvisoPrestamo(null), []);
 
     if (permiso.estado === 'cargando') return <ComprobandoSesion />;
     if (permiso.estado === 'denegado') return <SinAcceso />;

@@ -1,5 +1,6 @@
 import {
     BookOpen,
+    CalendarX2,
     ClipboardList,
     PenLine,
     ScrollText,
@@ -13,7 +14,7 @@ import { puede, type Accion } from '@/shared/auth/permisos';
 /**
  * Secciones del panel de gestión. Cada una declara la acción que exige (permisos.ts): el panel
  * muestra a cada rol solo lo suyo. El administrador ve todas; el bibliotecario, las de personal.
- * Se agregan aquí a medida que se construyen (Mostrador, Libros, Autores, Géneros, Auditoría).
+ * Se agregan aquí a medida que se construyen (Mostrador, Vencidos, Libros, Autores, Géneros, Auditoría).
  */
 export const SECCIONES_PANEL: readonly {
     href: string;
@@ -28,6 +29,13 @@ export const SECCIONES_PANEL: readonly {
         descripcion: 'Atiende a un lector: devuelve y presta libros.',
         icono: ClipboardList,
         accion: 'prestar_a_otros',
+    },
+    {
+        href: '/panel/vencidos',
+        etiqueta: 'Vencidos',
+        descripcion: 'Revisa quién tiene libros sin devolver a tiempo.',
+        icono: CalendarX2,
+        accion: 'ver_todos_los_prestamos',
     },
     {
         href: '/panel/libros',

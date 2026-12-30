@@ -161,6 +161,17 @@ test('registro → pedir un libro → mis préstamos → devolución en el mostr
         await expect(
             mostrador.getByRole('status').filter({ hasText: `«${titulo}» devuelto.` }),
         ).toBeVisible();
+
+        // La base local puede tener préstamos vencidos: vale la lista o el vacío, pero no el error.
+        await mostrador.getByRole('link', { name: 'Vencidos' }).click();
+        await expect(
+            mostrador
+                .getByRole('list', { name: 'Préstamos vencidos' })
+                .or(mostrador.getByRole('heading', { name: 'Nadie tiene préstamos vencidos' })),
+        ).toBeVisible();
+        await expect(
+            mostrador.getByRole('link', { name: `Atender a ${lector.nombre}` }),
+        ).toHaveCount(0);
         await contexto.close();
     });
 
