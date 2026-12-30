@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Fraunces, Geist, Geist_Mono } from 'next/font/google';
+import { env } from '@/config/env';
 import { Encabezado } from '@/shared/ui/encabezado';
 import { ProveedorConsultas } from '@/shared/api/proveedor-consultas';
 import { SesionProvider } from '@/shared/auth/sesion';
@@ -25,8 +26,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+    // Las direcciones de la vista previa deben ser completas: las abre el servidor de WhatsApp, no el navegador.
+    metadataBase: new URL(env.NEXT_PUBLIC_SITIO_URL),
     title: { default: 'Nexo Literario', template: '%s · Nexo Literario' },
     description: 'Catálogo y préstamos de la biblioteca.',
+    // Sin título: cada página hereda el suyo. La imagen es opengraph-image.png, de esta carpeta.
+    openGraph: { type: 'website', siteName: 'Nexo Literario', locale: 'es_CO' },
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
