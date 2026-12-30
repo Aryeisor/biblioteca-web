@@ -8,7 +8,7 @@ const esquema = z.object({
     NEXT_PUBLIC_API_URL: z
         .url({ error: 'debe ser una URL válida, por ejemplo http://localhost:3000' })
         .refine((valor) => new URL(valor).hostname !== '127.0.0.1', {
-            error: 'usa "localhost" y no "127.0.0.1": la cookie de sesión no viaja entre sitios distintos',
+            error: 'usa "localhost" y no "127.0.0.1": en local, la web y la API usan siempre el mismo nombre',
         })
         .transform((valor) => valor.replace(/\/+$/, '')),
     // Solo si las portadas no las sirve la API (S3 o un CDN): la CSP permite imágenes de ese origen.

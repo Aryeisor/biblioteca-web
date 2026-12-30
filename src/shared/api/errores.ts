@@ -35,7 +35,10 @@ export class ErrorApi extends Error {
     }
 }
 
-/** La petición no llegó a la API (sin red, API caída, CORS). No hay respuesta HTTP. */
+/**
+ * La petición no llegó a la API (sin red, API caída, CORS). No hay respuesta HTTP.
+ * En `/auth`, que pasa por Next, una API caída llega como un 5xx y es un ErrorApi.
+ */
 export class ErrorRed extends Error {
     constructor(opciones?: { cause?: unknown }) {
         super('No se pudo conectar con la API', opciones);

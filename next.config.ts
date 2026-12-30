@@ -54,6 +54,11 @@ const nextConfig: NextConfig = {
     partialPrefetching: true,
     // No anunciar "X-Powered-By: Next.js": no le regala al atacante qué buscar.
     poweredByHeader: false,
+    // La sesión pasa por aquí para que su cookie sea de este sitio (shared/api/nucleo.ts). El resto de
+    // la API se llama directo: reenviarlo todo gastaría el plan de hosting sin ganar nada.
+    async rewrites() {
+        return [{ source: '/auth/:ruta*', destination: `${env.NEXT_PUBLIC_API_URL}/auth/:ruta*` }];
+    },
     async headers() {
         return [{ source: '/:ruta*', headers: cabecerasDeSeguridad }];
     },
