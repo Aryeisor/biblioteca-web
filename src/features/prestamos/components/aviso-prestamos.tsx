@@ -2,13 +2,12 @@
 
 import Link from 'next/link';
 import { mensajeError } from '@/shared/api/errores';
-import type { Prestamo } from '@/shared/api/tipos';
 import { useUsuarioActual } from '@/shared/auth/requiere-sesion';
 import { formatearFecha } from '@/shared/lib/fechas';
 import { pluralizar } from '@/shared/lib/plural';
 import { Aviso } from '@/shared/ui/aviso';
 import { Boton } from '@/shared/ui/boton';
-import { usePrestamosActivos } from '../queries';
+import { porVencimiento, usePrestamosActivos } from '../queries';
 
 /**
  * Franja del inicio: qué tengo prestado y cuándo vence. Sin sesión o sin préstamos no ocupa lugar.
@@ -36,7 +35,7 @@ export function AvisoPrestamos() {
     const prestamos = activos.data?.data ?? [];
     // `vencido` lo decide la API. Si hay alguno, solo se habla de ellos: es lo urgente.
     const vencidos = prestamos.filter((p) => p.vencido);
-    const primero = elQueVenceAntes(vencidos.length > 0 ? vencidos : prestamos);
+    const primero = (vencidos.length > 0 ? vencidos : prestamos).toSorted(porVencimiento)[0];
     if (!primero) return null;
 
     const fecha = formatearFecha(primero.fecha_vencimiento);
@@ -66,11 +65,6 @@ export function AvisoPrestamos() {
             <EnlaceMisPrestamos href="/mis-prestamos" />
         </Aviso>
     );
-}
-
-/** La API los manda por fecha de préstamo. Las fechas ISO en UTC se ordenan como texto. */
-function elQueVenceAntes(prestamos: Prestamo[]): Prestamo | undefined {
-    return prestamos.toSorted((a, b) => (a.fecha_vencimiento < b.fecha_vencimiento ? -1 : 1))[0];
 }
 
 function EnlaceMisPrestamos({ href }: { href: string }) {
