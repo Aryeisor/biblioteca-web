@@ -1,16 +1,16 @@
 'use client';
 
-import { useState } from 'react';
 import { useConfiguracion } from '@/shared/api/configuracion';
-import { ErrorApi, mensajeError } from '@/shared/api/errores';
-import type { Prestamo, Usuario } from '@/shared/api/tipos';
+import { mensajeError } from '@/shared/api/errores';
+import type { Usuario } from '@/shared/api/tipos';
 import { formatearFecha } from '@/shared/lib/fechas';
-import { Aviso, type TipoAviso } from '@/shared/ui/aviso';
+import { Aviso } from '@/shared/ui/aviso';
 import { Boton } from '@/shared/ui/boton';
 import { Esqueleto } from '@/shared/ui/esqueleto';
 import { EstadoVacio } from '@/shared/ui/estado-vacio';
 import { PortadaLibro } from '@/shared/ui/portada-libro';
-import { useDevolver, usePrestamosActivos } from '../queries';
+import { usePrestamosActivos } from '../queries';
+import { useRecibirDevolucion } from '../use-recibir-devolucion';
 import { EstadoPrestamo } from './estado-prestamo';
 
 interface Props {
@@ -23,29 +23,7 @@ interface Props {
 export function PrestamosDelLector({ usuario, alCambiarStock }: Props) {
     const activos = usePrestamosActivos(usuario.id);
     const configuracion = useConfiguracion();
-    const devolver = useDevolver();
-    const [aviso, setAviso] = useState<{ tipo: TipoAviso; texto: string } | null>(null);
-    const [devolviendo, setDevolviendo] = useState<number | null>(null);
-
-    async function alDevolver(prestamo: Prestamo) {
-        setAviso(null);
-        setDevolviendo(prestamo.id);
-        try {
-            await devolver.mutateAsync(prestamo.id);
-            setAviso({ tipo: 'exito', texto: `«${prestamo.libro}» devuelto.` });
-        } catch (error) {
-            setAviso({
-                tipo: error instanceof ErrorApi && error.status === 409 ? 'info' : 'error',
-                texto:
-                    error instanceof ErrorApi && error.status === 409
-                        ? 'Este préstamo ya estaba devuelto.'
-                        : mensajeError(error),
-            });
-        } finally {
-            setDevolviendo(null);
-            await alCambiarStock();
-        }
-    }
+    const { aviso, devolviendo, titulo, recibir } = useRecibirDevolucion(alCambiarStock);
 
     const lista = activos.data?.data ?? [];
     const maximo = configuracion.data?.prestamos_max_activos;
@@ -53,7 +31,12 @@ export function PrestamosDelLector({ usuario, alCambiarStock }: Props) {
     return (
         <section aria-labelledby="titulo-activos" className="flex flex-col gap-4">
             <div>
-                <h3 id="titulo-activos" className="text-xl font-semibold">
+                <h3
+                    ref={titulo}
+                    tabIndex={-1}
+                    id="titulo-activos"
+                    className="text-xl font-semibold"
+                >
                     Préstamos activos
                 </h3>
                 {maximo !== undefined && activos.isSuccess ? (
@@ -83,6 +66,7 @@ export function PrestamosDelLector({ usuario, alCambiarStock }: Props) {
                     {lista.map((prestamo) => (
                         <li
                             key={prestamo.id}
+                            tabIndex={-1}
                             className="flex items-start gap-3 rounded-lg border border-border bg-card p-3 text-card-foreground"
                         >
                             <PortadaLibro
@@ -105,10 +89,10 @@ export function PrestamosDelLector({ usuario, alCambiarStock }: Props) {
                             <Boton
                                 variante="secundario"
                                 className="shrink-0 self-center"
-                                cargando={devolviendo === prestamo.id}
-                                onClick={() => void alDevolver(prestamo)}
+                                cargando={devolviendo.includes(prestamo.id)}
+                                onClick={(evento) => void recibir(prestamo, evento.currentTarget)}
                             >
-                                {devolviendo === prestamo.id ? 'Devolviendo…' : 'Devolver'}
+                                {devolviendo.includes(prestamo.id) ? 'Devolviendo…' : 'Devolver'}
                                 <span className="sr-only"> «{prestamo.libro}»</span>
                             </Boton>
                         </li>
