@@ -1,11 +1,11 @@
-import Link from 'next/link';
+import { NoEncontrado } from '@/shared/ui/no-encontrado';
 
 export default function LibroNoEncontrado() {
     return (
-        <section className="py-12 text-center">
-            <h1 className="mb-2 text-2xl font-semibold">No encontramos este libro</h1>
-            <p className="mb-4 text-muted-foreground">Puede que ya no esté en el catálogo.</p>
-            <Link href="/">Volver al catálogo</Link>
-        </section>
+        <NoEncontrado
+            titulo="No encontramos este libro"
+            texto="Puede que ya no esté en el catálogo."
+            enlace="Volver al catálogo"
+        />
     );
 }
