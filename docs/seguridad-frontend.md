@@ -38,6 +38,21 @@ en cada carga (la API lo limita a 60 por IP cada 15 minutos, y detrás de una mi
 agotaban el cupo de quienes sí tenían sesión). Se pone al recibir un token y se borra al cerrar sesión
 o cuando el refresh responde 401. Un 429 o un 500 no la borran. Si alguien la falsifica, la API responde 401.
 
+### La sesión pasa por el dominio de la web
+
+El navegador llama a `/auth/*` en la propia web, y Next lo reenvía a la API (`rewrites`). Así la cookie es del
+mismo sitio y conserva `SameSite=Strict` aunque la API esté en otro dominio. La API responde `/auth` con
+`Cache-Control: private, no-store`, para que ningún intermediario guarde un token.
+
+La API ve llegar esas peticiones desde el hosting de la web: `TRUST_PROXY` debe contar ese salto, o el límite
+por IP trataría a todas las personas como una sola. Para comprobarlo, se inicia sesión y se compara la IP
+pública propia con la `ip` que devuelve `GET /auditoria`.
+
+**Riesgo aceptado:** quien llame directo a la API pasa por un proxy menos, así que puede inventar su IP
+(`X-Forwarded-For`) y esquivar los límites por IP de login, registro y refresh. El límite por correo del login
+(5 intentos cada 15 minutos) no depende de la IP y sigue protegiendo cada cuenta; el registro masivo no tiene
+otra barrera. Cerrarlo exige que la API reconozca las peticiones que vienen de la web (un secreto compartido).
+
 ## 3. Cabeceras y Content Security Policy
 
 **Hallazgo en la documentación de Next 16.4** (`node_modules/next/dist/docs/01-app/02-guides/content-security-policy.md`): un CSP con **nonce** obliga a renderizar todas las páginas de forma dinámica y **es incompatible con el prerenderizado parcial (PPR)** que activa `cacheComponents`. Por eso:

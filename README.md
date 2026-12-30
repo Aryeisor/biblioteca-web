@@ -19,9 +19,9 @@ Este repositorio es el frontend. Consume [biblioteca-API](https://github.com/Ary
 - **Producto completo, no solo pantallas:** préstamos con límite por persona, vencimiento y stock; reseñas, favoritos y portadas; mostrador para el bibliotecario y auditoría para el administrador.
 - **Accesible:** WCAG 2.2 AA como criterio, con revisión automática de axe en tema claro y oscuro.
 - **Seguro por diseño:** access token solo en memoria, refresh token en cookie `httpOnly`, CSP y permisos por rol que la API vuelve a validar.
-- **Probado en tres niveles:** 310 tests unitarios y de componentes, y 67 de punta a punta contra la API real en GitHub Actions.
+- **Probado en tres niveles:** 311 tests unitarios y de componentes, y 67 de punta a punta contra la API real en GitHub Actions.
 
-**Contenido:** [Capturas](#capturas) · [Funciones por rol](#qué-puede-hacer-cada-rol) · [Stack](#stack) · [Arquitectura](#arquitectura) · [Decisiones técnicas](#decisiones-técnicas-destacadas) · [Calidad](#calidad-lo-que-encontraron-los-tests) · [Accesibilidad](#accesibilidad) · [Cómo correrlo](#cómo-correrlo) · [Documentación](#documentación) · [Próximos pasos](#limitaciones-conocidas-y-próximos-pasos)
+**Contenido:** [Capturas](#capturas) · [Funciones por rol](#qué-puede-hacer-cada-rol) · [Stack](#stack) · [Arquitectura](#arquitectura) · [Decisiones técnicas](#decisiones-técnicas-destacadas) · [Calidad](#calidad-lo-que-encontraron-los-tests) · [Accesibilidad](#accesibilidad) · [Cómo correrlo](#cómo-correrlo) · [Despliegue](#despliegue) · [Documentación](#documentación) · [Próximos pasos](#limitaciones-conocidas-y-próximos-pasos)
 
 ## Capturas
 
@@ -86,6 +86,7 @@ flowchart LR
     subgraph Next.js
         RSC[Server Components<br/>'use cache' + cacheTag]
         SA[Server Actions<br/>updateTag]
+        RW["Rewrite de /auth"]
     end
     subgraph biblioteca-API
         API[Express 5]
@@ -95,7 +96,8 @@ flowchart LR
     end
     RSC -- lecturas públicas cacheadas --> API
     UI -- Bearer token --> API
-    UI -. cookie httpOnly de refresh .-> API
+    UI -. cookie httpOnly de refresh .-> RW
+    RW -.-> API
     SA -- invalida la caché tras escribir --> RSC
     API --> PG
     API --> R
@@ -119,7 +121,7 @@ Detalle completo en [`docs/arquitectura-frontend.md`](docs/arquitectura-frontend
 
 ## Decisiones técnicas destacadas
 
-- **Sesión sin tokens en `localStorage`.** El access token (15 min) vive solo en memoria. El refresh token es una cookie `httpOnly` con `SameSite=strict` y `Path=/auth`, y rota en cada uso. Varias peticiones que fallan a la vez comparten **un solo** refresh, porque la rotación invalida el anterior.
+- **Sesión sin tokens en `localStorage`.** El access token (15 min) vive solo en memoria. El refresh token es una cookie `httpOnly` con `SameSite=strict` y `Path=/auth`, y rota en cada uso. `/auth/*` pasa por el dominio de la web (un `rewrite` de Next), para que esa cookie estricta funcione aunque la API esté publicada en otro dominio. Varias peticiones que fallan a la vez comparten **un solo** refresh, porque la rotación invalida el anterior.
 - **Leer lo recién escrito con caché.** Las lecturas públicas usan `'use cache'` con `cacheLife('seconds')`. Después de prestar o editar, una Server Action llama a `updateTag` para que el stock se vea al instante (`router.refresh()` solo no invalida esa caché).
 - **Optimista solo donde equivocarse es barato.** El corazón de favoritos cambia al instante y se deshace si la API falla. Los préstamos y los roles esperan la respuesta: prometer un préstamo que la API puede rechazar (sin stock, límite alcanzado) es peor que esperar un momento.
 - **Las portadas van directo del navegador a la API.** No pasan por una Server Action ni por el servidor de Next. La API las convierte a WebP en dos tamaños, con direcciones que nunca cambian de contenido y caché de un año. Por eso se muestran con `<img>`: `next/image` las convertiría otra vez. Si una imagen falla, queda a la vista una portada generada con la inicial del título.
@@ -179,7 +181,7 @@ La base empieza sin libros y toda cuenta nueva es de lector. Para tener datos y 
 | Variable                   | Obligatoria | Para qué sirve                                                                                                       |
 | -------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_API_URL`      | Sí          | Dirección de la API, sin `/` final                                                                                   |
-| `NEXT_PUBLIC_ARCHIVOS_URL` | No          | Origen de las portadas si no las sirve la API (S3 o un CDN). La CSP solo permite imágenes de ahí                     |
+| `NEXT_PUBLIC_ARCHIVOS_URL` | No          | Origen de las portadas si no las sirve la API (almacén S3 o CDN). La CSP solo permite imágenes de ahí                |
 | `NEXT_PUBLIC_SITIO_URL`    | Al publicar | Dirección pública de esta app, para la vista previa de los enlaces compartidos. Por defecto, `http://localhost:3001` |
 
 Las tres se fijan al compilar: si las cambias, repite `npm run build`. Con la API en `https://`, el build falla si falta `NEXT_PUBLIC_SITIO_URL`. La portada de la vista previa sale de `ARCHIVOS_URL`, en biblioteca-API: al publicar también debe ser una dirección pública.
@@ -192,6 +194,22 @@ Las tres se fijan al compilar: si las cambias, repite `npm run build`. Con la AP
 | `npm run e2e` · `e2e:ui`                | Playwright contra la API (ver `.env.e2e.example`)                              |
 | `npm run api:tipos`                     | Regenera los tipos desde `../biblioteca-API/docs/openapi.yaml`                 |
 | `npm run capturas`                      | Regenera las capturas con una copia temporal del catálogo y personas ficticias |
+
+## Despliegue
+
+La web (por ejemplo, en Vercel) y la API pueden estar en dominios distintos: `/auth/*` pasa por la web y el resto va directo a la API.
+
+| Dónde | Variable                   | Valor                                                                                                                                   |
+| ----- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Web   | `NEXT_PUBLIC_API_URL`      | Dirección `https://` de la API                                                                                                          |
+| Web   | `NEXT_PUBLIC_SITIO_URL`    | Dirección pública de la web                                                                                                             |
+| Web   | `NEXT_PUBLIC_ARCHIVOS_URL` | La misma que `ARCHIVOS_URL` en la API, si las portadas están en un almacén S3                                                           |
+| API   | `CORS_ORIGINS`             | El origen exacto de la web, sin `/` final                                                                                               |
+| API   | `TRUST_PROXY`              | Los proxies que cruza `/auth`, contando la web ([cómo comprobarlo](docs/seguridad-frontend.md#la-sesión-pasa-por-el-dominio-de-la-web)) |
+
+- Las variables de la web se fijan al compilar: tras cambiar una, hay que volver a desplegar.
+- Conviene desactivar las vistas previas por rama: su dirección no está en `CORS_ORIGINS`, y con las variables de producción usarían la base real.
+- Node está fijado en 22, la versión que prueba el CI. Para subirla, se cambian juntos `package.json` y los workflows.
 
 ## Documentación
 
@@ -206,9 +224,9 @@ Las tres se fijan al compilar: si las cambias, repite `npm run build`. Con la AP
 ## Limitaciones conocidas y próximos pasos
 
 - `script-src` lleva `'unsafe-inline'` (ver la decisión de la CSP arriba).
-- Todavía no hay una demo pública: falta desplegar la web y la API.
-- Las portadas se guardan en el disco de la API, lo que sirve con una sola instancia. Para desplegar, el siguiente paso es un almacén compatible con S3.
-- No se puede recuperar la contraseña por correo ni reservar un libro agotado.
+- Todavía no hay una demo pública.
+- No se puede recuperar la contraseña por correo ni reservar un libro agotado: quedó fuera del alcance.
+- La caché de lecturas públicas vive en la memoria de cada instancia de la web: con varias, un cambio de autores o géneros puede tardar en verse en todas.
 - El E2E todavía no es un check obligatorio del merge: lo será cuando lleve unas semanas estable.
 
 ## Cómo se trabajó
